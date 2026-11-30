@@ -20,7 +20,7 @@ extension JunkRule {
         JunkRule(
             id: .mailDownloads, group: .system,
             relativePath: "Library/Containers/com.apple.mail/Data/Library/Mail Downloads",
-            strategy: .wholeContents, safety: .safe, needsFullDiskAccess: true),
+            strategy: .wholeContents, safety: .safe),
         JunkRule(
             id: .iPhoneSoftwareUpdates, group: .system, relativePath: "Library/iTunes/iPhone Software Updates",
             strategy: .wholeContents, safety: .safe),
@@ -29,7 +29,7 @@ extension JunkRule {
             strategy: .wholeContents, safety: .safe),
         JunkRule(
             id: .trash, group: .system, relativePath: ".Trash",
-            strategy: .wholeContents, safety: .review, removal: .deletePermanently, needsFullDiskAccess: true),
+            strategy: .wholeContents, safety: .review, removal: .deletePermanently),
     ]
 
     static let developer: [JunkRule] = [

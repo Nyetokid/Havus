@@ -42,8 +42,6 @@ public struct JunkRule: Sendable, Hashable, Identifiable {
     public let removal: FileRemover.Method
     /// Direct children that are never offered for removal.
     public let excludedNames: Set<String>
-    /// macOS hides this location from apps without Full Disk Access.
-    public let needsFullDiskAccess: Bool
 
     public init(
         id: ID,
@@ -52,8 +50,7 @@ public struct JunkRule: Sendable, Hashable, Identifiable {
         strategy: Strategy,
         safety: Safety,
         removal: FileRemover.Method = .moveToTrash,
-        excludedNames: Set<String> = [],
-        needsFullDiskAccess: Bool = false
+        excludedNames: Set<String> = []
     ) {
         self.id = id
         self.group = group
@@ -62,7 +59,6 @@ public struct JunkRule: Sendable, Hashable, Identifiable {
         self.safety = safety
         self.removal = removal
         self.excludedNames = excludedNames
-        self.needsFullDiskAccess = needsFullDiskAccess
     }
 
     public func location(in home: URL) -> URL {
