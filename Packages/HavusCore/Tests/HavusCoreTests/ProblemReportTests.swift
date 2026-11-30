@@ -79,6 +79,9 @@ struct CrashReportTests {
         #expect(
             CrashReport.hidingHome(home, in: report)
                 == #"{"procPath" : "~\/Downloads\/Havus.app", "a" : "\/Users\/kurniawan\/x", "b" : "~/y"}"#)
+        // The home folder itself is hidden too, in either form.
+        let bare = #"{"a" : "\/Users\/kurnia", "b" : "/Users/kurnia", "c" : "/Users/kurnia.old"}"#
+        #expect(CrashReport.hidingHome(home, in: bare) == #"{"a" : "~", "b" : "~", "c" : "/Users/kurnia.old"}"#)
     }
 
     @Test func writesACopyToShareAsText() throws {
