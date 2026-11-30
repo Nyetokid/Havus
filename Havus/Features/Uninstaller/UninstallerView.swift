@@ -21,8 +21,12 @@ struct UninstallerView: View {
         .toolbarBackground(.hidden, for: .windowToolbar)
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Cari aplikasi")
         .task {
-            model.loadAppsIfNeeded()
+            model.loadApps()
             model.refreshRunningState()
+        }
+        // Apps may have been installed or moved to the Trash while Havus was in the background.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.loadApps()
         }
         // Keep the running-app warning accurate while this page is open.
         .onReceive(

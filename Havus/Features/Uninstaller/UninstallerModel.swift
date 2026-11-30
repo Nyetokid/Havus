@@ -41,6 +41,8 @@ final class UninstallerModel {
     @ObservationIgnored private var exclusions = ExclusionList()
     /// An app to select once the list is loaded, asked for by ``show(_:)``.
     @ObservationIgnored private var appToShow: InstalledApp?
+    /// Apps whose size is being measured, so reading the list again doesn't measure them twice.
+    @ObservationIgnored private var measuring: Set<InstalledApp.ID> = []
 
     var filteredApps: [InstalledApp] {
         let query = searchText.trimmingCharacters(in: .whitespaces)
@@ -67,45 +69,58 @@ final class UninstallerModel {
 
     // MARK: - Loading
 
-    func loadAppsIfNeeded() {
-        guard apps.isEmpty, !isLoadingApps else { return }
+    /// Reads the list of apps, and again each time it's called, such as when the page opens, so apps installed or
+    /// moved to the Trash since show up as they are. Only new and changed apps are measured.
+    func loadApps() {
+        guard !isLoadingApps, !isRemoving else { return }
         isLoadingApps = true
         let catalog = self.catalog
 
         appsTask = Task {
             let found = await Task.detached(priority: .userInitiated) { catalog.installedApps() }.value
-            Log.scan.notice("Uninstaller: \(found.count) apps")
-            apps = found
             isLoadingApps = false
+            let known = Dictionary(apps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            if found != apps {
+                Log.scan.notice("Uninstaller: \(found.count) apps")
+                apps = found
+            }
+            if selectedAppID != nil, selectedApp == nil {
+                // Gone since it was selected, such as to the Trash in Finder.
+                select(nil)
+            }
             if let app = appToShow {
                 appToShow = nil
                 select(matching: app)
             }
-            await measureSizes(of: found)
+            await measureSizes(of: found.filter { known[$0.id] != $0 && !measuring.contains($0.id) })
         }
     }
 
-    /// Selects `app`, for example from Jalan Otomatis. Waits for the list when it isn't loaded yet.
+    /// Selects `app`, for example from Jalan Otomatis. Waits for the list when it isn't loaded yet, or doesn't have
+    /// the app yet.
     func show(_ app: InstalledApp) {
         searchText = ""
-        if apps.isEmpty {
+        if apps.isEmpty || !select(matching: app) {
             appToShow = app
-            loadAppsIfNeeded()
-        } else {
-            select(matching: app)
+            loadApps()
         }
     }
 
-    /// The app in the list at the same location, if it's still there.
-    private func select(matching app: InstalledApp) {
+    /// Selects the app in the list at the same location, if it's there.
+    @discardableResult
+    private func select(matching app: InstalledApp) -> Bool {
         let path = app.url.standardizedFileURL.path(percentEncoded: false)
-        if let match = apps.first(where: { $0.url.standardizedFileURL.path(percentEncoded: false) == path }) {
-            select(match.id)
-        }
+        guard let match = apps.first(where: { $0.url.standardizedFileURL.path(percentEncoded: false) == path })
+        else { return false }
+        select(match.id)
+        return true
     }
 
     /// Measures app sizes a few at a time, so the list fills in progressively.
     private func measureSizes(of apps: [InstalledApp]) async {
+        let ids = Set(apps.map(\.id))
+        measuring.formUnion(ids)
+        defer { measuring.subtract(ids) }
         await withTaskGroup(of: (InstalledApp.ID, Int64).self) { group in
             var pending = apps.makeIterator()
             for _ in 0..<3 {
