@@ -53,12 +53,18 @@ struct PathGuardTests {
         #expect(guardian.check(link, allowedRoots: [caches]) == .allowed)
     }
 
-    @Test(arguments: ["Desktop", "Documents", "Downloads", "Library", "Pictures", ".Trash"])
+    @Test(arguments: ["Desktop", "Documents", "Downloads", "Library", "Pictures", ".Trash", "Library/Mobile Documents"])
     func protectsStandardFolders(name: String) throws {
         let home = try TemporaryHome()
-        let folder = try home.makeFolder(name)
+        try home.makeFolder(name)
+        let guardian = PathGuard(home: home.url)
 
-        #expect(PathGuard(home: home.url).check(folder, allowedRoots: [home.url]) == .denied(.protectedLocation))
+        // The default APFS volume ignores case, so ~/documents is ~/Documents too.
+        for spelling in [name, name.lowercased(), name.uppercased()] {
+            #expect(
+                guardian.check(home.url.appending(path: spelling), allowedRoots: [home.url])
+                    == .denied(.protectedLocation))
+        }
     }
 
     @Test func protectsTheHomeFolderItself() throws {
@@ -83,6 +89,7 @@ struct PathGuardTests {
         #expect(guardian.check(URL(filePath: "/System/Library/CoreServices"), allowedRoots: roots) != .allowed)
         #expect(guardian.check(URL(filePath: "/usr/bin/true"), allowedRoots: roots) != .allowed)
         #expect(guardian.check(URL(filePath: "/Applications"), allowedRoots: roots) == .denied(.protectedLocation))
+        #expect(guardian.check(URL(filePath: "/system"), allowedRoots: roots) == .denied(.protectedLocation))
     }
 
     @Test func rejectsNonFileURLs() throws {

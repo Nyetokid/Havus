@@ -40,12 +40,8 @@ public struct ExclusionList: Sendable, Hashable {
     /// The literal and the resolved form of `url`. Names are compared without regard to case or Unicode
     /// normalization, like on the default APFS volume. Comparing loosely can only block more, never less.
     private static func forms(of url: URL, resolving resolve: (URL) -> URL) -> [[String]] {
-        let literal = normalized(url.standardizedFileURL.pathComponents)
-        let resolved = normalized(resolve(url).pathComponents)
+        let literal = PathGuard.normalized(url.standardizedFileURL.pathComponents)
+        let resolved = PathGuard.normalized(resolve(url).pathComponents)
         return literal == resolved ? [literal] : [literal, resolved]
-    }
-
-    private static func normalized(_ components: [String]) -> [String] {
-        components.map { $0.precomposedStringWithCanonicalMapping.lowercased() }
     }
 }
