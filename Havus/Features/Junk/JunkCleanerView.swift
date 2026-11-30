@@ -189,6 +189,12 @@ private struct JunkResultRow: View {
             let state: CheckState = model.selection.contains(item.id) ? .on : .off
             header(state: state, canExpand: false) { model.toggle(item) }
                 .selectableRow(state) { model.toggle(item) }
+                .contextMenu {
+                    // Everything the row would remove, selected in its folder.
+                    Button("Tampilkan di Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting(item.removalTargets)
+                    }
+                }
         } else {
             let state = model.selectionState(of: result)
             header(state: state, canExpand: true) { model.toggleAll(in: result) }
