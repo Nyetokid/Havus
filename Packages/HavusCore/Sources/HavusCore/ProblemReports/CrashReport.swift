@@ -58,10 +58,14 @@ public struct CrashReport: Sendable, Hashable {
         var path = home.path(percentEncoded: false)
         while path.hasSuffix("/") { path.removeLast() }
         guard !path.isEmpty else { return text }
-        // The report is JSON, where macOS writes `/` as `\/`.
+        // The report is JSON, where macOS writes `/` as `\/`. The home folder counts where its path ends or goes on
+        // inside it, but not where its name runs on, like in another user's home folder.
         let escaped = path.replacingOccurrences(of: "/", with: "\\/")
-        return text.replacingOccurrences(of: escaped + "\\/", with: "~\\/")
-            .replacingOccurrences(of: path + "/", with: "~/")
+        return [escaped, path].reduce(text) { text, form in
+            text.replacingOccurrences(
+                of: NSRegularExpression.escapedPattern(for: form) + #"(?![\w-]|\.[\w-])"#, with: "~",
+                options: .regularExpression)
+        }
     }
 
     /// Whether the report's first line, a JSON header, describes a crash of the app with `bundleIdentifier`.
