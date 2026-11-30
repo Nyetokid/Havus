@@ -57,16 +57,19 @@ public struct PathGuard: Sendable {
             return .denied(.notAFileURL)
         }
         let target = Self.canonical(url).pathComponents
+        // The default APFS volume ignores case, so ~/documents is ~/Documents too.
+        let normalizedTarget = Self.normalized(target)
 
-        if protectedLocations.contains(target) {
+        if protectedLocations.contains(normalizedTarget) {
             return .denied(.protectedLocation)
         }
-        if protectedAreas.contains(where: { Self.isStrictlyInside(target, $0) }) {
+        if protectedAreas.contains(where: { Self.isStrictlyInside(normalizedTarget, $0) }) {
             return .denied(.insideProtectedArea)
         }
         if exclusions.blocks(url) {
             return .denied(.excluded)
         }
+        // Compared exactly, so a name in another case can only be denied.
         let roots = allowedRoots.map { Self.resolved($0).pathComponents }
         guard roots.contains(where: { Self.isStrictlyInside(target, $0) }) else {
             return .denied(.outsideAllowedRoots)
@@ -95,9 +98,15 @@ public struct PathGuard: Sendable {
         return URL(filePath: String(cString: pointer))
     }
 
-    /// Both the literal and the fully resolved form, so `/var` and `/private/var` are treated alike.
+    /// Both the literal and the fully resolved form, normalized, so `/var` and `/private/var` are treated alike.
     private static func forms(_ url: URL) -> [[String]] {
-        [url.standardizedFileURL.pathComponents, resolved(url).pathComponents]
+        [url.standardizedFileURL.pathComponents, resolved(url).pathComponents].map(normalized)
+    }
+
+    /// Names without regard to case or Unicode normalization, like on the default APFS volume. Only for comparisons
+    /// where a loose match can only deny more, never less.
+    static func normalized(_ components: [String]) -> [String] {
+        components.map { $0.precomposedStringWithCanonicalMapping.lowercased() }
     }
 
     static func isStrictlyInside(_ path: [String], _ root: [String]) -> Bool {
