@@ -322,6 +322,38 @@ struct LaunchdTests {
         #expect(commands.arguments == [["bootout", "gui/501/com.example.agent"]])
     }
 
+    @Test func removingAnAppsLeftoversStopsItsLaunchAgents() throws {
+        let home = try TemporaryHome()
+        try home.makePlist(
+            "Library/LaunchAgents/com.example.Example.plist",
+            ["Label": "com.example.Example.agent", "Program": "/usr/bin/true"])
+        try home.makePlist(
+            "Library/LaunchAgents/com.example.Example.locked.plist",
+            ["Label": "com.example.Example.locked", "Program": "/usr/bin/true"])
+        try home.makeFile("Library/Caches/com.example.Example/cache")
+        let app = InstalledApp(
+            url: URL(filePath: "/Applications/Example.app"), name: "Example",
+            bundleIdentifier: "com.example.Example", bundleName: "Example", version: "1.0")
+        let finder = LeftoverFinder(home: home.url)
+        let leftovers = finder.leftovers(for: app)
+        let trashed = OperationRecorder()
+        let remover = FileRemover(pathGuard: PathGuard(home: home.url)) { url, _ in
+            // Like a file macOS won't let Havus move.
+            if url.lastPathComponent.contains("locked") { throw CocoaError(.fileWriteNoPermission) }
+            trashed.record(url)
+        }
+        let commands = CommandRecorder()
+
+        let report = finder.remove(leftovers, with: remover, launchd: launchd(commands))
+
+        #expect(leftovers.count == 3)
+        #expect(Set(report.removed) == Set(trashed.urls))
+        #expect(report.removed.count == 2)
+        #expect(report.failures.map(\.reason) == [.permissionDenied])
+        // Only the job whose file is in the Trash is stopped.
+        #expect(commands.arguments == [["bootout", "gui/501/com.example.Example.agent"]])
+    }
+
     @Test func runsACommandAndCollectsWhatItSays() {
         let result = Launchd.execute(URL(filePath: "/bin/sh"), ["-c", "echo out; echo err >&2; exit 3"])
 
