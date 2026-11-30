@@ -9,9 +9,16 @@ public struct JunkItem: Sendable, Hashable, Identifiable {
     public let size: Int64
     /// Named after an app that is running right now.
     public let isInUse: Bool
+    /// Bytes on disk of each removal target.
+    let targetSizes: [URL: Int64]
 
     public var id: URL { url }
     public var name: String { url.lastPathComponent }
+
+    /// Bytes on disk of `targets`, such as the removal targets a cleanup managed to remove.
+    public func size(of targets: some Sequence<URL>) -> Int64 {
+        targets.reduce(0) { $0 + (targetSizes[$1] ?? 0) }
+    }
 }
 
 public struct JunkScanResult: Sendable, Identifiable {
@@ -90,19 +97,21 @@ public struct JunkScanner: Sendable {
                 items.append(
                     JunkItem(
                         ruleID: rule.id, url: child, removalTargets: [child], size: size,
-                        isInUse: inUseNames.contains(child.lastPathComponent)))
+                        isInUse: inUseNames.contains(child.lastPathComponent), targetSizes: [child: size]))
             }
             return JunkScanResult(rule: rule, status: .ok, items: items.sorted { $0.size > $1.size })
 
         case .wholeContents:
-            var size: Int64 = 0
+            var sizes: [URL: Int64] = [:]
             for child in children {
                 if Task.isCancelled { break }
-                size += DirectorySize.allocatedSize(of: child)
+                sizes[child] = DirectorySize.allocatedSize(of: child)
             }
+            let size = sizes.values.reduce(0, +)
             guard size > 0 else { return JunkScanResult(rule: rule, status: .ok, items: []) }
             let item = JunkItem(
-                ruleID: rule.id, url: location, removalTargets: children, size: size, isInUse: false)
+                ruleID: rule.id, url: location, removalTargets: children, size: size, isInUse: false,
+                targetSizes: sizes)
             return JunkScanResult(rule: rule, status: .ok, items: [item])
         }
     }

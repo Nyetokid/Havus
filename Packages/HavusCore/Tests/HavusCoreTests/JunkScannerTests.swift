@@ -20,6 +20,7 @@ struct JunkScannerTests {
         #expect(result.items.map(\.name) == ["com.example.big", "com.example.small"])
         #expect(result.items[0].size >= 200_000)
         #expect(result.items[0].removalTargets == [result.items[0].url])
+        #expect(result.items[0].size(of: [result.items[0].url]) == result.items[0].size)
     }
 
     @Test func leavesFoldersClaimedByAnotherRuleToThatRule() throws {
@@ -34,6 +35,21 @@ struct JunkScannerTests {
         #expect(caches.items.map(\.name) == ["com.example.app"])
         #expect(homebrew.items.count == 1)
         #expect(homebrew.items[0].removalTargets.map(\.lastPathComponent) == ["downloads"])
+    }
+
+    @Test func knowsTheSizeOfEachRemovalTarget() throws {
+        let home = try TemporaryHome()
+        try home.makeFile("Library/Caches/Homebrew/downloads/package.tar.gz", bytes: 100_000)
+        try home.makeFile("Library/Caches/Homebrew/api/formula.json", bytes: 10_000)
+
+        let item = try #require(JunkScanner(home: home.url).scan(try rule(.homebrewCache)).items.first)
+        let downloads = try #require(item.removalTargets.first { $0.lastPathComponent == "downloads" })
+
+        // A cleanup that removes only some of them counts only those.
+        #expect(item.size(of: [downloads]) >= 100_000)
+        #expect(item.size(of: [downloads]) < item.size)
+        #expect(item.size(of: item.removalTargets) == item.size)
+        #expect(item.size(of: []) == 0)
     }
 
     @Test func skipsExcludedNames() throws {

@@ -211,10 +211,11 @@ final class JunkCleanerModel {
             let report = remover.remove(
                 item.removalTargets, method: rule.removal, allowedRoots: [rule.location(in: home)])
             summary.failedCount += report.failures.count
-            guard report.failures.isEmpty else { continue }
+            // One item can stand for many files, such as the Trash's. Those that went count even when others didn't.
+            let bytes = item.size(of: report.removed)
             switch rule.removal {
-            case .moveToTrash: summary.trashedBytes += item.size
-            case .deletePermanently: summary.deletedBytes += item.size
+            case .moveToTrash: summary.trashedBytes += bytes
+            case .deletePermanently: summary.deletedBytes += bytes
             }
         }
         return summary
