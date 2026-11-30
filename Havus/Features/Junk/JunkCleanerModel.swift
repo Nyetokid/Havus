@@ -61,6 +61,14 @@ final class JunkCleanerModel {
         return Format.bytes(totalSize)
     }
 
+    /// Scanning or cleaning up, so a new scan has to wait.
+    var isBusy: Bool {
+        switch phase {
+        case .scanning, .cleaning: true
+        case .idle, .results, .finished: false
+        }
+    }
+
     func selectionState(of result: JunkScanResult) -> CheckState {
         let selected = result.items.filter { selection.contains($0.id) }.count
         if selected == 0 { return .off }
@@ -164,11 +172,13 @@ final class JunkCleanerModel {
             Log.removal.notice(
                 "\(self.group.rawValue, privacy: .public) junk: cleaned \(items.count) items, \(Log.megabytes(summary.trashedBytes), format: .fixed(precision: 1)) MB to the Trash, \(Log.megabytes(summary.deletedBytes), format: .fixed(precision: 1)) MB deleted, \(summary.failedCount) removals failed"
             )
-            results = []
-            selection = []
             if summary.trashedBytes + summary.deletedBytes > 0 {
                 removals += 1
             }
+            // A scan started in the meantime has the page now.
+            guard !Task.isCancelled else { return }
+            results = []
+            selection = []
             phase = .finished(summary)
         }
     }
@@ -196,6 +206,7 @@ final class JunkCleanerModel {
             if summary.deletedBytes > 0 {
                 removals += 1
             }
+            guard !Task.isCancelled else { return }
             phase = .finished(summary)
         }
     }
