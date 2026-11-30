@@ -17,7 +17,7 @@ struct JunkCleanerView: View {
             if model.phase != .idle {
                 ToolbarItem(placement: .primaryAction) {
                     RescanButton { model.scan() }
-                        .disabled(isBusy)
+                        .disabled(model.isBusy)
                 }
             }
         }
@@ -39,13 +39,6 @@ struct JunkCleanerView: View {
             Button("Batal", role: .cancel) {}
         } message: {
             Text("Semua isi Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin.")
-        }
-    }
-
-    private var isBusy: Bool {
-        switch model.phase {
-        case .scanning, .cleaning: true
-        default: false
         }
     }
 

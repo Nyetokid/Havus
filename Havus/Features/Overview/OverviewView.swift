@@ -183,7 +183,8 @@ private struct DiskHero: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .disabled(isScanning)
+            // Also while a page cleans up: a scan then would list what's still being removed.
+            .disabled(systemJunk.isBusy || developerJunk.isBusy)
             Text("Sampah sistem dan developer sekaligus")
                 .font(.caption)
                 .foregroundStyle(.secondary)
