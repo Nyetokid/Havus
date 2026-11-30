@@ -124,6 +124,28 @@ public struct LeftoverFinder: Sendable {
         return results
     }
 
+    /// Blocking. Moves `leftovers` to the Trash with `remover`, inside ``searchRoots`` only. A launch agent's job is
+    /// also stopped once its file is in the Trash, like in Jalan Otomatis, so it doesn't run on until the user logs out.
+    public func remove(_ leftovers: [Leftover], with remover: FileRemover, launchd: Launchd = Launchd())
+        -> FileRemover.Report
+    {
+        let agentFolder = LaunchAgentCatalog(home: home).folder
+        var report = FileRemover.Report()
+        for leftover in leftovers {
+            let part: FileRemover.Report
+            if leftover.kind == .launchAgents {
+                // Read before the file moves, for the job's label.
+                let agent = LaunchAgentCatalog.agent(at: leftover.url, apps: AppIndex([]))
+                part = launchd.remove(agent, with: remover, allowedRoot: agentFolder)
+            } else {
+                part = remover.remove([leftover.url], method: .moveToTrash, allowedRoots: searchRoots)
+            }
+            report.removed += part.removed
+            report.failures += part.failures
+        }
+        return report
+    }
+
     /// Endings macOS adds to a bundle identifier in the names of an app's own files.
     static let fileEndings: Set<Substring> = ["plist", "savedstate", "binarycookies"]
 

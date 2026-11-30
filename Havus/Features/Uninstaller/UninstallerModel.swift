@@ -222,7 +222,7 @@ final class UninstallerModel {
         let leftoverTargets = selectedLeftovers
         let appSize = sizes[app.id] ?? 0
         let appRoots = catalog.searchRoots
-        let leftoverRoots = finder.searchRoots
+        let finder = self.finder
         let exclusions = self.exclusions
         isRemoving = true
 
@@ -231,7 +231,8 @@ final class UninstallerModel {
                 let remover = FileRemover(pathGuard: PathGuard(exclusions: exclusions))
                 return (
                     remover.remove(appTargets, method: .moveToTrash, allowedRoots: appRoots),
-                    remover.remove(leftoverTargets.map(\.url), method: .moveToTrash, allowedRoots: leftoverRoots)
+                    // Also stops the jobs of the app's launch agents.
+                    finder.remove(leftoverTargets, with: remover)
                 )
             }.value
 
