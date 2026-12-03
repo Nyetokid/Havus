@@ -61,7 +61,7 @@ struct UpdateCheckTests {
         Data(
             """
             {"tag_name": "\(tag)", "name": "Havus \(tag)", "draft": \(draft), "prerelease": \(prerelease),
-             "html_url": "https://github.com/XNyetok/Havus/releases/tag/\(tag)", "body": "## Bahasa Indonesia",
+             "html_url": "https://github.com/Nyetokid/Havus/releases/tag/\(tag)", "body": "## Bahasa Indonesia",
              "assets": [{"name": "Havus-0.2.0.zip", "size": 651737}]}
             """.utf8)
     }
@@ -99,7 +99,7 @@ struct UpdateCheckTests {
     @Test func requestSaysNothingAboutTheMac() {
         let request = UpdateCheck.request()
 
-        #expect(request.url?.absoluteString == "https://api.github.com/repos/XNyetok/Havus/releases/latest")
+        #expect(request.url?.absoluteString == "https://api.github.com/repos/Nyetokid/Havus/releases/latest")
         #expect(request.httpMethod == "GET")
         #expect(request.httpBody == nil)
         #expect(!request.httpShouldHandleCookies)

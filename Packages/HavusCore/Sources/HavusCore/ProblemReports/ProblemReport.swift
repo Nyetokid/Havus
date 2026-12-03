@@ -9,7 +9,7 @@ public enum ProblemReport {
     /// The bug report form (`.github/ISSUE_TEMPLATE/bug_report.yml`). GitHub fills in a form field from the query
     /// item named after the field's `id`, and leaves out the ones that are `nil`.
     public static func issueURL(title: String?, version: String?, macOS: String?, whatHappened: String?) -> URL? {
-        guard var components = URLComponents(string: "https://github.com/XNyetok/Havus/issues/new") else { return nil }
+        guard var components = URLComponents(string: "https://github.com/Nyetokid/Havus/issues/new") else { return nil }
         let fields: [(name: String, value: String?)] = [
             ("template", "bug_report.yml"), ("title", title), ("version", version), ("macos", macOS),
             ("what-happened", whatHappened),

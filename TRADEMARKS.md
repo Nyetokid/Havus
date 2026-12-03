@@ -17,7 +17,7 @@ Havus asks for Full Disk Access and deletes files, so people need to be able to 
 - Selling Havus, or an app based on it, under the Havus name or with the Havus icon.
 - Names and icons that are easy to confuse with Havus, such as "Havus Pro" or "Havus Cleaner" for an app that isn't the official one.
 
-Not sure whether your use is fine? Open an [issue](https://github.com/XNyetok/Havus/issues) and ask.
+Not sure whether your use is fine? Open an [issue](https://github.com/Nyetokid/Havus/issues) and ask.
 
 ## Bahasa Indonesia
 

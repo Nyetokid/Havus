@@ -6,12 +6,12 @@
 # Usage: scripts/download-stats.sh [path/to/download-stats.csv]
 #   Default file: ../Havus-stats/download-stats.csv, next to the repository folder.
 #   It lives outside the repo on purpose: `make clean` deletes build/.
-#   Environment: HAVUS_REPO (default XNyetok/Havus)
+#   Environment: HAVUS_REPO (default Nyetokid/Havus)
 # Requires the GitHub CLI (gh), logged in.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-REPO="${HAVUS_REPO:-XNyetok/Havus}"
+REPO="${HAVUS_REPO:-Nyetokid/Havus}"
 FILE="${1:-$(dirname "$ROOT")/Havus-stats/download-stats.csv}"
 NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 

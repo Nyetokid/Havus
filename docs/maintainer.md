@@ -2,7 +2,7 @@
 
 ## Repository settings
 
-These are enabled on [XNyetok/Havus](https://github.com/XNyetok/Havus). Keep them on, and use this list to recreate them if needed:
+These are enabled on [Nyetokid/Havus](https://github.com/Nyetokid/Havus). Keep them on, and use this list to recreate them if needed:
 
 - **Secret scanning** with **push protection**
 - **Private vulnerability reporting** (used by [SECURITY.md](../SECURITY.md))
@@ -159,7 +159,7 @@ Release builds are stripped, so the report shows Havus's own code only as offset
 The report's first line has the version (`"app_version"`). Download that release's dSYM, symbolicate the report with the script that comes with Xcode, and open the result in Console:
 
 ```sh
-gh release download vX.Y.Z --repo XNyetok/Havus --pattern Havus.app.dSYM.zip --dir /tmp/havus-X.Y.Z
+gh release download vX.Y.Z --repo Nyetokid/Havus --pattern Havus.app.dSYM.zip --dir /tmp/havus-X.Y.Z
 ditto -x -k /tmp/havus-X.Y.Z/Havus.app.dSYM.zip /tmp/havus-X.Y.Z
 python3 "$(xcode-select -p)/../SharedFrameworks/CoreSymbolicationDT.framework/Versions/A/Resources/CrashSymbolicator.py" \
   -d /tmp/havus-X.Y.Z/Havus.app.dSYM -o Havus-symbolicated.ips Havus-2026-11-08-201402.ips
