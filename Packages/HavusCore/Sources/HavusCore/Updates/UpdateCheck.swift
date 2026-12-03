@@ -9,7 +9,7 @@ import Foundation
 public enum UpdateCheck {
     /// GitHub's "latest release" of Havus: the newest published release, never a draft or a prerelease.
     // swift-format-ignore: NeverForceUnwrap
-    public static let latestReleaseURL = URL(string: "https://api.github.com/repos/XNyetok/Havus/releases/latest")!
+    public static let latestReleaseURL = URL(string: "https://api.github.com/repos/Nyetokid/Havus/releases/latest")!
 
     /// The automatic check runs at most once per interval: once a day.
     public static let interval: TimeInterval = 24 * 60 * 60

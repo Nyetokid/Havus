@@ -9,7 +9,7 @@ Issues and pull requests in English are preferred. Bahasa Indonesia is welcome t
 Requirements: Xcode 26+ (Swift 6.2+), which runs on macOS 15.6 or later. Havus itself supports macOS 14+. Optional but recommended: `gitleaks` (`brew install gitleaks`).
 
 ```sh
-git clone https://github.com/XNyetok/Havus.git
+git clone https://github.com/Nyetokid/Havus.git
 cd Havus
 make setup   # installs git hooks: blocks sensitive files and scans for secrets before each commit
 make test    # runs the HavusCore unit tests

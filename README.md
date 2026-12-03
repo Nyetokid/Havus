@@ -64,7 +64,7 @@ Havus can't install updates by itself yet, but it can tell you when there's a ne
 Requires Xcode 26 or later.
 
 ```sh
-git clone https://github.com/XNyetok/Havus.git
+git clone https://github.com/Nyetokid/Havus.git
 cd Havus
 make run
 ```
@@ -80,12 +80,12 @@ macOS protects some locations (the Trash, Mail attachments, other apps' data). F
 
 Everything Havus does today is free and will stay free. An optional paid tier may come later, but safety features, such as the exclusion list, will always be free.
 
-Each open item has its own issue, where you can follow progress, share ideas or offer to help. The [roadmap label](https://github.com/XNyetok/Havus/issues?q=label%3Aroadmap) lists them all.
+Each open item has its own issue, where you can follow progress, share ideas or offer to help. The [roadmap label](https://github.com/Nyetokid/Havus/issues?q=label%3Aroadmap) lists them all.
 
-- [ ] Login items and launch agents manager: [#18](https://github.com/XNyetok/Havus/issues/18) (your own launch agents are done; system-wide ones need root)
-- [ ] Maintenance tasks that need root (`SMAppService` + XPC helper): [#19](https://github.com/XNyetok/Havus/issues/19)
-- [ ] Browser privacy cleanup: [#20](https://github.com/XNyetok/Havus/issues/20)
-- [ ] Notarization and Homebrew Cask: [#23](https://github.com/XNyetok/Havus/issues/23)
+- [ ] Login items and launch agents manager: [#18](https://github.com/Nyetokid/Havus/issues/18) (your own launch agents are done; system-wide ones need root)
+- [ ] Maintenance tasks that need root (`SMAppService` + XPC helper): [#19](https://github.com/Nyetokid/Havus/issues/19)
+- [ ] Browser privacy cleanup: [#20](https://github.com/Nyetokid/Havus/issues/20)
+- [ ] Notarization and Homebrew Cask: [#23](https://github.com/Nyetokid/Havus/issues/23)
 - [x] App icon
 - [x] New version notifications (opt-in, once a day)
 - [x] Exclusion list (files and folders Havus never touches)

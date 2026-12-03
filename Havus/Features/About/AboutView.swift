@@ -37,7 +37,7 @@ struct AboutView: View {
                     Divider()
                     LinkRow(
                         symbol: "chevron.left.forwardslash.chevron.right", title: "Kode sumber",
-                        detail: Text(verbatim: "github.com/XNyetok/Havus"), url: AboutLinks.repository)
+                        detail: Text(verbatim: "github.com/Nyetokid/Havus"), url: AboutLinks.repository)
                     Divider()
                     LinkRow(
                         symbol: "ladybug", title: "Lapor bug atau kasih ide",
@@ -111,8 +111,8 @@ struct AboutView: View {
 
 /// Where the links on Tentang Havus go. They open in the browser: Havus itself never loads them.
 enum AboutLinks {
-    static let repository = URL(string: "https://github.com/XNyetok/Havus")
-    static let newIssue = URL(string: "https://github.com/XNyetok/Havus/issues/new/choose")
+    static let repository = URL(string: "https://github.com/Nyetokid/Havus")
+    static let newIssue = URL(string: "https://github.com/Nyetokid/Havus/issues/new/choose")
     /// Donations toward the Apple Developer Program fee, so releases can be notarized.
     static let sponsor = URL(string: "https://saweria.co/nyetok")
 }

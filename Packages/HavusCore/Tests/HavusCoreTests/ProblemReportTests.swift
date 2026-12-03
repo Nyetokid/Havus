@@ -118,7 +118,7 @@ struct ProblemReportTests {
                 title: "Havus quit unexpectedly", version: "0.4.0 (12)", macOS: "macOS 27.2 (26B123)",
                 whatHappened: "It quit. 1+1 & a=b"))
 
-        #expect(url.absoluteString.hasPrefix("https://github.com/XNyetok/Havus/issues/new?template=bug_report.yml&"))
+        #expect(url.absoluteString.hasPrefix("https://github.com/Nyetokid/Havus/issues/new?template=bug_report.yml&"))
         #expect(
             queryItems(url) == [
                 "template": "bug_report.yml", "title": "Havus quit unexpectedly", "version": "0.4.0 (12)",
