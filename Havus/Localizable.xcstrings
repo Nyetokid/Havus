@@ -1433,6 +1433,16 @@
         }
       }
     },
+    "Cek versi baru sekarang lewat havus.web.id" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update checks now go to havus.web.id"
+          }
+        }
+      }
+    },
     "Ceritain apa yang terjadi lewat GitHub, atau lewat email kalau kamu nggak punya akun GitHub. Havus juga nunjukin catatan aktivitasnya di Finder, biar bisa kamu lampirin." : {
       "localizations" : {
         "en" : {
@@ -2068,6 +2078,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Havus is up to date"
+          }
+        }
+      }
+    },
+    "Havus ngabarin kalau ada versi baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus tells you about new versions"
           }
         }
       }
@@ -2754,6 +2774,16 @@
         }
       }
     },
+    "Matiin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off"
+          }
+        }
+      }
+    },
     "Matiin Aja" : {
       "localizations" : {
         "en" : {
@@ -2780,16 +2810,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Want a different language just for Havus? Add Havus under **Applications**, then choose its language."
-          }
-        }
-      }
-    },
-    "Mau dikabarin kalau ada versi baru?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Want to know when there's a new version?"
           }
         }
       }
@@ -2864,12 +2884,12 @@
         }
       }
     },
-    "Nggak ada akun, iklan, atau telemetri." : {
+    "Nggak ada akun atau iklan, dan file kamu nggak pernah keluar dari Mac kamu." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No account, ads or telemetry."
+            "value" : "No account or ads, and your files never leave your Mac."
           }
         }
       }
@@ -3010,16 +3030,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calculating size…"
-          }
-        }
-      }
-    },
-    "Nyalain" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn On"
           }
         }
       }
@@ -3506,22 +3516,32 @@
         }
       }
     },
-    "Sehari sekali, Havus bisa ngecek lewat internet apakah ada versi baru. Nggak ada data apa pun soal kamu atau Mac kamu yang dikirim. Bisa kamu ubah kapan aja di **Pengaturan → Umum**." : {
+    "Sehari sekali, Havus nanya ke havus.web.id apakah ada versi baru, dan ceknya ikut dihitung biar ketahuan berapa Mac yang pakai Havus. Nggak ada ID atau data pribadi kamu yang dikirim. Bisa kamu matiin kapan aja di Pengaturan → Umum." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once a day, Havus can check online whether a new version is out. Nothing about you or your Mac is sent. You can change this anytime in **Settings → General**."
+            "value" : "Once a day, Havus asks havus.web.id whether a new version is out, and these checks are counted to learn how many Macs use Havus. No ID or personal data of yours is sent. You can turn this off anytime in Settings → General."
           }
         }
       }
     },
-    "Sehari sekali, Havus nanya nomor versi terbaru ke GitHub. Nggak ada data apa pun soal kamu atau Mac kamu yang dikirim." : {
+    "Sehari sekali, Havus nanya ke havus.web.id apakah ada versi baru. Ceknya ikut dihitung biar ketahuan berapa Mac yang pakai Havus, tanpa ID dan tanpa data pribadi kamu. Bisa kamu matiin kapan aja di **Pengaturan → Umum**." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once a day, Havus asks GitHub for the latest version number. Nothing about you or your Mac is sent."
+            "value" : "Once a day, Havus asks havus.web.id whether a new version is out. These checks are counted to learn how many Macs use Havus, with no ID and none of your personal data. You can turn this off anytime in **Settings → General**."
+          }
+        }
+      }
+    },
+    "Sehari sekali, Havus nanya nomor versi terbaru ke havus.web.id. Ceknya ikut dihitung biar ketahuan berapa Mac yang pakai Havus, tanpa ID dan tanpa data pribadi kamu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once a day, Havus asks havus.web.id for the latest version number. These checks are counted to learn how many Macs use Havus, with no ID and none of your personal data."
           }
         }
       }
@@ -3556,12 +3576,12 @@
         }
       }
     },
-    "Semua proses jalan di Mac kamu. Havus nggak ngirim data kamu ke internet." : {
+    "Semua proses jalan di Mac kamu, dan file kamu nggak pernah dikirim ke mana pun." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything runs on your Mac. Havus doesn't send your data to the internet."
+            "value" : "Everything runs on your Mac, and your files are never sent anywhere."
           }
         }
       }
@@ -3696,12 +3716,12 @@
         }
       }
     },
-    "Tanpa akun, iklan, atau telemetri. Havus cuma online buat ngecek versi baru, itu pun kalau kamu nyalain." : {
+    "Tanpa akun atau iklan. Havus cuma online buat ngecek versi baru sehari sekali, yang dihitung tanpa ID dan bisa kamu matiin." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No account, ads or telemetry. Havus only goes online to check for a new version, and only if you turn that on."
+            "value" : "No account or ads. Havus only goes online to check for a new version once a day, counted without any ID, and you can turn that off."
           }
         }
       }

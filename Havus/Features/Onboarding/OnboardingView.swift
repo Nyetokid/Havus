@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Shown once, on the first launch: how Havus keeps files safe, Full Disk Access, and whether to hear about new
-/// versions. The last step needs an answer, since nothing goes online until the user says so.
+/// Shown once, on the first launch: how Havus keeps files safe, Full Disk Access, and the daily check for new versions,
+/// which is on unless turned off on the last step. It doesn't run before that step is answered.
 struct OnboardingView: View {
     let finish: () -> Void
     @Environment(PermissionCenter.self) private var permissions
@@ -63,7 +63,7 @@ struct OnboardingView: View {
                     text: "Masih bisa dibalikin, kecuali isi Tong Sampah yang sengaja kamu kosongin.")
                 OnboardingPoint(
                     symbol: "hand.raised", title: "Semuanya di Mac kamu",
-                    text: "Nggak ada akun, iklan, atau telemetri.")
+                    text: "Nggak ada akun atau iklan, dan file kamu nggak pernah keluar dari Mac kamu.")
             }
 
         case .fullDiskAccess:
@@ -89,9 +89,9 @@ struct OnboardingView: View {
 
         case .updates:
             OnboardingStep(
-                title: Text("Mau dikabarin kalau ada versi baru?"),
+                title: Text("Havus ngabarin kalau ada versi baru"),
                 message: Text(
-                    "Sehari sekali, Havus bisa ngecek lewat internet apakah ada versi baru. Nggak ada data apa pun soal kamu atau Mac kamu yang dikirim. Bisa kamu ubah kapan aja di **Pengaturan → Umum**."
+                    "Sehari sekali, Havus nanya ke havus.web.id apakah ada versi baru. Ceknya ikut dihitung biar ketahuan berapa Mac yang pakai Havus, tanpa ID dan tanpa data pribadi kamu. Bisa kamu matiin kapan aja di **Pengaturan → Umum**."
                 )
             ) {
                 SymbolDisc(symbol: "bell.badge")
@@ -120,8 +120,8 @@ struct OnboardingView: View {
                     .keyboardShortcut(.defaultAction)
             }
         case .updates:
-            Button("Nggak Usah") { answer(false) }
-            Button("Nyalain") { answer(true) }
+            Button("Matiin") { answer(false) }
+            Button("Oke") { answer(true) }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         }
@@ -140,7 +140,7 @@ struct OnboardingView: View {
     }
 
     private func answer(_ checksAutomatically: Bool) {
-        updates.setChecksAutomatically(checksAutomatically)
+        updates.finishWelcome(checksAutomatically: checksAutomatically)
         finish()
     }
 }

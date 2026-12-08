@@ -7,7 +7,7 @@
 
 1. **Lightweight.** Small app, low idle memory, instant launch.
 2. **Powerful.** Full access to macOS APIs: Full Disk Access, the Trash, Spotlight, app metadata, and later a helper with root privileges.
-3. **Safe.** Controlled deletion, no network access beyond an opt-in update check, and the smallest possible supply chain.
+3. **Safe.** Controlled deletion, no network access beyond an update check the user can turn off, and the smallest possible supply chain.
 4. **Contributor-friendly.** Few tools to install, builds without a paid account, fast tests.
 
 ## Candidates
@@ -74,6 +74,8 @@ What that means:
 The upgrade path: Apple Developer Program → Developer ID certificate → notarization (`notarytool`) → Homebrew Cask, and optionally Sparkle for auto-updates. The steps are in [maintainer.md](maintainer.md).
 
 **Update check (added 5 November 2026).** Havus couldn't tell users about new versions, so they had to find out from GitHub or havus.web.id. The app now has an opt-in check: once a day it asks GitHub's API for the latest release tag, then links to the changelog on havus.web.id. It uses plain `URLSession`, so there's still no third-party dependency. Real auto-updates with Sparkle wait for notarization. Until then, an app with the Hardened Runtime and without a Developer ID may refuse to load `Sparkle.framework` unless library validation is turned off, and that isn't worth it in an app with Full Disk Access. Details in [architecture.md](architecture.md#update-check).
+
+**Counting users (added 8 December 2026).** GitHub's download counts said little about how many Macs actually use Havus. The update check now asks havus.web.id instead of GitHub, and is on unless the user turns it off; someone who turned the opt-in check down keeps it off. The site counts these checks without an identifier: each names only Havus's and macOS's versions, the day, and whether it's the install's first counted check ever, of the week or of the month, and the server keeps daily counts by country. Details in [architecture.md](architecture.md#update-check).
 
 ## Open-source repository security
 

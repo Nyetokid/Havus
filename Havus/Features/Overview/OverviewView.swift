@@ -39,9 +39,12 @@ struct OverviewView: View {
                         tile(.startupItems)
                     }
                 }
-                Label("Semua proses jalan di Mac kamu. Havus nggak ngirim data kamu ke internet.", systemImage: "lock")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                Label(
+                    "Semua proses jalan di Mac kamu, dan file kamu nggak pernah dikirim ke mana pun.",
+                    systemImage: "lock"
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
             .padding(Design.pageMargin)
             .frame(maxWidth: Design.readableWidth, alignment: .leading)

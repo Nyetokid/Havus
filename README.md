@@ -4,7 +4,7 @@
 
 **A lightweight, open-source Mac cleaner that minds its own business.**
 
-Havus (a playful twist on *hapus*, Indonesian for "delete") cleans caches, logs and developer junk, uninstalls apps together with their leftovers, finds large files you rarely open, shows which folders take up the most space, and turns off programs that start on their own. Everything runs locally on your Mac: no account, no ads, no telemetry.
+Havus (a playful twist on *hapus*, Indonesian for "delete") cleans caches, logs and developer junk, uninstalls apps together with their leftovers, finds large files you rarely open, shows which folders take up the most space, and turns off programs that start on their own. Everything runs locally on your Mac: no account, no ads, and your files never leave it.
 
 The app speaks casual Indonesian and English, following your Mac's language. [Ringkasan dalam Bahasa Indonesia ada di bawah.](#bahasa-indonesia)
 
@@ -27,7 +27,7 @@ The app speaks casual Indonesian and English, following your Mac's language. [Ri
 - **Safety first.** Every item is previewed and selectable. Everything goes to the Trash, except when you explicitly empty the Trash.
 - **Only touches what it knows.** Cleanup locations come from an auditable rule list ([`JunkRule+Catalog.swift`](Packages/HavusCore/Sources/HavusCore/Junk/JunkRule+Catalog.swift)), and every deletion is checked again by `PathGuard`.
 - **Leaves alone what you protect.** Files and folders on your exclusion list (**Settings → Exclusions**, or right-click a result) never show up in cleanup results, and `PathGuard` refuses to remove them or any folder that holds them.
-- **Private.** No telemetry, no analytics. Havus goes online for one thing only, and only if you turn it on: once a day it asks GitHub for the latest version number. Nothing about you or your Mac is sent, and what Havus keeps, such as your last disk map, stays on your Mac.
+- **Private.** No account, no ads, no analytics. Havus goes online for one thing only: once a day it asks havus.web.id whether a newer version is out, and the site counts these checks to know how many Macs use Havus. A check names Havus's and macOS's versions, the day, and whether it's the install's first counted check ever, of the week or of the month. Havus makes no ID and sends no name; the site looks up the country from the address, then forgets the address and keeps only daily counts ([details](docs/architecture.md#update-check)). To stop it, turn off **Havus → Check for Updates Automatically**. What Havus keeps, such as your last disk map, stays on your Mac.
 - **Lightweight.** Native Swift + SwiftUI with zero third-party dependencies. Version 0.1.0: 1.5 MB app, about 34 MB of memory when idle.
 
 ## Requirements
@@ -57,7 +57,7 @@ Every release since 0.3.0 is signed with the same Havus certificate. To check a 
 
 ### Updating
 
-Havus can't install updates by itself yet, but it can tell you when there's a new version. Choose **Turn On** when Havus asks on its first launch, or turn on **Havus → Check for Updates Automatically** in the menu bar. **Havus → Check for Updates…** checks right away. When a new version is out, Havus links to [what's new](https://havus.web.id/en/changelog/), and [havus.web.id/en/update](https://havus.web.id/en/update/) has the steps to install it. Since 0.3.0, Full Disk Access stays on when you update.
+Havus can't install updates by itself yet, but it tells you when there's a new version: once a day it asks havus.web.id, unless you turn off **Havus → Check for Updates Automatically** in the menu bar. **Havus → Check for Updates…** checks right away. When a new version is out, Havus links to [what's new](https://havus.web.id/en/changelog/), and [havus.web.id/en/update](https://havus.web.id/en/update/) has the steps to install it. Since 0.3.0, Full Disk Access stays on when you update.
 
 ### Build from source
 
@@ -87,7 +87,7 @@ Each open item has its own issue, where you can follow progress, share ideas or 
 - [ ] Browser privacy cleanup: [#20](https://github.com/Nyetokid/Havus/issues/20)
 - [ ] Notarization and Homebrew Cask: [#23](https://github.com/Nyetokid/Havus/issues/23)
 - [x] App icon
-- [x] New version notifications (opt-in, once a day)
+- [x] New version notifications (once a day)
 - [x] Exclusion list (files and folders Havus never touches)
 - [x] English UI, following your Mac's language
 - [x] Disk map: which folders take up the most space
@@ -110,13 +110,13 @@ The source code is released under the [MIT License](LICENSE) © 2026 Debi Kurnia
 
 ## Bahasa Indonesia
 
-**Havus** (plesetan dari kata *hapus*) adalah pembersih Mac yang ringan, open source, dan nggak kepo. Havus bantu kamu bersihin cache, log, sisa build developer, aplikasi beserta file sisanya, nemuin file gede yang jarang dibuka, nunjukin folder mana yang paling makan tempat, sampai matiin program yang jalan otomatis. Semuanya jalan lokal di Mac kamu, tanpa akun, iklan, atau telemetri. Semua yang dihapus masuk Tong Sampah dulu, jadi masih bisa dibalikin. Ada file atau folder yang nggak boleh disentuh? Masukin ke **Pengaturan → Pengecualian**, atau klik kanan item di hasil pindai.
+**Havus** (plesetan dari kata *hapus*) adalah pembersih Mac yang ringan, open source, dan nggak kepo. Havus bantu kamu bersihin cache, log, sisa build developer, aplikasi beserta file sisanya, nemuin file gede yang jarang dibuka, nunjukin folder mana yang paling makan tempat, sampai matiin program yang jalan otomatis. Semuanya jalan lokal di Mac kamu, tanpa akun dan iklan, dan file kamu nggak pernah keluar dari Mac kamu. Semua yang dihapus masuk Tong Sampah dulu, jadi masih bisa dibalikin. Ada file atau folder yang nggak boleh disentuh? Masukin ke **Pengaturan → Pengecualian**, atau klik kanan item di hasil pindai.
 
 **Bahasa:** Havus bisa bahasa Indonesia dan Inggris, dan ngikutin bahasa yang duluan di daftar **System Settings → General → Language & Region**. Mac kamu pakai bahasa Inggris, tapi mau Havus tetap bahasa Indonesia? Di halaman yang sama, klik **+** di bagian **Applications**, pilih Havus, lalu pilih Bahasa Indonesia.
 
 **Cara install:** unduh `Havus-x.y.z.zip` dari halaman [Releases](../../releases), ekstrak, lalu pindahin `Havus.app` ke folder **Applications**. Karena belum di-notarize Apple, waktu pertama kali dibuka kamu perlu ke **System Settings → Privacy & Security**, lalu klik **Open Anyway**. Biar hasil scan lengkap, nyalain Havus di **Privacy & Security → Full Disk Access**. Mulai versi 0.3.0, izin ini tetap nyala walaupun Havus di-update.
 
-**Cara update:** Havus belum bisa pasang update sendiri, tapi bisa ngabarin kalau ada versi baru. Nyalain lewat menu **Havus → Cek Versi Baru Otomatis**: sehari sekali Havus nanya nomor versi terbaru ke GitHub, tanpa ngirim data apa pun soal kamu. Langkah update-nya ada di [havus.web.id/update](https://havus.web.id/update/).
+**Cara update:** Havus belum bisa pasang update sendiri, tapi ngabarin kalau ada versi baru: sehari sekali Havus nanya ke havus.web.id. Ceknya ikut dihitung biar ketahuan berapa Mac yang pakai Havus, tanpa ID: yang dikirim cuma versi Havus dan macOS, tanggalnya, dan apakah ini cek pertama di minggu atau bulan itu. Mau matiin? Lewat menu **Havus → Cek Versi Baru Otomatis**. Langkah update-nya ada di [havus.web.id/update](https://havus.web.id/update/).
 
 Semua fitur yang ada sekarang gratis dan bakal tetap gratis. Nanti mungkin ada fitur tambahan berbayar, tapi fitur keamanan selalu gratis.
 

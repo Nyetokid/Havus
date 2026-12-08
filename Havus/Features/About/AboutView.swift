@@ -19,7 +19,7 @@ struct AboutView: View {
                     PromiseRow(
                         symbol: "hand.raised", title: "Privat",
                         text:
-                            "Tanpa akun, iklan, atau telemetri. Havus cuma online buat ngecek versi baru, itu pun kalau kamu nyalain."
+                            "Tanpa akun atau iklan. Havus cuma online buat ngecek versi baru sehari sekali, yang dihitung tanpa ID dan bisa kamu matiin."
                     )
                     Divider()
                     PromiseRow(
