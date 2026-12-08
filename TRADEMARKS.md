@@ -1,6 +1,6 @@
 # Havus name and icon
 
-The Havus source code is released under the [MIT License](LICENSE). That license covers the code. It doesn't cover the **Havus name** or the **Havus app icon** ([`design/AppIcon.svg`](design/AppIcon.svg) and the images rendered from it), which identify the official app by Debi Kurnia.
+The Havus source code is released under the [MIT License](LICENSE). That license covers the code. It doesn't cover the **Havus name** or the **Havus app icon** ([`design/AppIcon.svg`](design/AppIcon.svg), its small cut [`design/AppIcon-small.svg`](design/AppIcon-small.svg), and the images rendered from them), which identify the official app by Debi Kurnia.
 
 Havus asks for Full Disk Access and deletes files, so people need to be able to tell the official app apart from copies. A fake "Havus" could do real damage.
 

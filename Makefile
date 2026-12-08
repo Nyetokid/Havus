@@ -43,7 +43,7 @@ scan: ## Scan Git history and the working tree for secrets (needs gitleaks)
 	gitleaks git --redact --no-banner .
 	gitleaks dir --redact --no-banner .
 
-icon: ## Render the app icon PNGs from design/AppIcon.svg
+icon: ## Render the app icon PNGs from design/AppIcon.svg and AppIcon-small.svg
 	swift scripts/render-icon.swift
 
 release: ## Build a local release zip: make release VERSION=0.1.0
