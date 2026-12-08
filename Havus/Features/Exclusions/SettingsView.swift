@@ -40,7 +40,7 @@ private struct GeneralPane: View {
                 Text("Versi baru")
             } footer: {
                 Text(
-                    "Sehari sekali, Havus nanya nomor versi terbaru ke GitHub. Nggak ada data apa pun soal kamu atau Mac kamu yang dikirim."
+                    "Sehari sekali, Havus nanya nomor versi terbaru ke havus.web.id. Ceknya ikut dihitung biar ketahuan berapa Mac yang pakai Havus, tanpa ID dan tanpa data pribadi kamu."
                 )
                 .settingsFootnote()
             }

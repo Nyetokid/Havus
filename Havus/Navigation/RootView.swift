@@ -49,13 +49,15 @@ struct RootView: View {
                 .navigationSubtitle(Text(selection.subtitle))
         }
         .updateCheckAlert(updates)
+        .updateNoticeAlert(updates)
         .problemReportAlert(problemReports)
         // Once, on the first launch. Someone who already answered the update question before the sheet existed has
-        // been using Havus, so they skip it. A new crash report isn't offered on top of the sheet: it waits for the
+        // been using Havus, so they skip it. Without the sheet, whoever has the daily check on but hasn't been told
+        // what it sends hears it once in a notice. A new crash report isn't offered on top of either: it waits for the
         // next launch.
         .onAppear {
             isShowingOnboarding = !hasOnboarded && !updates.hasChosenAutomaticChecks
-            if !isShowingOnboarding {
+            if !isShowingOnboarding && !updates.showNoticeIfNeeded() {
                 problemReports.offerNewCrashReport()
             }
         }

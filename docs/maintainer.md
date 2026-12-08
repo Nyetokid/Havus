@@ -71,7 +71,7 @@ Force-push only to a pull request branch; the ruleset blocks it on `main`. When 
 3. The **Release** workflow runs in the `release` environment. It imports the [release certificate](#release-signing-certificate), builds a universal app signed with it, and creates a **draft release** with `Havus-X.Y.Z.zip`, `Havus-X.Y.Z.zip.sha256` and `Havus.app.dSYM.zip`, the debug symbols for [reading crash reports](#reading-a-crash-report). It stops if the certificate is missing or the app doesn't match it.
 4. Review the draft, edit the release notes, and publish.
 
-Publishing is what reaches users: Havus's update check reads GitHub's *latest* release, so users who turned the check on hear about it within a day. Drafts and prereleases never show up. Keep tags in the `vX.Y.Z` form, because the app ignores any other tag and links to the release by it (`havus.web.id/changelog/#vX.Y.Z`, or `/en/changelog/#vX.Y.Z` when Havus runs in English).
+Publishing is what reaches users: **Notify website** rebuilds havus.web.id, whose newest version comes from GitHub's *latest* release, and Havus's daily check reads it there, so users hear about it within a day. Drafts and prereleases never show up. Keep tags in the `vX.Y.Z` form, because the app ignores any other tag and links to the release by it (`havus.web.id/changelog/#vX.Y.Z`, or `/en/changelog/#vX.Y.Z` when Havus runs in English).
 
 The app version comes from the tag name, so there's no need to edit `MARKETING_VERSION` by hand. To try it locally first, run `make release VERSION=X.Y.Z`; the output lands in `build/release/`. A local build is ad-hoc signed unless you import the certificate, as described below.
 
@@ -172,3 +172,4 @@ open -a Console Havus-symbolicated.ips
 - Run `make scan` before every release.
 - Update the minimum Xcode and macOS versions in README and CONTRIBUTING when the CI runners change.
 - Run `scripts/download-stats.sh` once a week. It appends each asset's download count to `../Havus-stats/download-stats.csv`, outside the repo. GitHub keeps only the running total, so the history exists only if it's recorded.
+- See how many Macs use Havus with `curl -s https://havus.web.id/v1/stats`. The website's `docs/stats.md` says how to read the numbers.

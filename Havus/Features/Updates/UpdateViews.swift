@@ -41,6 +41,30 @@ extension View {
     func updateCheckAlert(_ updates: UpdateCenter) -> some View {
         modifier(UpdateCheckAlert(updates: updates))
     }
+
+    /// Tells someone who used Havus before, once, that the daily check now goes to havus.web.id and is counted there.
+    func updateNoticeAlert(_ updates: UpdateCenter) -> some View {
+        modifier(UpdateNoticeAlert(updates: updates))
+    }
+}
+
+/// Before the first counted check of someone who didn't see the welcome sheet's last step. Escape turns the check off.
+private struct UpdateNoticeAlert: ViewModifier {
+    let updates: UpdateCenter
+
+    func body(content: Content) -> some View {
+        content.alert(
+            Text("Cek versi baru sekarang lewat havus.web.id"),
+            isPresented: Binding(get: { updates.isShowingNotice }, set: { updates.isShowingNotice = $0 })
+        ) {
+            Button("Oke") { updates.answerNotice(keepsChecking: true) }
+            Button("Matiin", role: .cancel) { updates.answerNotice(keepsChecking: false) }
+        } message: {
+            Text(
+                "Sehari sekali, Havus nanya ke havus.web.id apakah ada versi baru, dan ceknya ikut dihitung biar ketahuan berapa Mac yang pakai Havus. Nggak ada ID atau data pribadi kamu yang dikirim. Bisa kamu matiin kapan aja di Pengaturan → Umum."
+            )
+        }
+    }
 }
 
 private struct UpdateCheckAlert: ViewModifier {
