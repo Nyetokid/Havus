@@ -2,6 +2,7 @@ name: Release
 
 # Push a tag like v0.1.0 → a DRAFT GitHub Release with a universal zip + SHA-256, signed with the Havus
 # release certificate, and the debug symbols that make crash reports readable (Havus.app.dSYM.zip).
+# The draft's notes start from the version's section in CHANGELOG.md (scripts/release-notes.sh).
 # Nothing is published until a maintainer reviews the draft.
 #
 # The certificate lives in the "release" environment (secrets HAVUS_SIGNING_P12_BASE64 and
@@ -25,6 +26,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Before anything is built or signed: a version without its section in CHANGELOG.md stops here.
+      - name: Take the release notes from CHANGELOG.md
+        run: ./scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/release-notes.md"
 
       # Without the certificate the app would be ad-hoc signed, and every user would lose Full Disk Access.
       - name: Import the release certificate
@@ -55,5 +60,5 @@ jobs:
             build/release/Havus-*.zip.sha256 \
             build/release/Havus.app.dSYM.zip \
             --repo "$GITHUB_REPOSITORY" \
-            --draft --verify-tag --generate-notes \
+            --draft --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md" \
             --title "Havus ${GITHUB_REF_NAME#v}"
