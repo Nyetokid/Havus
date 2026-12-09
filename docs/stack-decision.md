@@ -93,12 +93,12 @@ The upgrade path: Apple Developer Program → Developer ID certificate → notar
 
 ## Similar projects
 
-For ideas only. **Don't copy their code**: the licenses differ.
+For ideas only. **Don't copy their code** (see [Licensing](../CONTRIBUTING.md#licensing)).
 
 | Project | Stack | License | Notes |
 |---|---|---|---|
 | Pearcleaner | Swift/SwiftUI | Apache 2.0 + Commons Clause (source-available, not OSI) | Uninstaller reference. The license forbids selling it |
-| Mole | Shell/Go (CLI) | GPL-3.0 | Developer cleanup rules reference. GPL code can't be copied into an MIT project |
+| Mole | Shell/Go (CLI) | GPL-3.0 | Developer cleanup rules reference |
 | PureMac | Swift/SwiftUI | MIT (according to its listing) | Small project |
 | MacSai | Swift 6/SwiftUI | BSD-3-Clause (according to its listing) | Already notarized |
 

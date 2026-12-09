@@ -1,6 +1,6 @@
 # Havus name and icon
 
-The Havus source code is released under the [MIT License](LICENSE). That license covers the code. It doesn't cover the **Havus name** or the **Havus app icon** ([`design/AppIcon.svg`](design/AppIcon.svg), its small cut [`design/AppIcon-small.svg`](design/AppIcon-small.svg), and the images rendered from them), which identify the official app by Debi Kurnia.
+The Havus source code is released under the [GNU GPL v3.0](LICENSE). That license covers the code. It doesn't cover the **Havus name** or the **Havus app icon** ([`design/AppIcon.svg`](design/AppIcon.svg), its small cut [`design/AppIcon-small.svg`](design/AppIcon-small.svg), and the images rendered from them), which identify the official app by Debi Kurnia.
 
 Havus asks for Full Disk Access and deletes files, so people need to be able to tell the official app apart from copies. A fake "Havus" could do real damage.
 
@@ -21,4 +21,4 @@ Not sure whether your use is fine? Open an [issue](https://github.com/Nyetokid/H
 
 ## Bahasa Indonesia
 
-Kode Havus berlisensi MIT, tapi nama **Havus** dan **ikonnya** nggak termasuk. Kamu boleh nyebut atau ngulas Havus, pakai ikonnya waktu nautin ke app resminya, dan bilang proyekmu "berbasis Havus". Tapi kalau kamu nyebarin versi modifikasi (fork) atau menjualnya, pakai nama dan ikon sendiri, biar orang nggak ketuker sama Havus resmi.
+Kode Havus berlisensi GNU GPL v3.0, tapi nama **Havus** dan **ikonnya** nggak termasuk. Kamu boleh nyebut atau ngulas Havus, pakai ikonnya waktu nautin ke app resminya, dan bilang proyekmu "berbasis Havus". Tapi kalau kamu nyebarin versi modifikasi (fork) atau menjualnya, pakai nama dan ikon sendiri, biar orang nggak ketuker sama Havus resmi.

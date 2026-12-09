@@ -18,7 +18,7 @@ SWIFT_VERSION = 6.0
 GENERATE_INFOPLIST_FILE = YES
 INFOPLIST_KEY_CFBundleDisplayName = Havus
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.utilities
-INFOPLIST_KEY_NSHumanReadableCopyright = © 2026 Debi Kurnia. MIT License.
+INFOPLIST_KEY_NSHumanReadableCopyright = © 2026 Debi Kurnia. GNU GPL v3.0.
 
 // Debug builds are a separate app to macOS, with their own Full Disk Access entry and settings. A build with
 // the release bundle ID but a different signature would switch off the Full Disk Access of an installed Havus.

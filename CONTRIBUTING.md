@@ -159,9 +159,9 @@ Also watch for personal data in issues and PRs, such as screenshots or logs that
 
 ## Licensing
 
-By contributing, you agree that your contributions are released under the [MIT License](LICENSE).
+By contributing, you agree that your contributions are released under the [GNU General Public License, version 3 only](LICENSE) (GPL-3.0-only).
 
-**Don't copy code from projects with incompatible licenses**, such as GPL projects (like Mole) or "Commons Clause"/source-available licenses (like Pearcleaner). Taking inspiration is fine; write your own implementation.
+**Don't copy code from projects under a copyleft or source-available license**, such as the GPL (like Mole) or "Commons Clause" (like Pearcleaner). Taking inspiration is fine; write your own implementation.
 
 ## Code of conduct
 
