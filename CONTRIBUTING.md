@@ -133,6 +133,7 @@ Not fluent in Indonesian? Put the English text in your PR description and a main
 - One focused change per PR. PRs are squash-merged.
 - `main` is protected: changes land through pull requests, and CI (`Scan secret` and `Build & test`) must pass.
 - Fill in the PR template, and delete the checklist items that don't apply.
+- Add user-facing changes to [`CHANGELOG.md`](CHANGELOG.md) under "Unreleased", in one sentence about what a user notices.
 
 ### Commit messages
 
