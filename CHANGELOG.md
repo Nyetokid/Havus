@@ -1,0 +1,101 @@
+# Changelog
+
+All notable changes to Havus are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Havus uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+- A new app icon: a Mac pointer whose stem turns into a broom handle, on a white rounded square, the same mark as on havus.web.id.
+- Havus's code is now licensed under the GNU GPL v3.0 instead of MIT.
+
+## [0.5.0] - 2026-12-08
+Havus checks for new versions on its own, and counts how many Macs use it without knowing which ones.
+
+### Added
+- havus.web.id counts the daily update checks to learn how many Macs use Havus. A check carries no ID, only Havus's and macOS's versions, the day, and whether it's the install's first counted check ever, that week or that month; the site looks up the country from the address, then forgets the address and keeps only daily counts.
+- If the check was on, Havus says so once before its first check here, with Turn Off next to OK; new users see the same on the last step of the welcome sheet.
+
+### Changed
+- The daily update check is on by default and asks havus.web.id instead of GitHub; if you turned it off or answered No Thanks, it stays off.
+- Check for Updates… isn't counted on a day that was already counted, or when the daily check is off.
+
+## [0.4.1] - 2026-11-30
+Bug fixes in the Uninstaller and the junk pages, and a few tighter safety checks.
+
+### Added
+- In System Junk and Developer Junk, rows that stand for a whole folder, such as Trash contents and Homebrew cache, have Show in Finder in their right-click menu, which selects everything the row would remove.
+
+### Fixed
+- The Uninstaller reads the list of apps again whenever you open it or come back to Havus, so an app you just installed shows up and one you moved to the Trash in Finder is gone; removing such an app used to fail.
+- Removing an app in the Uninstaller stops its launch agents right away, instead of leaving them running until you log out.
+- When a cleanup can't remove every file, such as a locked file in the Trash, the summary counts what it did remove instead of saying "That didn't work".
+- Scan All on Overview waits until a cleanup is done; a scan started during a cleanup could lose its results.
+- The copy of a crash report you can attach also hides your user name where the report names your home folder on its own.
+- The last check before every removal recognizes protected folders, such as Documents and Library, in any letter case, as macOS does; Havus never asked to remove such a path, so this is a precaution.
+
+## [0.4.0] - 2026-11-09
+Havus shows which folders take up the most space, turns off programs that start on their own, and comes with a new look.
+
+### Added
+- Disk Map shows which folders take up the most space, biggest first and hidden ones included, without removing anything; your last map opens right away, and files that live only in iCloud Drive or another cloud folder are never downloaded.
+- Startup Items lists the launch agents in your Library, with the app each one belongs to and when it runs, and lets you turn one off or back on, or move it to the Trash.
+- Quick Look in Large & Old Files: click a file and press Space, and move through the list with the arrow keys, like in Finder.
+- Settings → General turns the update check on or off, checks right away, says whether Full Disk Access is on, and opens Language & Region.
+- After a crash, Havus offers to report it the next time it opens, in a GitHub issue or an email you send yourself, and shows the crash report and its own log, with file paths and app names hidden, for you to attach; Help → Report a Problem… does the same at any time.
+- A short welcome for new users: what Havus will and won't do, how to turn on Full Disk Access, and whether to hear about new versions.
+- Hide Sidebar in the View menu, with ⌃⌘S.
+
+### Changed
+- A new look: every page shares one layout with its actions in the toolbar, Overview shows where each of the six tools stands, Scan All scans system and developer junk in one go, and About Havus is a page at the foot of the sidebar.
+
+### Fixed
+- In the Uninstaller, files that only look like an app's, such as the settings of Google Chrome for Testing when you remove Google Chrome, start unticked and are marked May be another app's.
+- Without Full Disk Access, Disk Map and Large & Old Files leave your Photos library and Music folders alone, so macOS asks about fewer folders, and both pages say beforehand which ones it will ask about.
+- When nothing could be removed, the junk pages and the Uninstaller say why instead of "All done!", and Large & Old Files says how many files it skipped and why.
+- Text no longer gets cut short in narrow windows, and sizes stay on one line.
+- The Indonesian text names macOS settings the way an Indonesian Mac shows them, such as Privasi & Keamanan.
+- When Havus runs in English, its links to what's new open the English changelog.
+
+## [0.3.0] - 2026-11-05
+Havus speaks English, lets you protect files and folders from every cleanup, and keeps Full Disk Access when you update.
+
+### Added
+- English: Havus uses Indonesian or English, whichever comes first in System Settings → General → Language & Region, and Indonesian when neither is on the list.
+- Exclusions: files and folders on this list, and everything inside them, never show up in scan results and are never moved to the Trash or deleted; add them in Settings → Exclusions, or right-click an item in a scan result and choose Add to Exclusions.
+- Leftovers in the Uninstaller have Show in Finder in their right-click menu.
+
+### Changed
+- Every release is signed with the same Havus certificate, so Full Disk Access stays on when you update; you turn it on one last time for 0.3.0.
+
+### Fixed
+- In the Uninstaller, a leftover folder that macOS won't let Havus read says Can't be read instead of "0 bytes", one it can only partly read shows its size with a "+", and a card explains that Full Disk Access lets Havus read them all.
+
+## [0.2.0] - 2026-11-05
+Havus can tell you when a new version is out.
+
+### Added
+- An update check, off until you turn it on: Overview asks once, then Havus checks the latest version number at most once a day without sending anything about you or your Mac, and links to what's new on havus.web.id; Havus → Check for Updates… checks right away.
+
+### Fixed
+- VoiceOver reads each checkbox's item name, size and state, and groups offer Select All as a named action.
+- In Large & Old Files, changing Minimum size or Last opened searches again right away, instead of leaving the old results on screen.
+- Sizes below 1 kB say "byte" instead of "bita".
+- Orange and red tags are easier to read in light mode.
+
+## [0.1.0] - 2026-11-02
+The first release of Havus, a lightweight, open-source Mac cleaner that minds its own business: it runs locally, with no account, no ads and no network access, and its interface is in casual Indonesian.
+
+### Added
+- System Junk: app caches and logs, Mail attachments you opened, iPhone and iPad update files, and the Trash.
+- Developer Junk: Xcode DerivedData, Archives, Device Support and Previews, Simulator caches, and the caches of Homebrew, npm, Yarn, pnpm, CocoaPods, SwiftPM, pip, Go, Gradle, Bun and Cargo.
+- Uninstaller: removes an app together with its leftovers, or only the leftovers.
+- Large & Old Files: finds big files you rarely open, using the Spotlight index.
+- You review everything before it's removed, and everything goes to the Trash first, except when you empty the Trash on purpose.
+
+[Unreleased]: https://github.com/Nyetokid/Havus/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Nyetokid/Havus/compare/v0.4.1...v0.5.0
+[0.4.1]: https://github.com/Nyetokid/Havus/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/Nyetokid/Havus/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/Nyetokid/Havus/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/Nyetokid/Havus/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Nyetokid/Havus/releases/tag/v0.1.0
