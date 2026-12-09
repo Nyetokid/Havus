@@ -61,7 +61,7 @@ Force-push only to a pull request branch; the ruleset blocks it on `main`. When 
 ## Releases (signed, not notarized yet)
 
 1. Make sure `main` is green in CI.
-2. In a pull request, rename "Unreleased" in `CHANGELOG.md` to the new version and date, as `## [X.Y.Z] - YYYY-MM-DD`, add a one-line summary under it, and start a new empty "Unreleased" section above it. At the bottom, point the `[Unreleased]` link at the new tag and add a compare link for the new version.
+2. In a pull request, rename "Unreleased" in `CHANGELOG.md` to the new version and date, as `## [X.Y.Z] - YYYY-MM-DD`, add a one-line summary under it, and start a new empty "Unreleased" section above it. At the bottom, point the `[Unreleased]` link at the new tag and add a compare link for the new version. CI checks that the section and its compare link are there, and `scripts/release-notes.sh` prints the notes the draft will start with.
 3. Once it's merged, create and push a version tag on `main`:
 
    ```sh
@@ -70,8 +70,10 @@ Force-push only to a pull request branch; the ruleset blocks it on `main`. When 
    git push origin vX.Y.Z
    ```
 
-4. The **Release** workflow runs in the `release` environment. It imports the [release certificate](#release-signing-certificate), builds a universal app signed with it, and creates a **draft release** with `Havus-X.Y.Z.zip`, `Havus-X.Y.Z.zip.sha256` and `Havus.app.dSYM.zip`, the debug symbols for [reading crash reports](#reading-a-crash-report). It stops if the certificate is missing or the app doesn't match it.
-5. Review the draft, write the release notes from the version's section in `CHANGELOG.md`, and publish. End the notes with a "Bahasa Indonesia" section: havus.web.id shows it on the Indonesian changelog, and the rest on the English one.
+4. The **Release** workflow runs in the `release` environment. It takes the version's section from `CHANGELOG.md` for the notes, imports the [release certificate](#release-signing-certificate), builds a universal app signed with it, and creates a **draft release** with `Havus-X.Y.Z.zip`, `Havus-X.Y.Z.zip.sha256` and `Havus.app.dSYM.zip`, the debug symbols for [reading crash reports](#reading-a-crash-report). It stops if the changelog section, its compare link or the certificate is missing, or if the app doesn't match the certificate.
+5. Review the draft. Its notes hold the version's section from `CHANGELOG.md` and the **Full Changelog** link. Add how to update, the known limitations and a "Bahasa Indonesia" section, as in the previous release, then publish. havus.web.id shows the "Bahasa Indonesia" section on the Indonesian changelog, and the rest on the English one.
+
+If the workflow stops before the draft, fix the cause. A fix in the repository, such as a missing changelog section, needs a new tag: delete the old one with `git push --delete origin vX.Y.Z` and `git tag -d vX.Y.Z`, then tag the fixed `main` again. Otherwise, re-run the workflow.
 
 Publishing is what reaches users: **Notify website** rebuilds havus.web.id, whose newest version comes from GitHub's *latest* release, and Havus's daily check reads it there, so users hear about it within a day. Drafts and prereleases never show up. Keep tags in the `vX.Y.Z` form, because the app ignores any other tag and links to the release by it (`havus.web.id/changelog/#vX.Y.Z`, or `/en/changelog/#vX.Y.Z` when Havus runs in English).
 
