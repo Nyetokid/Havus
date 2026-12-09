@@ -4,6 +4,9 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09
+Havus has a new icon, and its code is now licensed under the GNU GPL v3.0.
+
 ### Changed
 - A new app icon: a Mac pointer whose stem turns into a broom handle, on a white rounded square, the same mark as on havus.web.id.
 - Havus's code is now licensed under the GNU GPL v3.0 instead of MIT.
@@ -92,7 +95,8 @@ The first release of Havus, a lightweight, open-source Mac cleaner that minds it
 - Large & Old Files: finds big files you rarely open, using the Spotlight index.
 - You review everything before it's removed, and everything goes to the Trash first, except when you empty the Trash on purpose.
 
-[Unreleased]: https://github.com/Nyetokid/Havus/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Nyetokid/Havus/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Nyetokid/Havus/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Nyetokid/Havus/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Nyetokid/Havus/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Nyetokid/Havus/compare/v0.3.0...v0.4.0
