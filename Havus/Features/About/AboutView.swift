@@ -28,7 +28,7 @@ struct AboutView: View {
                     Divider()
                     PromiseRow(
                         symbol: "chevron.left.forwardslash.chevron.right", title: "Open source",
-                        text: "Kode sumbernya terbuka di GitHub, dengan lisensi MIT.")
+                        text: "Kode sumbernya terbuka di GitHub, dengan lisensi GNU GPL v3.0.")
                 }
                 AboutSection(title: "Tautan") {
                     LinkRow(
@@ -47,7 +47,7 @@ struct AboutView: View {
                         symbol: "heart", title: "Dukung Havus",
                         detail: Text("Bantu biaya notarisasi Apple lewat Saweria"), url: AboutLinks.sponsor)
                 }
-                Text("© 2026 Debi Kurnia · Lisensi MIT")
+                Text("© 2026 Debi Kurnia · Lisensi GNU GPL v3.0")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

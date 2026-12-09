@@ -104,7 +104,7 @@ Found a vulnerability? Please don't open a public issue. See [SECURITY.md](SECUR
 
 ## License
 
-The source code is released under the [MIT License](LICENSE) © 2026 Debi Kurnia. The Havus name and app icon aren't covered by that license; see [TRADEMARKS.md](TRADEMARKS.md).
+Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General Public License, version 3 only](LICENSE) (GPL-3.0-only). The Havus name and app icon aren't covered by the GPL; see [TRADEMARKS.md](TRADEMARKS.md).
 
 ---
 
