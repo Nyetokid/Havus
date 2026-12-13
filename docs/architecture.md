@@ -13,6 +13,7 @@
 │   ├─ File Gede & Lama   LargeFilesModel                       │
 │   ├─ Peta Disk          DiskUsageModel (read-only)            │
 │   ├─ Jalan Otomatis     StartupItemsModel                     │
+│   ├─ Riwayat Pembersihan  CleanupHistory (opt-in)             │
 │   └─ Tentang Havus      UpdateCenter, links to the website    │
 │  Pengaturan             ExclusionStore ──► every page model   │
 └───────────────┬───────────────────────────────────────────────┘
@@ -38,7 +39,7 @@
 Every deletion goes through this path, no exceptions:
 
 1. A scanner produces items. Each item has `removalTargets`: the URLs that will actually be removed.
-2. The user reviews and selects items in the UI, then confirms in a dialog. Browser Privacy and Large & Old Files list the selected entries in a review sheet. When filters change, the old list stays visible but can't be acted on until the new search finishes. Cancelling restores the filters and selection that belong to the displayed results; a completed search retains only unchanged, still-visible selections.
+2. The user reviews and selects items in the UI, then confirms in a dialog. On the junk pages the selection bar and dialog count top-level `removalTargets`, not checkboxes or nested files. A mixed selection shows how many targets will be permanently deleted and how many will go to the Trash. Browser Privacy and Large & Old Files list the selected entries in a review sheet. When filters change, the old list stays visible but can't be acted on until the new search finishes. Cancelling restores the filters and selection that belong to the displayed results; a completed search retains only unchanged, still-visible selections.
 3. `FileRemover.remove(_:method:allowedRoots:)` processes each URL:
    - `PathGuard.check` **rejects** the URL if it isn't a file URL; if it's a protected location (the home folder, `~/Documents`, `~/Library`, `/System`, `/Applications` and similar); if it's inside a system folder such as `/System` or `/usr`, iCloud Drive or `~/Library/CloudStorage`; if it's on the user's [exclusion list](#exclusion-list), inside an excluded folder, or holds an excluded item; or if it isn't **strictly inside** one of the `allowedRoots`. `..` and symlinks in parent folders are resolved first, so traversal tricks can't slip through. Protected locations and areas are compared without regard to case, like on the default APFS volume, so `~/documents` is protected too.
    - If it passes, the item is moved with `trashItem` (the default) or deleted with `removeItem` (only for the contents of the Trash).

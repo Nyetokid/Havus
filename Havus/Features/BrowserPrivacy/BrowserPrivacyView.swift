@@ -122,7 +122,7 @@ struct BrowserPrivacyView: View {
         return VStack(alignment: .leading, spacing: Design.Spacing.s) {
             HStack(spacing: Design.Spacing.m) {
                 FileIcon(url: row.app, size: Design.Row.iconTile)
-                Text(verbatim: row.browser.name).font(.headline)
+                Text(verbatim: row.browser.name).font(.headline).accessibilityAddTraits(.isHeader)
                 if running { Tag(text: "Lagi jalan") }
                 Spacer()
                 if running && row.items.contains(where: { !model.cleared.contains($0.id) }) {
@@ -159,6 +159,8 @@ struct BrowserPrivacyView: View {
                     }
                     .foregroundStyle(.secondary)
                     .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(row.browser.name) · \(title)")
+                    .accessibilityValue("Dipindah ke Tong Sampah")
                 } else {
                     let state: CheckState = model.selection.contains(item.id) ? .on : .off
                     Button {
@@ -174,6 +176,7 @@ struct BrowserPrivacyView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("\(row.browser.name) · \(title) · \(Format.bytes(item.size))")
                     .accessibilityValue(state.accessibilityValue)
                     .accessibilityAddTraits(.isToggle)
                     .rowHighlight()
@@ -201,6 +204,7 @@ struct BrowserPrivacyView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Riwayat, cookie, dan data situs di \(row.browser.name)")
             .accessibilityHint(expanded ? "Tutup daftarnya" : "Buka daftarnya")
             if expanded {
                 VStack(alignment: .leading, spacing: Design.Spacing.s) {

@@ -43,6 +43,14 @@ struct CleanupHistoryView: View {
         }
     }
 
+    private func warning(_ text: Text) -> some View {
+        Label {
+            text
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange).accessibilityHidden(true)
+        }
+    }
+
     private func row(_ entry: CleanupHistory.Entry) -> some View {
         let summary = entry.summary
         return HStack(alignment: .top, spacing: Design.Spacing.m) {
@@ -56,10 +64,10 @@ struct CleanupHistoryView: View {
                     Text("Item yang dihapus permanen: \(summary.deletedCount) (\(Format.bytes(summary.deletedBytes))).")
                 }
                 if summary.failedCount > 0 {
-                    Text("Dilewati: \(summary.failedCount)").foregroundStyle(.orange)
+                    warning(Text("Dilewati: \(summary.failedCount)"))
                 }
                 if summary.trashNeedsPermission {
-                    Text("Tong Sampah nggak bisa dibaca sepenuhnya.").foregroundStyle(.orange)
+                    warning(Text("Tong Sampah nggak bisa dibaca sepenuhnya."))
                 }
             }
             Spacer()

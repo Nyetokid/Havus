@@ -6,6 +6,7 @@ struct LargeFilesView: View {
     @Bindable var model: LargeFilesModel
     @Environment(PermissionCenter.self) private var permissions
     @State private var isConfirming = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         PhaseContent(key: stateKey) {
@@ -96,7 +97,9 @@ struct LargeFilesView: View {
             } else if model.files.isEmpty {
                 EmptyState(
                     symbol: "checkmark.seal", title: Text("Nggak ada yang cocok"),
-                    message: Text("Coba turunin ukuran minimal, atau cari juga file yang masih sering dibuka."))
+                    message: Text("Coba turunin ukuran minimal, atau cari juga file yang masih sering dibuka."),
+                    note: model.skippedMediaLibraries && !permissions.hasFullDiskAccess
+                        ? Text("Pustaka Foto dan Musik nggak ikut dicari, karena Akses Disk Penuh belum nyala.") : nil)
             } else {
                 results
             }
@@ -114,15 +117,16 @@ struct LargeFilesView: View {
                     ProgressView().controlSize(.small)
                     Text("Lagi nyari file gede… Daftar ini masih hasil sebelumnya.").foregroundStyle(.secondary)
                 } else {
+                    let selectedSize = model.selectedSize
                     Text(
                         model.selection.isEmpty
                             ? "Belum ada yang dipilih"
-                            : "\(model.selection.count) file dipilih · \(Format.bytes(model.selectedSize))"
+                            : "\(model.selection.count) file dipilih · \(Format.bytes(selectedSize))"
                     )
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                    .animation(Design.Motion.quick, value: model.selectedSize)
+                    .animation(reduceMotion ? nil : Design.Motion.quick, value: selectedSize)
                 }
             } trailing: {
                 if model.phase == .searching {
@@ -151,6 +155,7 @@ private struct LargeFileList: View {
     /// The file Quick Look shows, if it's open.
     @State private var previewURL: URL?
     @FocusState private var isFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -234,7 +239,7 @@ private struct LargeFileList: View {
         let next = current.map { min(max($0 + offset, 0), model.files.count - 1) } ?? 0
         let id = model.files[next].id
         highlighted = id
-        withAnimation(Design.Motion.quick) { proxy.scrollTo(id) }
+        withAnimation(reduceMotion ? nil : Design.Motion.quick) { proxy.scrollTo(id) }
         return .handled
     }
 }

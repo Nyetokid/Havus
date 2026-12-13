@@ -9,7 +9,9 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 - Browser Privacy lets you move selected browser caches to the Trash after quitting the browser, separately from System Junk, and shows how to clear history, cookies and site data in the browser itself.
 
 ### Changed
-- Overview groups the tools into Clean Up and Manage, previews junk results and marks incomplete scans. Scan Junk checks only system and developer junk.
+- Overview groups the tools into Clean Up and Manage, previews junk results, marks incomplete scans and shows whether Cleanup History is on. Scan Junk checks only system and developer junk.
+- Junk cleanup counts the files and folders behind grouped rows. The confirmation separates permanent deletions from moves to the Trash.
+- Browser cache controls name the browser for VoiceOver. Selection changes and file navigation respect Reduce Motion.
 - Browser Privacy separates available caches from those in use. Review the selected profiles or large files before moving anything to the Trash.
 - Cancelling a new large-file search restores the previous filters and selection. Rescanning Disk Map returns to the nearest folder still listed.
 - The welcome sheet has a Back button and spells out the choices for permissions and update checks.
@@ -18,6 +20,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 
 ### Fixed
 - Junk scans skip folders they can't read in full and say when the scan is incomplete, even when nothing else was found.
+- Large & Old Files reports skipped media libraries even when there are no matches. The Uninstaller fits the minimum window width.
 - The Trash still shows up when it contains only empty folders or zero-byte files. Removing a startup item now marks an older disk map as out of date.
 
 ## [0.6.0] - 2026-12-09

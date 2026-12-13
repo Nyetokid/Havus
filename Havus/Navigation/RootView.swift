@@ -139,7 +139,7 @@ struct RootView: View {
                 tools: OverviewTools(
                     systemJunk: systemJunk, developerJunk: developerJunk, browserPrivacy: browserPrivacy,
                     uninstaller: uninstaller,
-                    largeFiles: largeFiles, diskUsage: diskUsage, startupItems: startupItems)
+                    largeFiles: largeFiles, diskUsage: diskUsage, startupItems: startupItems, history: history)
             ) { selection = $0 }
         case .systemJunk:
             JunkCleanerView(model: systemJunk, page: .systemJunk)

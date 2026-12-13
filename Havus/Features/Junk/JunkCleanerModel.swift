@@ -50,13 +50,34 @@ final class JunkCleanerModel {
     var isIncomplete: Bool { results.contains { !$0.isComplete } }
 
     var totalSize: Int64 { results.reduce(0) { $0 + $1.totalSize } }
-    var selectedItems: [JunkItem] { results.flatMap(\.items).filter { selection.contains($0.id) } }
-    var selectedSize: Int64 { selectedItems.reduce(0) { $0 + $1.size } }
+    var selectedItems: [JunkItem] {
+        let selected = selection
+        return results.flatMap { $0.items.filter { selected.contains($0.id) } }
+    }
 
-    var selectionIncludesPermanentDeletion: Bool {
-        results.contains { result in
-            result.rule.removal == .deletePermanently && result.items.contains { selection.contains($0.id) }
+    struct Review: Equatable {
+        var count = 0
+        var permanentCount = 0
+        var bytes: Int64 = 0
+
+        var onlyPermanent: Bool { count > 0 && count == permanentCount }
+    }
+
+    /// Count the same top-level targets as the cleanup report, not the checkboxes. A single Trash row can
+    /// represent many items. Compute all three numbers together without building a list of selected items.
+    var review: Review {
+        let selected = selection
+        var summary = Review()
+        guard !selected.isEmpty else { return summary }
+        for result in results {
+            for item in result.items where selected.contains(item.id) {
+                let count = item.removalTargets.count
+                summary.count += count
+                if result.rule.removal == .deletePermanently { summary.permanentCount += count }
+                summary.bytes += item.size
+            }
         }
+        return summary
     }
 
     /// Sidebar badge after a scan, e.g. "3,2 GB".
@@ -74,9 +95,11 @@ final class JunkCleanerModel {
     }
 
     func selectionState(of result: JunkScanResult) -> CheckState {
-        let selected = result.items.filter { selection.contains($0.id) }.count
-        if selected == 0 { return .off }
-        return selected == result.items.count ? .on : .mixed
+        let selected = selection
+        guard let first = result.items.first, !selected.isEmpty else { return .off }
+        let isOn = selected.contains(first.id)
+        for item in result.items.dropFirst() where selected.contains(item.id) != isOn { return .mixed }
+        return isOn ? .on : .off
     }
 
     func toggle(_ item: JunkItem) {

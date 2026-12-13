@@ -6,10 +6,12 @@ struct JunkCleanerView: View {
     let page: SidebarItem
     @State private var isConfirmingClean = false
     @State private var isConfirmingEmptyTrash = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let review = model.phase == .results ? model.review : JunkCleanerModel.Review()
         PhaseContent(key: stateKey) {
-            content
+            content(review)
         }
         .toolbar {
             if model.phase != .idle {
@@ -20,21 +22,25 @@ struct JunkCleanerView: View {
             }
         }
         .confirmationDialog(
-            Text("Bersihin \(model.selectedItems.count) item?"), isPresented: $isConfirmingClean,
+            Text("Bersihin \(review.count) item?"), isPresented: $isConfirmingClean,
             titleVisibility: .visible
         ) {
-            if model.selectedSize == 0 && model.selectionIncludesPermanentDeletion {
+            if review.onlyPermanent {
                 Button("Hapus permanen", role: .destructive) { model.clean() }
             } else {
-                Button("Bersihin \(Format.bytes(model.selectedSize))", role: .destructive) { model.clean() }
+                Button("Bersihin \(Format.bytes(review.bytes))", role: .destructive) { model.clean() }
             }
             Button("Batal", role: .cancel) {}
         } message: {
-            Text(
-                model.selectionIncludesPermanentDeletion
-                    ? "Isi Tong Sampah yang dipilih bakal dihapus permanen. Sisanya dipindah ke Tong Sampah, jadi masih bisa dibalikin."
-                    : "Semuanya dipindah ke Tong Sampah, jadi masih bisa dibalikin kalau kamu berubah pikiran."
-            )
+            if review.onlyPermanent {
+                Text("Item yang dipilih di Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin.")
+            } else if review.permanentCount > 0 {
+                Text(
+                    "Dihapus permanen dan nggak bisa dibalikin: \(review.permanentCount).\nDipindah ke Tong Sampah: \(review.count - review.permanentCount)."
+                )
+            } else {
+                Text("Semuanya dipindah ke Tong Sampah, jadi masih bisa dibalikin kalau kamu berubah pikiran.")
+            }
         }
         .confirmationDialog("Kosongin Tong Sampah?", isPresented: $isConfirmingEmptyTrash, titleVisibility: .visible) {
             Button("Kosongin", role: .destructive) { model.emptyTrash() }
@@ -54,7 +60,7 @@ struct JunkCleanerView: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(_ review: JunkCleanerModel.Review) -> some View {
         switch model.phase {
         case .idle:
             EmptyState(
@@ -92,11 +98,11 @@ struct JunkCleanerView: View {
             }
 
         case .results, .cleaning:
-            results
+            results(review)
         }
     }
 
-    private var results: some View {
+    private func results(_ review: JunkCleanerModel.Review) -> some View {
         VStack(spacing: 0) {
             RowList {
                 SummaryHeader {
@@ -136,24 +142,24 @@ struct JunkCleanerView: View {
                         CleanupProgress()
                     } else {
                         Text(
-                            model.selection.isEmpty
+                            review.count == 0
                                 ? "Belum ada yang dipilih"
-                                : "\(model.selection.count) item dipilih · \(Format.bytes(model.selectedSize))"
+                                : "\(review.count) item dipilih · \(Format.bytes(review.bytes))"
                         )
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .contentTransition(.numericText())
-                        .animation(Design.Motion.quick, value: model.selectedSize)
+                        .animation(reduceMotion ? nil : Design.Motion.quick, value: review.bytes)
                     }
                 } trailing: {
-                    if !model.selection.isEmpty && !model.isBusy {
+                    if review.count > 0 && !model.isBusy {
                         Button("Batalkan pilihan") { model.selection.removeAll() }
                     }
                     Button("Bersihin") { isConfirmingClean = true }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                         .keyboardShortcut(.defaultAction)
-                        .disabled(model.isBusy || model.selection.isEmpty)
+                        .disabled(model.isBusy || review.count == 0)
                 }
             }
         }
@@ -193,6 +199,7 @@ private struct JunkResultRow: View {
     let result: JunkScanResult
     let model: JunkCleanerModel
     @Binding var isExpanded: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if !result.isComplete && result.items.isEmpty {
@@ -227,7 +234,7 @@ private struct JunkResultRow: View {
     }
 
     private func toggleExpanded() {
-        withAnimation(Design.Motion.quick) { isExpanded.toggle() }
+        withAnimation(reduceMotion ? nil : Design.Motion.quick) { isExpanded.toggle() }
     }
 
     private func header(state: CheckState, canExpand: Bool, toggle: @escaping () -> Void) -> some View {
