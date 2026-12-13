@@ -26,6 +26,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 - Large & Old Files spends less time checking folders that contain many matches. With long lists, you can move between files with the arrow keys and change your selection without Havus counting the whole list again.
 
 ### Fixed
+- You can select Firefox cookies in Browser Privacy even if Firefox leaves an empty log file behind when you quit.
 - Startup Items no longer labels unreadable settings as unused. Check the file in Finder before deciding whether to move it.
 - If you build Havus from source with `make run`, checking for updates shows the latest public release instead of comparing it to a placeholder version.
 - Moving a file in one tool removes outdated choices in other tools. Large & Old Files skips changed files and blocks mounted disk images and images whose status is unknown.
