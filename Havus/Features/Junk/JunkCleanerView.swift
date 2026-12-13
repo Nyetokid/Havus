@@ -4,8 +4,10 @@ import SwiftUI
 struct JunkCleanerView: View {
     @Bindable var model: JunkCleanerModel
     let page: SidebarItem
-    @State private var isConfirmingClean = false
-    @State private var isConfirmingEmptyTrash = false
+    @State private var isConfirmingMoves = false
+    @State private var isReviewingSelection = false
+    @State private var isReviewingTrash = false
+    @Environment(ExclusionStore.self) private var exclusions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -22,31 +24,23 @@ struct JunkCleanerView: View {
             }
         }
         .confirmationDialog(
-            Text("Bersihin \(review.count) item?"), isPresented: $isConfirmingClean,
-            titleVisibility: .visible
+            Text("Bersihin \(review.count) item?"), isPresented: $isConfirmingMoves, titleVisibility: .visible
         ) {
-            if review.onlyPermanent {
-                Button("Hapus permanen", role: .destructive) { model.clean() }
-            } else {
-                Button("Bersihin \(Format.bytes(review.bytes))", role: .destructive) { model.clean() }
-            }
+            Button("Bersihin \(Format.bytes(review.bytes))", role: .destructive) { model.clean() }
             Button("Batal", role: .cancel) {}
         } message: {
-            if review.onlyPermanent {
-                Text("Item yang dipilih di Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin.")
-            } else if review.permanentCount > 0 {
-                Text(
-                    "Dihapus permanen dan nggak bisa dibalikin: \(review.permanentCount).\nDipindah ke Tong Sampah: \(review.count - review.permanentCount)."
-                )
-            } else {
-                Text("Semuanya dipindah ke Tong Sampah, jadi masih bisa dibalikin kalau kamu berubah pikiran.")
-            }
+            Text("Semuanya dipindah ke Tong Sampah, jadi masih bisa dibalikin kalau kamu berubah pikiran.")
         }
-        .confirmationDialog("Kosongin Tong Sampah?", isPresented: $isConfirmingEmptyTrash, titleVisibility: .visible) {
-            Button("Kosongin", role: .destructive) { model.emptyTrash() }
-            Button("Batal", role: .cancel) {}
-        } message: {
-            Text("Semua isi Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin.")
+        .sheet(isPresented: $isReviewingSelection) {
+            TrashReview(items: model.selectedItems, review: model.review, remove: model.clean)
+        }
+        .sheet(isPresented: $isReviewingTrash) {
+            EmptyTrashReview(model: model)
+        }
+        .onChange(of: exclusions.list) {
+            isReviewingSelection = false
+            isReviewingTrash = false
+            isConfirmingMoves = false
         }
     }
 
@@ -121,7 +115,7 @@ struct JunkCleanerView: View {
                 } notes: {
                     if let summary = model.lastCleanup {
                         CleanupNotice(
-                            summary: summary, onEmptyTrash: { isConfirmingEmptyTrash = true },
+                            summary: summary, onEmptyTrash: { isReviewingTrash = true },
                             dismiss: { model.lastCleanup = nil })
                     }
                     if model.isIncomplete { LockedNotice() }
@@ -155,11 +149,17 @@ struct JunkCleanerView: View {
                     if review.count > 0 && !model.isBusy {
                         Button("Batalkan pilihan") { model.selection.removeAll() }
                     }
-                    Button("Bersihin") { isConfirmingClean = true }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                        .keyboardShortcut(.defaultAction)
-                        .disabled(model.isBusy || review.count == 0)
+                    Button(review.permanentCount > 0 ? "Tinjau pilihan…" : "Bersihin") {
+                        if review.permanentCount > 0 {
+                            isReviewingSelection = true
+                        } else {
+                            isConfirmingMoves = true
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(model.isBusy || review.count == 0)
                 }
             }
         }
@@ -175,6 +175,69 @@ struct JunkCleanerView: View {
                     model.expanded.remove(id)
                 }
             })
+    }
+}
+
+/// The shortcut needs its own fresh snapshot, independent of the junk page's current selection.
+private struct EmptyTrashReview: View {
+    let model: JunkCleanerModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var trash: JunkScanResult?
+
+    var body: some View {
+        Group {
+            if let trash {
+                let count = trash.items.reduce(0) { $0 + $1.removalTargets.count }
+                TrashReview(
+                    items: trash.items, review: .init(count: count, permanentCount: count, bytes: trash.totalSize)
+                ) { model.emptyTrash(trash) }
+            } else {
+                VStack(spacing: Design.Spacing.l) {
+                    ProgressView("Lagi dipindai…")
+                    Button("Batal") { dismiss() }.keyboardShortcut(.cancelAction)
+                }
+                .padding(Design.Spacing.xl)
+                .frame(width: 510)
+                .task {
+                    trash = await model.scanTrashForReview()
+                    if trash == nil && !Task.isCancelled { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+/// Put irreversible actions first, even when the selection also contains ordinary junk.
+private struct TrashReview: View {
+    let items: [JunkItem]
+    let review: JunkCleanerModel.Review
+    let remove: () -> Void
+
+    var body: some View {
+        SelectionReview(
+            title: review.onlyPermanent
+                ? Text("Hapus permanen \(review.count) item?") : Text("Bersihin \(review.count) item?"),
+            entries: entries,
+            note: review.onlyPermanent
+                ? Text("Item yang dipilih di Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin.")
+                : Text(
+                    "Dihapus permanen dan nggak bisa dibalikin: \(review.permanentCount).\nDipindah ke Tong Sampah: \(review.count - review.permanentCount)."
+                ),
+            confirm: review.onlyPermanent ? Text("Hapus permanen") : Text("Bersihin \(Format.bytes(review.bytes))"),
+            remove: remove)
+    }
+
+    private var entries: [SelectionReview.Entry] {
+        let permanent = String(localized: "Bakal dihapus permanen")
+        let moved = String(localized: "Bakal dipindah ke Tong Sampah")
+        let ordered = items.filter { $0.ruleID == .trash } + items.filter { $0.ruleID != .trash }
+        return ordered.flatMap { item in
+            item.removalTargets.map { url in
+                SelectionReview.Entry(
+                    id: url, name: url.lastPathComponent, detail: item.ruleID == .trash ? permanent : moved,
+                    bytes: item.size(of: [url]))
+            }
+        }
     }
 }
 

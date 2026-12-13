@@ -879,6 +879,26 @@
         }
       }
     },
+    "Bakal dihapus permanen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will be permanently deleted"
+          }
+        }
+      }
+    },
+    "Bakal dipindah ke Tong Sampah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will move to the Trash"
+          }
+        }
+      }
+    },
     "Batal" : {
       "localizations" : {
         "en" : {
@@ -2257,6 +2277,28 @@
         }
       }
     },
+    "Hapus permanen %lld item?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permanently delete %lld item?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permanently delete %lld items?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Hapus permanen" : {
       "localizations" : {
         "en" : {
@@ -2736,36 +2778,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How your Mac is doing right now"
-          }
-        }
-      }
-    },
-    "Kosongin" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empty"
-          }
-        }
-      }
-    },
-    "Kosongin Tong Sampah" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empty Trash"
-          }
-        }
-      }
-    },
-    "Kosongin Tong Sampah?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empty the Trash?"
           }
         }
       }
@@ -4054,16 +4066,6 @@
         }
       }
     },
-    "Semua isi Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everything in the Trash will be deleted permanently. This can't be undone."
-          }
-        }
-      }
-    },
     "Semua proses jalan di Mac kamu, dan file kamu nggak pernah dikirim ke mana pun." : {
       "localizations" : {
         "en" : {
@@ -4300,6 +4302,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Review Selection…"
+          }
+        }
+      }
+    },
+    "Tinjau Tong Sampah…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Trash…"
           }
         }
       }

@@ -23,7 +23,7 @@ struct CleanupNotice: View {
             message: Text(verbatim: message)
         ) {
             if summary.trashedCount > 0, let onEmptyTrash {
-                Button("Kosongin Tong Sampah", action: onEmptyTrash)
+                Button("Tinjau Tong Sampah…", action: onEmptyTrash)
             }
             Button(action: dismiss) { Image(systemName: "xmark") }
                 .buttonStyle(.plain)
