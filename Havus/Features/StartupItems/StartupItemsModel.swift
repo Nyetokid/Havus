@@ -13,7 +13,13 @@ enum StartupItemsProblem: Equatable {
 /// State for "Jalan Otomatis": the launch agents in `~/Library/LaunchAgents`.
 @MainActor
 @Observable
-final class StartupItemsModel {
+final class StartupItemsModel: ReviewOwner {
+    let reviewLink = ReviewLink()
+
+    func invalidate(_ paths: RemovedPaths) {
+        agents.removeAll { paths.covers($0.url) }
+    }
+
     private(set) var agents: [LaunchAgent] = []
     var topRow: LaunchAgent.ID?
     private(set) var snapshot = LaunchdSnapshot()
@@ -56,6 +62,7 @@ final class StartupItemsModel {
     /// Havus comes to the front, in case something changed in the meantime.
     func refresh() {
         loadTask?.cancel()
+        reviewLink.beginScan()
         let catalog = self.catalog
         let appCatalog = self.appCatalog
         let launchd = self.launchd
@@ -70,6 +77,7 @@ final class StartupItemsModel {
             guard !Task.isCancelled else { return }
             // The list may have changed while Havus was looking.
             agents = self.exclusions == exclusions ? found : found.filter { !self.exclusions.blocks($0.url) }
+            reviewLink.finishScan()
             hasLoaded = true
             if !show(snapshot, from: look) {
                 // A change finished in the meantime. Look again, so agents that are new in this list are covered too.
@@ -144,6 +152,7 @@ final class StartupItemsModel {
                     trashedBytes: report.removed.isEmpty ? 0 : bytes, failedCount: report.failures.count))
             if report.removed.contains(agent.url) {
                 agents.removeAll { $0.id == agent.id }
+                reviewLink.publish(report.removed)
                 lastRemoval = agent.url.lastPathComponent
                 removals += 1
                 await updateSnapshot()

@@ -14,10 +14,19 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 - In Large & Old Files, use the arrow keys to highlight a file, Space to preview it, and Return to select or deselect it. Press ⌘Return to review your choices. Nothing moves to the Trash until you confirm.
 
 ### Changed
+- In System Junk, moving files to the Trash and permanently deleting Trash contents now require separate decisions. You can move only the ordinary items and leave everything already in the Trash untouched.
+- Duplicate Files shows the parts of a path that tell copies apart. Expand a pair in the review to see both locations or reveal either file in Finder.
+- Resume a pending review from Overview. Scans show more detail about progress and unavailable items. You can reselect individual failed moves for another review without repeating successful ones.
+- You can start without Full Disk Access. Settings explains which excluded items Disk Map can still count, and Cleanup History explains how to restore files from Finder.
 - Overview and the sidebar group tools in the same order. **Scan Junk** still checks only System Junk and Developer Junk. You can see which tools are busy and return to the files you’ve selected.
 - Before you delete anything permanently, Havus lists the files and folders in the Trash with their sizes. If you also selected other junk, you’ll see which items will move to the Trash instead.
 - Choose Review Trash after a cleanup to see what’s there before you decide. Items you move to the Trash after the list opens stay there.
 - Large & Old Files spends less time checking folders that contain many matches. With long lists, you can move between files with the arrow keys and change your selection without Havus counting the whole list again.
+
+### Fixed
+- Moving a file in one tool removes outdated choices in other tools. Large & Old Files skips changed files and blocks mounted disk images and images whose status is unknown.
+- A failed uninstall leaves app data in place. If only some leftovers moved, you’ll see a warning instead of “All done!” Resetting an app is a separate choice.
+- If you add an exclusion while Old Installers or Project Cleanup is checking a file or folder, Havus skips that item. You can still move the other items you selected to the Trash.
 
 ## [0.7.0] - 2026-12-13
 Havus lets you review browser caches separately and keep an optional history of cleanups on your Mac.

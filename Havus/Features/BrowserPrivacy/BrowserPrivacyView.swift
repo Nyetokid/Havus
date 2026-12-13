@@ -20,7 +20,7 @@ struct BrowserPrivacyView: View {
             }
             .sheet(isPresented: $confirming) {
                 SelectionReview(
-                    title: Text("Bersihin \(model.selection.count) item?"),
+                    title: Text("Pindahin \(model.selection.count) item ke Tong Sampah?"),
                     entries: model.selectedItems.map { item in
                         .init(
                             id: item.url, name: item.browser.name, detail: item.profile ?? String(localized: "Cache"),
@@ -29,8 +29,9 @@ struct BrowserPrivacyView: View {
                     note: Text(
                         "Cuma cache yang dipilih yang masuk Tong Sampah. Situs mungkin agak lambat waktu pertama kali dibuka lagi."
                     ),
-                    confirm: Text("Bersihin \(Format.bytes(model.selectedSize))"), remove: model.clean)
+                    confirm: Text("Pindahin ke Tong Sampah"), remove: model.clean)
             }
+            .onChange(of: model.selection) { confirming = false }
             .alert("Browser nggak bisa dibuka", isPresented: $openFailed) {
                 Button("Oke", role: .cancel) {}
             }
@@ -71,9 +72,12 @@ struct BrowserPrivacyView: View {
         VStack(spacing: 0) {
             RowList {
                 SummaryHeader {
-                    RollingSize(bytes: model.availableSize)
+                    let found = model.rows.flatMap(\.items).filter { !model.cleared.contains($0.id) }
+                    AvailabilityTitle(
+                        found: found.count, available: found.filter { !model.running.contains($0.browser) }.count,
+                        bytes: model.availableSize)
                 } caption: {
-                    Text("bisa dipilih")
+                    Text(verbatim: "")
                 } notes: {
                     if let summary = model.lastCleanup {
                         CleanupNotice(summary: summary, dismiss: { model.lastCleanup = nil })
@@ -87,6 +91,7 @@ struct BrowserPrivacyView: View {
                     }
                 }
             } content: {
+                SkippedItems(issues: model.issues, selected: model.selection, retry: model.retry)
                 ForEach(model.rows) { row in
                     browserRow(row).id(row.id)
                     if row.id != model.rows.last?.id { Divider() }
@@ -107,7 +112,8 @@ struct BrowserPrivacyView: View {
                     }
                 } trailing: {
                     ReviewActions(
-                        count: model.selection.count, busy: model.phase == .cleaning, clear: model.clearSelection
+                        count: model.selection.count, busy: model.phase == .cleaning || confirming,
+                        clear: model.clearSelection
                     ) {
                         model.refreshRunning()
                         confirming = !model.selectedItems.isEmpty
@@ -163,11 +169,11 @@ struct BrowserPrivacyView: View {
                     .accessibilityValue("Dipindah ke Tong Sampah")
                 } else {
                     let state: CheckState = model.selection.contains(item.id) ? .on : .off
-                    Button {
-                        model.toggle(item)
-                    } label: {
+                    ReviewToggle(state: state, enabled: !running, toggle: { model.toggle(item) }) {
                         HStack(spacing: Design.Spacing.m) {
-                            SelectionMark(state: state).frame(width: Design.Row.iconTile)
+                            Group {
+                                if running { Image(systemName: "lock") } else { SelectionMark(state: state) }
+                            }.frame(width: Design.Row.iconTile)
                             title.lineLimit(1).truncationMode(.middle)
                             Spacer()
                             Text(Format.bytes(item.size)).font(Design.Typography.amount).foregroundStyle(.secondary)
@@ -175,12 +181,9 @@ struct BrowserPrivacyView: View {
                         .frame(minHeight: Design.Column.icon)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
                     .accessibilityLabel("\(row.browser.name) · \(title) · \(Format.bytes(item.size))")
-                    .accessibilityValue(state.accessibilityValue)
-                    .accessibilityAddTraits(.isToggle)
+                    .accessibilityValue(running ? "Lagi dipakai" : state.accessibilityValue)
                     .rowHighlight()
-                    .disabled(running)
                     .help(Format.path(item.url))
                     .contextMenu {
                         Button("Tampilkan di Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }

@@ -5,7 +5,25 @@ import os
 
 @MainActor
 @Observable
-final class ProjectCleanerModel {
+final class ProjectCleanerModel: ReviewOwner {
+    let reviewLink = ReviewLink()
+    let tracker = ScanTracker()
+    private(set) var issues: [URL: ReviewedMove] = [:]
+
+    func retry(_ url: URL) {
+        guard issues[url]?.canRetry == true, !selection.contains(url), let item = items.first(where: { $0.id == url })
+        else { return }
+        toggle(item)
+    }
+
+    func invalidate(_ paths: RemovedPaths) {
+        if let pendingMove, paths.overlaps(pendingMove.url) { pendingMove.task.cancel() }
+        issues = issues.filter { !paths.overlaps($0.key) }
+        items.removeAll { paths.covers($0.url) }
+        for item in items where paths.overlaps(item.url) { skipped.insert(item.id) }
+        selection.formIntersection(items.filter(isSelectable).map(\.id))
+    }
+
     enum Phase { case idle, scanning, results, cleaning }
 
     struct Group: Identifiable {
@@ -24,6 +42,7 @@ final class ProjectCleanerModel {
     private(set) var removals = 0
     @ObservationIgnored var history: CleanupHistory?
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var pendingMove: (url: URL, task: Task<ReviewedMove, Never>)?
     @ObservationIgnored private var exclusions = ExclusionList()
     private let scanner: ProjectScanner
     private let operation: FileRemover.Operation
@@ -60,6 +79,8 @@ final class ProjectCleanerModel {
     func setExclusions(_ list: ExclusionList) {
         guard list != exclusions else { return }
         exclusions = list
+        if let pendingMove, list.blocks(pendingMove.url) { pendingMove.task.cancel() }
+        issues = issues.filter { !list.blocks($0.key) }
         items.removeAll { list.blocks($0.url) }
         selection.formIntersection(items.map(\.id))
     }
@@ -69,15 +90,20 @@ final class ProjectCleanerModel {
         let scanner = self.scanner
         let list = exclusions
         phase = .scanning
+        reviewLink.beginScan()
+        let progress = tracker.start()
         task = Task {
-            let result = await Background.run { scanner.scan(in: folder, excluding: list) }
+            let result = await Background.run { scanner.scan(in: folder, excluding: list, progress: progress) }
             guard !Task.isCancelled else { return }
+            tracker.finish()
+            issues = [:]
             root = folder
             items = result.items
             if list != exclusions { items.removeAll { exclusions.blocks($0.url) } }
             incomplete = result.incomplete
             lastCleanup = nil
             skipped = []
+            reviewLink.finishScan()
             selection = []
             phase = .results
             Log.scan.notice("Project artifacts: \(self.items.count) candidates, incomplete: \(self.incomplete)")
@@ -87,6 +113,8 @@ final class ProjectCleanerModel {
     func cancel() {
         guard phase == .scanning else { return }
         task?.cancel()
+        reviewLink.cancelScan()
+        tracker.finish()
         phase = root == nil ? .idle : .results
     }
 
@@ -101,21 +129,34 @@ final class ProjectCleanerModel {
             var summary = CleanupSummary()
             var moved: Set<URL> = []
             for item in targets {
-                let list = exclusions
-                let success = await Background.run {
-                    scanner.moveToTrash(item, excluding: list, operation: operation)
+                // A protected descendant also revokes consent for its enclosing artifact.
+                guard selection.contains(item.id) else {
+                    summary.failedCount += 1
+                    continue
                 }
-                if success {
+                let list = exclusions
+                let check = Task.detached(priority: .userInitiated) {
+                    scanner.moveResult(item, excluding: list, operation: operation)
+                }
+                pendingMove = (item.url, check)
+                let outcome = await check.value
+                pendingMove = nil
+                if outcome == .moved {
+                    issues.removeValue(forKey: item.id)
                     moved.insert(item.id)
                     summary.trashedCount += 1
                     summary.trashedBytes += item.size
                 } else {
-                    skipped.insert(item.id)
+                    if selection.contains(item.id) { issues[item.id] = outcome }
+                    if !outcome.canRetry { skipped.insert(item.id) }
                     summary.failedCount += 1
                 }
             }
             items.removeAll { moved.contains($0.id) }
-            if !moved.isEmpty { removals += 1 }
+            if !moved.isEmpty {
+                reviewLink.publish(moved)
+                removals += 1
+            }
             lastCleanup = summary
             selection = []
             record?(summary)

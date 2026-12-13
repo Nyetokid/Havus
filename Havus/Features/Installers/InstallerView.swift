@@ -35,9 +35,10 @@ struct InstallerView: View {
                     note: Text(
                         "Cek dulu isinya, terutama file DMG yang bisa berisi data pribadi. Cuma file yang kamu pilih yang masuk Tong Sampah."
                     ),
-                    confirm: Text("Pindahin \(Format.bytes(model.selectedSize))"), remove: model.clean)
+                    confirm: Text("Pindahin ke Tong Sampah"), remove: model.clean)
             }
             .onChange(of: exclusions.list) { confirming = false }
+            .onChange(of: model.selection) { confirming = false }
     }
 
     @ViewBuilder
@@ -66,9 +67,11 @@ struct InstallerView: View {
         return VStack(spacing: 0) {
             RowList {
                 SummaryHeader {
-                    RollingSize(bytes: model.availableSize)
+                    AvailabilityTitle(
+                        found: model.items.count, available: items.filter(model.isSelectable).count,
+                        bytes: model.availableSize)
                 } caption: {
-                    Text("bisa dipilih")
+                    Text(verbatim: "")
                 } notes: {
                     if let summary = model.lastCleanup {
                         if summary.trashedCount > 0 {
@@ -89,19 +92,21 @@ struct InstallerView: View {
                         NoticeBanner(
                             tone: .warning, symbol: "lock.fill",
                             message: Text("Unduhan nggak bisa dibaca sepenuhnya. Cek akses Havus ke folder Unduhan."))
-                    } else if items.isEmpty && !model.items.isEmpty {
-                        Text("Nggak ada yang cocok. Coba turunin umur minimal.").foregroundStyle(.secondary)
-                    } else if items.isEmpty && model.lastCleanup == nil {
-                        Text("Nggak ada yang cocok").foregroundStyle(.secondary)
+                    }
+                    if items.count < model.items.count {
+                        Button("Tampilkan semua umur") { model.setAge(.all) }
                     }
                     if items.contains(where: { $0.availability != .available }) {
-                        Text(
-                            "Keluarkan disk image di Finder, lalu pindai ulang. DMG yang statusnya nggak jelas juga dilewati."
-                        )
-                        .font(.callout).foregroundStyle(.secondary)
+                        ImageAvailabilityNote(
+                            attached: items.contains { $0.availability == .attached },
+                            unknown: items.contains { $0.availability == .unknown }, rescan: { model.scan() })
                     }
                 }
             } content: {
+                let visibleIDs = Set(items.map(\.id))
+                SkippedItems(
+                    issues: model.issues.filter { visibleIDs.contains($0.key) },
+                    selected: model.selection, retry: model.retry)
                 ForEach(items) { item in
                     row(item)
                     if item.id != items.last?.id { Divider() }
@@ -120,7 +125,8 @@ struct InstallerView: View {
                     }
                 } trailing: {
                     ReviewActions(
-                        count: model.selection.count, busy: model.phase == .cleaning, clear: model.clearSelection
+                        count: model.selection.count, busy: model.phase == .cleaning || confirming,
+                        clear: model.clearSelection
                     ) { confirming = true }
                 }
             }
@@ -130,11 +136,9 @@ struct InstallerView: View {
     private func row(_ item: InstallerScanner.Item) -> some View {
         let state: CheckState = model.selection.contains(item.id) ? .on : .off
         return HStack(spacing: Design.Spacing.m) {
-            Button {
-                model.toggle(item)
-            } label: {
+            ReviewToggle(state: state, enabled: model.isSelectable(item), toggle: { model.toggle(item) }) {
                 HStack(spacing: Design.Spacing.m) {
-                    SelectionMark(state: state)
+                    if model.isSelectable(item) { SelectionMark(state: state) } else { Image(systemName: "lock") }
                     VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                         Text(verbatim: item.url.lastPathComponent)
                             .font(Design.Typography.rowTitle).lineLimit(1).truncationMode(.middle)
@@ -150,10 +154,6 @@ struct InstallerView: View {
                 .frame(minHeight: Design.Row.standard)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isToggle)
-            .accessibilityValue(state.accessibilityValue)
-            .disabled(!model.isSelectable(item))
             .help(Format.path(item.url))
             Button {
                 NSWorkspace.shared.activateFileViewerSelecting([item.url])

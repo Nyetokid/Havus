@@ -23,13 +23,13 @@ The app speaks casual Indonesian and English, following your Mac's language. [Ri
 | **Uninstaller** (*Hapus Aplikasi*) | Removes an app together with its leftovers, or only the leftovers to "reset" it |
 | **Large & old files** (*File Gede & Lama*) | Finds big, rarely opened files using the Spotlight index, so it's fast. Use the arrow keys to highlight a file, Space for Quick Look, Return to select or deselect it, and ⌘Return to review your selection |
 | **Duplicate files** (*File Kembar*) | Compare file contents across local folders, preview copies with Quick Look and choose which ones to move to the Trash. At least one copy stays. File sizes are not a promise of space saved: APFS clones can share blocks |
-| **Disk map** (*Peta Disk*) | Shows which folders in your home folder take up the most space, biggest first. Click a folder to look inside. It opens with your last scan. **Insights** groups your home folder by location and estimates how much of the volume’s used space the scan didn’t cover. **Changes** compares the last two scans, largest changes first. Only the latest map stays on your Mac between launches unless you opt to keep the previous one too. Nothing is removed here |
+| **Disk map** (*Peta Disk*) | Shows which folders in your home folder take up the most space, biggest first. Click a folder to look inside. It opens with your last scan. **Insights** groups your home folder by location and estimates how much of the volume’s used space the scan didn’t cover. **Changes** compares the last two scans, largest changes first. Only the latest map stays on your Mac between launches unless you opt to keep the previous one too. The map may include names and sizes of excluded items. Nothing is removed here |
 | **Cleanup history** (*Riwayat Pembersihan*) | Optional, off by default. Keeps the last 50 cleanup summaries locally, with counts and sizes but no file names or paths. Clearing the history leaves the Trash alone |
 | **Startup items** (*Jalan Otomatis*) | Lists the launch agents in your Library with the app each belongs to. Turn one off, or move it to the Trash |
 
 ## Finding your way around
 
-Overview and the sidebar use the same groups. **Scan Junk** checks System Junk and Developer Junk only. Browser Privacy, Old Installers and Project Cleanup each need a separate scan. **Storage** groups Disk Map, Large & Old Files and Duplicate Files. You can open any tool from the **Go** menu, even when the sidebar is hidden. Use **⌘[** and **⌘]** to go back and forward between pages, and **⌘1** for Overview.
+Overview and the sidebar use the same groups. **Scan Junk** checks System Junk and Developer Junk only. Browser Privacy, Old Installers and Project Cleanup each need a separate scan. **Storage** groups Disk Map, Large & Old Files and Duplicate Files. **Resume Review** takes you back to pending selections. A mixed junk selection offers two separate actions: move ordinary items to the Trash or review permanent deletion. **Review Entire Trash** includes older items, not just the last cleanup. You can open any tool from the **Go** menu, even when the sidebar is hidden. Use **⌘[** and **⌘]** to go back and forward between pages, and **⌘1** for Overview.
 
 ## Principles
 
@@ -119,7 +119,7 @@ Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General P
 
 ## Bahasa Indonesia
 
-**Havus** (plesetan dari kata *hapus*) adalah pembersih Mac yang ringan, open source, dan nggak kepo. Havus bantu kamu bersihin cache, log, sisa build developer, aplikasi beserta file sisanya, nemuin file gede yang jarang dibuka, nunjukin folder mana yang paling makan tempat, sampai matiin program yang jalan otomatis. Semuanya jalan lokal di Mac kamu, tanpa akun dan iklan, dan file kamu nggak pernah keluar dari Mac kamu. Semua yang dihapus masuk Tong Sampah dulu, jadi masih bisa dibalikin. Ada file atau folder yang nggak boleh disentuh? Masukin ke **Pengaturan → Pengecualian**, atau klik kanan item di hasil pindai.
+**Havus** (plesetan dari kata *hapus*) adalah pembersih Mac yang ringan, open source, dan nggak kepo. Havus bantu kamu bersihin cache, log, sisa build developer, aplikasi beserta file sisanya, nemuin file gede yang jarang dibuka, nunjukin folder mana yang paling makan tempat, sampai matiin program yang jalan otomatis. Semuanya jalan lokal di Mac kamu, tanpa akun dan iklan, dan file kamu nggak pernah keluar dari Mac kamu. Semua yang dihapus masuk Tong Sampah dulu, jadi masih bisa dibalikin. Ada file atau folder yang nggak boleh dibersihkan? Masukin ke **Pengaturan → Pengecualian**, atau klik kanan item di hasil pindai. Peta Disk tetap bisa menghitung dan menyimpan nama serta ukuran item tersebut.
 
 **Navigasi:** Pakai ⌘[ untuk balik ke halaman sebelumnya, ⌘] untuk maju, dan ⌘1 untuk kembali ke Ringkasan. **Pindai Sampah** cuma mengecek Sampah Sistem dan Sampah Developer. Privasi Browser, Sisa Installer, dan Sisa Proyek dipindai terpisah.
 
@@ -135,7 +135,7 @@ Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General P
 
 **Peta Disk → Perubahan:** Setelah dua kali pindai, kamu bisa lihat file dan folder mana yang membesar atau mengecil. Mau lihat perbandingannya lagi setelah Havus ditutup? Nyalain **Simpan peta sebelumnya di Mac ini**. Kalau nggak, cuma peta terbaru yang disimpan.
 
-**Riwayat Pembersihan:** Kalau kamu nyalain, Havus menyimpan 50 ringkasan terakhir di Mac ini tanpa nama file atau lokasi. Menghapus riwayat nggak mengosongkan Tong Sampah.
+**Riwayat Pembersihan:** Kalau kamu nyalain, Havus menyimpan 50 ringkasan terakhir di Mac ini tanpa nama file atau lokasi. Menghapus riwayat nggak mengosongkan Tong Sampah. Untuk memulihkan file yang masih ada di sana, klik kanan file di Finder lalu pilih **Kembalikan**.
 
 **Bahasa:** Havus bisa bahasa Indonesia dan Inggris, dan ngikutin bahasa yang duluan di daftar **System Settings → General → Language & Region**. Mac kamu pakai bahasa Inggris, tapi mau Havus tetap bahasa Indonesia? Di halaman yang sama, klik **+** di bagian **Applications**, pilih Havus, lalu pilih Bahasa Indonesia.
 

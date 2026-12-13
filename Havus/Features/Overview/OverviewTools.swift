@@ -15,6 +15,24 @@ struct OverviewTools {
     let startupItems: StartupItemsModel
     let history: CleanupHistory
 
+    func connectReviews() {
+        ReviewLink.connect([
+            systemJunk, developerJunk, browserPrivacy, installers, projects, uninstaller, largeFiles, duplicates,
+            startupItems,
+        ])
+    }
+
+    /// Only explicit selections get shortcuts. Junk suggestions aren't a pending decision by themselves.
+    var pendingReviews: [SidebarItem] {
+        var pages: [SidebarItem] = []
+        if browserPrivacy.phase == .results && !browserPrivacy.selection.isEmpty { pages.append(.browserPrivacy) }
+        if installers.phase == .results && !installers.selection.isEmpty { pages.append(.installers) }
+        if projects.phase == .results && !projects.selection.isEmpty { pages.append(.projects) }
+        if largeFiles.phase == .results && !largeFiles.selection.isEmpty { pages.append(.largeFiles) }
+        if duplicates.phase == .results && !duplicates.selection.isEmpty { pages.append(.duplicates) }
+        return pages
+    }
+
     enum Activity {
         case scanning, cleaning, loading, updating
 

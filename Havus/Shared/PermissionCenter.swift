@@ -7,7 +7,11 @@ import os
 @MainActor
 @Observable
 final class PermissionCenter {
-    private(set) var hasFullDiskAccess = FullDiskAccess.isGranted()
+    private(set) var hasFullDiskAccess: Bool
+
+    init(hasFullDiskAccess: Bool = FullDiskAccess.isGranted()) {
+        self.hasFullDiskAccess = hasFullDiskAccess
+    }
 
     func refresh() {
         let isGranted = FullDiskAccess.isGranted()

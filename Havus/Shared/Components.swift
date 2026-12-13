@@ -306,7 +306,7 @@ struct ScanProgress: View {
             Group {
                 if let fraction {
                     ProgressView(value: fraction)
-                        .animation(Design.Motion.quick, value: fraction)
+                        .animation(reduceMotion ? nil : Design.Motion.quick, value: fraction)
                 } else {
                     ProgressView()
                         .progressViewStyle(.linear)
@@ -404,15 +404,19 @@ struct FullDiskAccessBanner: View {
 
     var body: some View {
         if !permissions.hasFullDiskAccess {
-            NoticeBanner(
-                tone: .warning,
-                symbol: "lock.shield",
-                title: Text("Akses Disk Penuh belum aktif"),
-                message: Text("Beberapa lokasi, termasuk Tong Sampah dan lampiran Mail, dilewati.")
-            ) {
-                Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
-                Button("Cek Lagi") { permissions.refresh() }
+            DisclosureGroup {
+                HStack {
+                    Text("Beberapa lokasi, termasuk Tong Sampah dan lampiran Mail, dilewati.")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
+                    Button("Cek Lagi") { permissions.refresh() }
+                }
+                .padding(.top, Design.Spacing.s)
+            } label: {
+                Label("Akses Disk Penuh belum aktif", systemImage: "lock.shield")
             }
+            .font(.callout)
         }
     }
 }
@@ -421,7 +425,7 @@ struct FullDiskAccessBanner: View {
 enum FullDiskAccessNote {
     static var text: Text {
         Text(
-            "Akses Disk Penuh belum nyala. macOS bakal nanya izin buat Desktop, Dokumen, dan Unduhan, sedangkan pustaka Foto dan Musik dilewati dulu."
+            "Kamu tetap bisa memindai tanpa akses penuh. macOS mungkin meminta izin untuk folder tertentu. Pustaka Foto, Musik, dan TV dilewati."
         )
     }
 }
@@ -448,6 +452,7 @@ private struct CardBackground: ViewModifier {
 private struct RowHighlight: ViewModifier {
     let isHighlighted: Bool
     @State private var isHovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
@@ -459,7 +464,7 @@ private struct RowHighlight: ViewModifier {
                     .opacity(isHighlighted || isHovered ? 1 : 0)
             }
             .onHover { isHovered = $0 }
-            .animation(Design.Motion.quick, value: isHovered)
+            .animation(reduceMotion ? nil : Design.Motion.quick, value: isHovered)
     }
 }
 
@@ -536,13 +541,6 @@ extension View {
             .accessibilityAction { toggle() }
     }
 
-    /// The same for a row that opens a group: VoiceOver's default action opens or closes the group, so selecting
-    /// everything in it is a named action.
-    func selectableGroupLabel(_ state: CheckState, toggleAll: @escaping () -> Void) -> some View {
-        accessibilityElement(children: .combine)
-            .accessibilityValue(state.accessibilityValue)
-            .accessibilityAction(named: state == .on ? "Batal pilih semua" : "Pilih semua") { toggleAll() }
-    }
 }
 
 // MARK: - Small parts

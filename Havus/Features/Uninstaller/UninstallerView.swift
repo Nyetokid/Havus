@@ -5,6 +5,7 @@ import SwiftUI
 struct UninstallerView: View {
     @Bindable var model: UninstallerModel
     @State private var isConfirming = false
+    @Environment(ExclusionStore.self) private var exclusions
 
     var body: some View {
         HSplitView {
@@ -40,11 +41,21 @@ struct UninstallerView: View {
         ) {
             _ in model.refreshRunningState()
         }
+        .onChange(of: exclusions.list) { isConfirming = false }
+        .onChange(of: model.selectedAppID) { isConfirming = false }
+        .onChange(of: model.leftoverSelection) { isConfirming = false }
+        .onChange(of: model.includesApp) { isConfirming = false }
         .confirmationDialog(confirmationTitle, isPresented: $isConfirming, titleVisibility: .visible) {
-            Button("Pindahin ke Tong Sampah", role: .destructive) { model.removeSelection() }
+            Button(model.includesApp ? "Pindahin ke Tong Sampah" : "Reset aplikasi", role: .destructive) {
+                model.removeSelection()
+            }
             Button("Batal", role: .cancel) {}
         } message: {
-            Text("Semuanya dipindah ke Tong Sampah, jadi masih bisa dibalikin.")
+            if model.includesApp {
+                Text("Semuanya dipindah ke Tong Sampah, jadi masih bisa dibalikin.")
+            } else {
+                Text("Aplikasi tetap terpasang. Data dan pengaturan yang kamu pilih akan dipindahkan ke Tong Sampah.")
+            }
         }
     }
 
@@ -53,7 +64,7 @@ struct UninstallerView: View {
         let count = model.selectedLeftovers.count
         return model.includesApp
             ? Text("Hapus \(name) dan \(count) file sisanya?")
-            : Text("Hapus \(count) file sisa \(name)?")
+            : Text("Reset \(name)?")
     }
 
     @ViewBuilder
@@ -77,7 +88,7 @@ struct UninstallerView: View {
             if let app = model.selectedApp {
                 AppDetail(app: app, model: model) { isConfirming = true }
             } else if let outcome = model.outcome {
-                OutcomeView(outcome: outcome)
+                OutcomeView(outcome: outcome, failures: model.failedLeftovers)
             } else {
                 EmptyState(
                     symbol: SidebarItem.uninstaller.symbol,
@@ -125,6 +136,7 @@ private struct AppDetail: View {
     let app: InstalledApp
     @Bindable var model: UninstallerModel
     let onRemove: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ExclusionStore.self) private var exclusions
     @Environment(PermissionCenter.self) private var permissions
 
@@ -151,6 +163,13 @@ private struct AppDetail: View {
                             Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
                         }
                     }
+                    if !model.includesApp && !model.selectedLeftovers.isEmpty {
+                        Label(
+                            "Aplikasi tetap terpasang. Data dan pengaturan yang kamu pilih akan dipindahkan ke Tong Sampah.",
+                            systemImage: "exclamationmark.triangle"
+                        )
+                        .font(.callout)
+                    }
                     components
                 }
                 .padding(Design.pageMargin)
@@ -170,7 +189,7 @@ private struct AppDetail: View {
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .contentTransition(.numericText())
-                        .animation(Design.Motion.quick, value: model.selectedBytes)
+                        .animation(reduceMotion ? nil : Design.Motion.quick, value: model.selectedBytes)
                 }
             } trailing: {
                 Button(removeTitle, action: onRemove)
@@ -182,7 +201,7 @@ private struct AppDetail: View {
     }
 
     private var removeTitle: LocalizedStringKey {
-        model.includesApp ? "Hapus \(app.name)" : "Hapus \(model.selectedLeftovers.count) file sisa"
+        model.includesApp ? "Hapus Aplikasi" : "Reset aplikasi…"
     }
 
     private var header: some View {
@@ -263,8 +282,12 @@ private struct ComponentRow: View {
     let toggle: () -> Void
 
     var body: some View {
+        ReviewToggle(state: isSelected ? .on : .off, enabled: isEnabled, toggle: toggle) { row }
+    }
+
+    private var row: some View {
         HStack(spacing: Design.Spacing.m) {
-            SelectionBox(state: isSelected ? .on : .off, action: toggle)
+            if isEnabled { SelectionMark(state: isSelected ? .on : .off) } else { Image(systemName: "lock") }
             VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                 HStack(spacing: Design.Spacing.s) {
                     Text(title)
@@ -292,24 +315,46 @@ private struct ComponentRow: View {
         .padding(.horizontal, Design.Spacing.l)
         .padding(.vertical, Design.Spacing.s)
         .frame(minHeight: Design.Row.standard)
-        .selectableRow(isSelected ? .on : .off, toggle: toggle)
-        .disabled(!isEnabled)
+        .contentShape(Rectangle())
     }
 }
 
 private struct OutcomeView: View {
     let outcome: UninstallOutcome
+    var failures: [URL] = []
     @Environment(PermissionCenter.self) private var permissions
 
     var body: some View {
-        if outcome.removedApp {
+        if outcome.removedApp && outcome.failedCount > 0 {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Design.Spacing.m) {
+                    NoticeBanner(
+                        tone: .warning, symbol: "exclamationmark.triangle", title: Text("Sebagian berhasil"),
+                        message: message)
+                    ForEach(failures, id: \.self) { url in
+                        Button {
+                            NSWorkspace.shared.activateFileViewerSelecting([url])
+                        } label: {
+                            Label {
+                                Text(verbatim: Format.path(url)).lineLimit(2).truncationMode(.middle)
+                            } icon: {
+                                Image(systemName: "folder")
+                            }
+                        }
+                        .accessibilityLabel("Tampilkan \(Format.path(url)) di Finder")
+                        .help("Tampilkan di Finder")
+                    }
+                }
+                .padding(Design.pageMargin)
+            }
+        } else if outcome.removedApp {
             EmptyState(symbol: "checkmark", title: Text("Beres!"), message: message)
         } else if outcome.appBlocked {
             NoticeBanner(
                 tone: .warning, symbol: "exclamationmark.triangle",
-                title: outcome.removedLeftovers > 0 ? message : Text("Belum berhasil"),
+                title: Text("Belum berhasil"),
                 message: Text(
-                    "macOS nolak mindahin \(outcome.appName). Coba nyalain Havus di **Privasi & Keamanan → Manajemen App**, atau hapus manual lewat Finder."
+                    "\(outcome.appName) belum dipindahkan. Data dan pengaturannya tetap ada. Cek izin Manajemen App, lalu pilih ulang item yang ingin dipindahkan."
                 )
             ) {
                 Button("Buka Pengaturan") { permissions.openAppManagementSettings() }

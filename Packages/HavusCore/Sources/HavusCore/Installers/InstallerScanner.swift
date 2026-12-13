@@ -3,7 +3,7 @@ import Foundation
 
 /// Installer extensions are a hint, not evidence that a file is disposable. Never open or mount a candidate.
 public struct InstallerScanner: Sendable {
-    public enum Availability: Sendable {
+    public enum Availability: Sendable, Hashable {
         case available, attached, unknown
     }
 
@@ -78,14 +78,26 @@ public struct InstallerScanner: Sendable {
         _ item: Item, excluding exclusions: ExclusionList,
         operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
     ) -> Bool {
+        moveResult(item, excluding: exclusions, operation: operation) == .moved
+    }
+
+    public func moveResult(
+        _ item: Item, excluding exclusions: ExclusionList,
+        operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
+    ) -> ReviewedMove {
         DiskUsageScanner.withoutDownloading {
             guard item.availability == .available, !Task.isCancelled, !exclusions.blocks(item.url),
                 item.url.deletingLastPathComponent().standardizedFileURL == downloads.standardizedFileURL
-            else { return false }
+            else { return .blocked }
             let images = item.url.pathExtension.lowercased() == "dmg" ? attachedPaths() : nil
-            guard isLocalFolder, (try? candidate(item.url, images: images)) == item else { return false }
+            switch Self.availability(of: item.url, images: images) {
+            case .attached: return .attached
+            case .unknown: return .unknown
+            case .available: break
+            }
+            guard isLocalFolder, (try? candidate(item.url, images: images)) == item else { return .changed }
             let remover = FileRemover(pathGuard: PathGuard(home: home, exclusions: exclusions), operation: operation)
-            return !remover.remove([item.url], method: .moveToTrash, allowedRoots: [downloads]).removed.isEmpty
+            return ReviewedMove(remover.remove([item.url], method: .moveToTrash, allowedRoots: [downloads]))
         }
     }
 
@@ -98,9 +110,17 @@ public struct InstallerScanner: Sendable {
             && folder.st_flags & UInt32(SF_DATALESS) == 0
     }
 
-    private func attachedPaths() -> Set<[String]>? {
+    func attachedPaths() -> Set<[String]>? {
         guard let images = attachedImages() else { return nil }
         return Set(images.map { PathGuard.normalized(PathGuard.resolved($0).pathComponents) })
+    }
+
+    /// Shared by Old Installers and Large & Old Files. An unknown attachment list must fail closed.
+    static func availability(of url: URL, images: Set<[String]>?) -> Availability {
+        guard url.pathExtension.lowercased() == "dmg" else { return .available }
+        guard let images else { return .unknown }
+        let key = PathGuard.normalized(PathGuard.resolved(url).pathComponents)
+        return images.contains(key) ? .attached : .available
     }
 
     private func candidate(_ url: URL, images: Set<[String]>?) throws -> Item? {
@@ -114,15 +134,7 @@ public struct InstallerScanner: Sendable {
         let date = max(
             Date(timeIntervalSince1970: Double(max(info.st_birthtimespec.tv_sec, info.st_mtimespec.tv_sec))),
             values.addedToDirectoryDate ?? .distantPast)
-        let availability: Availability
-        if url.pathExtension.lowercased() != "dmg" {
-            availability = .available
-        } else if let images {
-            let key = PathGuard.normalized(PathGuard.resolved(url).pathComponents)
-            availability = images.contains(key) ? .attached : .available
-        } else {
-            availability = .unknown
-        }
+        let availability = Self.availability(of: url, images: images)
         return Item(
             url: url, size: Int64(info.st_blocks) * 512, lastChange: date, availability: availability,
             identity: Identity(

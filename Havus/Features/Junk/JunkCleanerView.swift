@@ -24,18 +24,23 @@ struct JunkCleanerView: View {
             }
         }
         .confirmationDialog(
-            Text("Bersihin \(review.count) item?"), isPresented: $isConfirmingMoves, titleVisibility: .visible
+            Text("Pindahin \(review.count) item ke Tong Sampah?"), isPresented: $isConfirmingMoves,
+            titleVisibility: .visible
         ) {
-            Button("Bersihin \(Format.bytes(review.bytes))", role: .destructive) { model.clean() }
+            Button("Pindahin ke Tong Sampah", role: .destructive) { model.clean() }
             Button("Batal", role: .cancel) {}
         } message: {
             Text("Semuanya dipindah ke Tong Sampah, jadi masih bisa dibalikin kalau kamu berubah pikiran.")
         }
         .sheet(isPresented: $isReviewingSelection) {
-            TrashReview(items: model.selectedItems, review: model.review, remove: model.clean)
+            JunkSelectionReview(model: model)
         }
         .sheet(isPresented: $isReviewingTrash) {
             EmptyTrashReview(model: model)
+        }
+        .onChange(of: model.selection) {
+            isConfirmingMoves = false
+            isReviewingSelection = false
         }
         .onChange(of: exclusions.list) {
             isReviewingSelection = false
@@ -121,6 +126,7 @@ struct JunkCleanerView: View {
                     if model.isIncomplete { LockedNotice() }
                 }
             } content: {
+                SkippedItems(issues: model.issues, selected: model.selectedFailureIDs, retry: model.retry)
                 ForEach(Array(model.visibleResults.enumerated()), id: \.element.id) { index, result in
                     if index > 0 {
                         RowDivider(inset: Design.Column.checkbox + Design.Spacing.m)
@@ -149,7 +155,7 @@ struct JunkCleanerView: View {
                     if review.count > 0 && !model.isBusy {
                         Button("Batalkan pilihan") { model.selection.removeAll() }
                     }
-                    Button(review.permanentCount > 0 ? "Tinjau pilihan…" : "Bersihin") {
+                    Button(review.permanentCount > 0 ? "Tinjau pilihan…" : "Pindahin ke Tong Sampah…") {
                         if review.permanentCount > 0 {
                             isReviewingSelection = true
                         } else {
@@ -187,10 +193,7 @@ private struct EmptyTrashReview: View {
     var body: some View {
         Group {
             if let trash {
-                let count = trash.items.reduce(0) { $0 + $1.removalTargets.count }
-                TrashReview(
-                    items: trash.items, review: .init(count: count, permanentCount: count, bytes: trash.totalSize)
-                ) { model.emptyTrash(trash) }
+                TrashReview(items: trash.items, allContents: true) { model.emptyTrash(trash) }
             } else {
                 VStack(spacing: Design.Spacing.l) {
                     ProgressView("Lagi dipindai…")
@@ -207,36 +210,61 @@ private struct EmptyTrashReview: View {
     }
 }
 
-/// Put irreversible actions first, even when the selection also contains ordinary junk.
+/// A mixed selection is two independent decisions. Neither action can implicitly perform the other.
+private struct JunkSelectionReview: View {
+    let model: JunkCleanerModel
+    @State private var reviewingTrash = false
+
+    var body: some View {
+        let review = model.review
+        if review.onlyPermanent || reviewingTrash {
+            TrashReview(items: model.selectedItems.filter { $0.ruleID == .trash }, remove: model.deleteSelectedTrash)
+        } else {
+            SelectionReview(
+                title: Text("Dua tindakan terpisah"),
+                entries: reviewEntries(model.selectedItems.filter { $0.ruleID != .trash }, permanent: false),
+                note: Text("Hanya daftar di atas yang dipindahkan. Isi Tong Sampah sebelumnya tetap ada."),
+                confirm: Text("Pindahin \(review.moveCount) item saja"), remove: model.clean,
+                header: AnyView(
+                    VStack(alignment: .leading, spacing: Design.Spacing.s) {
+                        Text("Akan masuk Tong Sampah: \(review.moveCount) (\(Format.bytes(review.moveBytes)))")
+                        Button(
+                            "Tinjau penghapusan permanen: \(review.permanentCount) (\(Format.bytes(review.permanentBytes)))…"
+                        ) {
+                            reviewingTrash = true
+                        }
+                    }))
+        }
+    }
+}
+
 private struct TrashReview: View {
     let items: [JunkItem]
-    let review: JunkCleanerModel.Review
+    var allContents = false
     let remove: () -> Void
 
     var body: some View {
-        SelectionReview(
-            title: review.onlyPermanent
-                ? Text("Hapus permanen \(review.count) item?") : Text("Bersihin \(review.count) item?"),
-            entries: entries,
-            note: review.onlyPermanent
-                ? Text("Item yang dipilih di Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin.")
-                : Text(
-                    "Dihapus permanen dan nggak bisa dibalikin: \(review.permanentCount).\nDipindah ke Tong Sampah: \(review.count - review.permanentCount)."
-                ),
-            confirm: review.onlyPermanent ? Text("Hapus permanen") : Text("Bersihin \(Format.bytes(review.bytes))"),
-            remove: remove)
+        let entries = reviewEntries(items, permanent: true)
+        return SelectionReview(
+            title: Text("Hapus permanen \(entries.count) item?"), entries: entries,
+            note: Text("Item yang dipilih di Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin."),
+            confirm: Text("Hapus permanen \(entries.count) item"), remove: remove,
+            header: AnyView(
+                VStack(alignment: .leading, spacing: Design.Spacing.xs) {
+                    Text("Ukuran pilihan: \(Format.bytes(items.reduce(0) { $0 + $1.size }))")
+                    if allContents {
+                        Text("Termasuk file yang sudah ada di Tong Sampah sebelum pembersihan ini.")
+                    }
+                }))
     }
+}
 
-    private var entries: [SelectionReview.Entry] {
-        let permanent = String(localized: "Bakal dihapus permanen")
-        let moved = String(localized: "Bakal dipindah ke Tong Sampah")
-        let ordered = items.filter { $0.ruleID == .trash } + items.filter { $0.ruleID != .trash }
-        return ordered.flatMap { item in
-            item.removalTargets.map { url in
-                SelectionReview.Entry(
-                    id: url, name: url.lastPathComponent, detail: item.ruleID == .trash ? permanent : moved,
-                    bytes: item.size(of: [url]))
-            }
+private func reviewEntries(_ items: [JunkItem], permanent: Bool) -> [SelectionReview.Entry] {
+    let detail =
+        permanent ? String(localized: "Bakal dihapus permanen") : String(localized: "Bakal dipindah ke Tong Sampah")
+    return items.flatMap { item in
+        item.removalTargets.map { url in
+            SelectionReview.Entry(id: url, name: url.lastPathComponent, detail: detail, bytes: item.size(of: [url]))
         }
     }
 }
@@ -270,7 +298,6 @@ private struct JunkResultRow: View {
         } else if result.rule.strategy == .wholeContents, let item = result.items.first {
             let state: CheckState = model.selection.contains(item.id) ? .on : .off
             header(state: state, canExpand: false) { model.toggle(item) }
-                .selectableRow(state) { model.toggle(item) }
                 .contextMenu {
                     // Everything the row would remove, selected in its folder.
                     Button("Tampilkan di Finder") {
@@ -281,10 +308,6 @@ private struct JunkResultRow: View {
             let state = model.selectionState(of: result)
             header(state: state, canExpand: true) { model.toggleAll(in: result) }
                 .rowHighlight()
-                .onTapGesture { toggleExpanded() }
-                .selectableGroupLabel(state) { model.toggleAll(in: result) }
-                .accessibilityAction { toggleExpanded() }
-                .accessibilityHint(isExpanded ? "Tutup daftarnya" : "Buka daftarnya")
             if isExpanded {
                 ForEach(result.items) { item in
                     JunkItemRow(item: item, isSelected: model.selection.contains(item.id)) { model.toggle(item) }
@@ -302,7 +325,31 @@ private struct JunkResultRow: View {
 
     private func header(state: CheckState, canExpand: Bool, toggle: @escaping () -> Void) -> some View {
         HStack(spacing: Design.Spacing.m) {
-            SelectionBox(state: state, action: toggle)
+            if canExpand {
+                Button(action: toggle) { SelectionMark(state: state) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(result.rule.id.title))
+                    .accessibilityValue(state.accessibilityValue)
+                    .accessibilityAddTraits(.isToggle)
+                    .accessibilityHint(state == .on ? "Batal pilih semua" : "Pilih semua")
+                Button(action: toggleExpanded) { details(canExpand: true) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(isExpanded ? "Tutup daftarnya" : "Buka daftarnya")
+            } else {
+                ReviewToggle(state: state, enabled: true, toggle: toggle) {
+                    HStack(spacing: Design.Spacing.m) {
+                        SelectionMark(state: state)
+                        details(canExpand: false)
+                    }
+                    .contentShape(Rectangle())
+                }
+            }
+        }
+        .id(result.rule.location(in: .homeDirectory))
+    }
+
+    private func details(canExpand: Bool) -> some View {
+        HStack(spacing: Design.Spacing.m) {
             VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                 HStack(spacing: Design.Spacing.s) {
                     Text(result.rule.id.title)
@@ -329,7 +376,8 @@ private struct JunkResultRow: View {
         }
         .padding(.vertical, Design.Spacing.s)
         .frame(minHeight: Design.Row.standard)
-        .id(result.rule.location(in: .homeDirectory))
+        .contentShape(Rectangle())
+        .multilineTextAlignment(.leading)
     }
 }
 
@@ -341,8 +389,17 @@ private struct JunkItemRow: View {
     @Environment(ExclusionStore.self) private var exclusions
 
     var body: some View {
+        ReviewToggle(state: isSelected ? .on : .off, enabled: true, toggle: toggle) { label }
+            .contextMenu {
+                Button("Tampilkan di Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
+                Divider()
+                Button("Masukin ke Pengecualian") { exclusions.add([item.url]) }
+            }
+    }
+
+    private var label: some View {
         HStack(spacing: Design.Spacing.m) {
-            SelectionBox(state: isSelected ? .on : .off, action: toggle)
+            SelectionMark(state: isSelected ? .on : .off)
             Text(item.name)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -361,12 +418,7 @@ private struct JunkItemRow: View {
         .font(.callout)
         .padding(.leading, Design.Column.checkbox + Design.Spacing.m)
         .padding(.vertical, Design.Spacing.xs)
-        .selectableRow(isSelected ? .on : .off, toggle: toggle)
-        .contextMenu {
-            Button("Tampilkan di Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
-            Divider()
-            Button("Masukin ke Pengecualian") { exclusions.add([item.url]) }
-        }
+        .contentShape(Rectangle())
     }
 }
 

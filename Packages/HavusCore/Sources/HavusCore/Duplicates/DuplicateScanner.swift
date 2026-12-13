@@ -82,10 +82,15 @@ public struct DuplicateScanner: Sendable {
     }
 
     /// The caller chooses every root. Overlapping roots and multiple names for the same file cannot add copies.
-    public func scan(in roots: [URL], excluding exclusions: ExclusionList = ExclusionList()) -> Result {
+    public func scan(
+        in roots: [URL], excluding exclusions: ExclusionList = ExclusionList(),
+        progress: (@Sendable (ScanUpdate) -> Void)? = nil
+    ) -> Result {
         DiskUsageScanner.withoutDownloading {
             guard let device = rootDevice else { return Result(incomplete: true) }
             var result = Result()
+            var visited = 0
+            progress?(.discovering(0))
             var seen: Set<Identity> = []
             var sizes: [Int64: [File]] = [:]
             for folder in roots {
@@ -109,6 +114,8 @@ public struct DuplicateScanner: Sendable {
                 }
                 while let url = walk.nextObject() as? URL {
                     if Task.isCancelled { return Result() }
+                    visited += 1
+                    if visited.isMultiple(of: 128) { progress?(.discovering(visited)) }
                     autoreleasepool {
                         do {
                             let info = try Self.metadata(url)
@@ -136,14 +143,29 @@ public struct DuplicateScanner: Sendable {
                 }
                 if failed.withLock({ $0 }) { result.incomplete = true }
             }
+            let total = sizes.values.reduce(0) { $0 + ($1.count > 1 ? $1.count : 0) }
+            var checked = 0
+            if total > 0 { progress?(.comparing(checked: 0, total: total)) }
+            func advance(_ count: Int) {
+                let prior = checked
+                checked += count
+                if checked == total || prior / 32 != checked / 32 {
+                    progress?(.comparing(checked: checked, total: total))
+                }
+            }
             for (size, files) in sizes where files.count > 1 {
                 if Task.isCancelled { return Result() }
                 let samples = Self.buckets(files, limit: Self.sampleBytes, incomplete: &result.incomplete)
+                advance(files.count - samples.values.reduce(0) { $0 + ($1.count > 1 ? $1.count : 0) })
                 for (sample, matches) in samples where matches.count > 1 {
                     if Task.isCancelled { return Result() }
-                    let full =
-                        size <= Self.sampleBytes
-                        ? [sample: matches] : Self.buckets(matches, limit: size, incomplete: &result.incomplete)
+                    let full: [Data: [File]]
+                    if size <= Self.sampleBytes {
+                        full = [sample: matches]
+                        advance(matches.count)
+                    } else {
+                        full = Self.buckets(matches, limit: size, incomplete: &result.incomplete) { advance(1) }
+                    }
                     for (digest, copies) in full where copies.count > 1 {
                         let ordered = copies.sorted { $0.url.path < $1.url.path }
                         result.groups.append(Group(files: ordered, digest: digest))
@@ -160,6 +182,13 @@ public struct DuplicateScanner: Sendable {
         _ move: Move, excluding exclusions: ExclusionList,
         operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
     ) -> Bool {
+        moveResult(move, excluding: exclusions, operation: operation) == .moved
+    }
+
+    public func moveResult(
+        _ move: Move, excluding exclusions: ExclusionList,
+        operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
+    ) -> ReviewedMove {
         DiskUsageScanner.withoutDownloading {
             let file = move.file
             let kept = move.kept
@@ -169,9 +198,9 @@ public struct DuplicateScanner: Sendable {
                 checkedRoot(kept.url.deletingLastPathComponent()) != nil,
                 (try? Self.hash(file, limit: file.size, comparing: kept)) == move.digest,
                 Self.unchanged(file), Self.unchanged(kept)
-            else { return false }
+            else { return .changed }
             let remover = FileRemover(pathGuard: PathGuard(home: home, exclusions: exclusions), operation: operation)
-            return !remover.remove([file.url], method: .moveToTrash, allowedRoots: [file.root]).removed.isEmpty
+            return ReviewedMove(remover.remove([file.url], method: .moveToTrash, allowedRoots: [file.root]))
         }
     }
 
@@ -220,10 +249,13 @@ public struct DuplicateScanner: Sendable {
         return Stamp(info) == file.stamp
     }
 
-    private static func buckets(_ files: [File], limit: Int64, incomplete: inout Bool) -> [Data: [File]] {
+    private static func buckets(
+        _ files: [File], limit: Int64, incomplete: inout Bool, checked: () -> Void = {}
+    ) -> [Data: [File]] {
         var buckets: [Data: [File]] = [:]
         for file in files {
             if Task.isCancelled { break }
+            defer { checked() }
             do {
                 let digest = try hash(file, limit: limit)
                 buckets[digest, default: []].append(file)

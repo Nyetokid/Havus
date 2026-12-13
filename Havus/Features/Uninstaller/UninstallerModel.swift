@@ -15,7 +15,15 @@ struct UninstallOutcome: Equatable {
 
 @MainActor
 @Observable
-final class UninstallerModel {
+final class UninstallerModel: ReviewOwner {
+    let reviewLink = ReviewLink()
+
+    func invalidate(_ paths: RemovedPaths) {
+        leftovers.removeAll { paths.overlaps($0.url) }
+        leftoverSelection.formIntersection(leftovers.map(\.id))
+        failedLeftovers.removeAll(where: paths.covers)
+    }
+
     private(set) var apps: [InstalledApp] = []
     private(set) var isLoadingApps = false
     private(set) var sizes: [InstalledApp.ID: Int64] = [:]
@@ -37,8 +45,19 @@ final class UninstallerModel {
     private(set) var removals = 0
 
     @ObservationIgnored var history: CleanupHistory?
-    @ObservationIgnored private let catalog = AppCatalog()
-    @ObservationIgnored private let finder = LeftoverFinder()
+    @ObservationIgnored private let catalog: AppCatalog
+    @ObservationIgnored private let finder: LeftoverFinder
+    @ObservationIgnored private let operation: FileRemover.Operation
+    private(set) var failedLeftovers: [URL] = []
+
+    init(
+        catalog: AppCatalog = AppCatalog(), finder: LeftoverFinder = LeftoverFinder(),
+        operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
+    ) {
+        self.catalog = catalog
+        self.finder = finder
+        self.operation = operation
+    }
     @ObservationIgnored private var appsTask: Task<Void, Never>?
     @ObservationIgnored private var leftoverTask: Task<Void, Never>?
     @ObservationIgnored private var exclusions = ExclusionList()
@@ -142,6 +161,7 @@ final class UninstallerModel {
     func select(_ id: InstalledApp.ID?) {
         guard !isRemoving else { return }
         leftoverTask?.cancel()
+        reviewLink.cancelScan()
         selectedAppID = id
         topComponent = nil
         leftovers = []
@@ -149,6 +169,7 @@ final class UninstallerModel {
         isSelectedAppExcluded = selectedApp.map { self.exclusions.blocks($0.url) } ?? false
         includesApp = !isSelectedAppExcluded
         outcome = nil
+        failedLeftovers = []
         refreshRunningState()
         guard let app = selectedApp else {
             isLoadingLeftovers = false
@@ -156,6 +177,7 @@ final class UninstallerModel {
         }
 
         isLoadingLeftovers = true
+        reviewLink.beginScan()
         let finder = self.finder
         let exclusions = self.exclusions
         let otherApps = Set(apps.map(\.bundleIdentifier)).subtracting([app.bundleIdentifier])
@@ -171,6 +193,7 @@ final class UninstallerModel {
             leftovers = found
             // Matches by name or by the start of a bundle identifier need a human look, so they start unselected.
             leftoverSelection = Set(found.filter { $0.match == .bundleIdentifier }.map(\.id))
+            reviewLink.finishScan()
             isLoadingLeftovers = false
             Log.scan.notice(
                 "Uninstaller: \(found.count) leftovers of \(app.bundleIdentifier, privacy: .private(mask: .hash)), \(self.leftoverSelection.count) by bundle identifier"
@@ -190,6 +213,7 @@ final class UninstallerModel {
     func setExclusions(_ list: ExclusionList) {
         guard list != exclusions else { return }
         exclusions = list
+        failedLeftovers.removeAll(where: list.blocks)
         leftovers.removeAll { list.blocks($0.url) }
         leftoverSelection.formIntersection(leftovers.map(\.id))
         isSelectedAppExcluded = selectedApp.map { list.blocks($0.url) } ?? false
@@ -223,7 +247,9 @@ final class UninstallerModel {
         // The app may have been opened since it was selected.
         refreshRunningState()
         guard canRemove, let app = selectedApp else { return }
-        let appTargets = includesApp && !isSelectedAppExcluded ? [app.url] : []
+        guard !includesApp || !isSelectedAppExcluded else { return }
+        let appTargets = includesApp ? [app.url] : []
+        let operation = self.operation
         let leftoverTargets = selectedLeftovers
         let appSize = sizes[app.id] ?? 0
         let appRoots = catalog.searchRoots
@@ -234,15 +260,16 @@ final class UninstallerModel {
 
         Task {
             let (appReport, leftoverReport) = await Task.detached(priority: .userInitiated) {
-                let remover = FileRemover(pathGuard: PathGuard(exclusions: exclusions))
-                return (
-                    remover.remove(appTargets, method: .moveToTrash, allowedRoots: appRoots),
-                    // Also stops the jobs of the app's launch agents.
-                    finder.remove(leftoverTargets, with: remover)
-                )
+                let remover = FileRemover(
+                    pathGuard: PathGuard(home: finder.home, exclusions: exclusions), operation: operation)
+                let app = remover.remove(appTargets, method: .moveToTrash, allowedRoots: appRoots)
+                // A failed uninstall is never consent to reset an installed app.
+                let mayRemoveData = appTargets.isEmpty || !app.removed.isEmpty
+                return (app, finder.remove(mayRemoveData ? leftoverTargets : [], with: remover))
             }.value
 
             let removedApp = !appReport.removed.isEmpty
+            failedLeftovers = leftoverReport.failures.map(\.url)
             let removedLeftoverURLs = Set(leftoverReport.removed)
             Log.removal.notice(
                 "Uninstaller: \(app.bundleIdentifier, privacy: .private(mask: .hash)): app moved to the Trash: \(removedApp ? "yes" : appTargets.isEmpty ? "not chosen" : "no", privacy: .public), leftovers moved: \(removedLeftoverURLs.count) of \(leftoverTargets.count), \(appReport.failures.count + leftoverReport.failures.count) failed"
@@ -257,9 +284,10 @@ final class UninstallerModel {
             } else {
                 // A reset or a failed uninstall leaves the app here. Keep its remaining files in view.
                 leftovers.removeAll { removedLeftoverURLs.contains($0.url) }
-                includesApp = false
+                includesApp = !appReport.failures.isEmpty && !isSelectedAppExcluded
             }
             if removedApp || !removedLeftoverURLs.isEmpty {
+                reviewLink.publish(appReport.removed + leftoverReport.removed)
                 removals += 1
             }
             leftoverSelection = []

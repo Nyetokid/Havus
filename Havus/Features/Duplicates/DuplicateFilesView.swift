@@ -21,6 +21,7 @@ struct DuplicateFilesView: View {
                 }
             }
             .quickLookPreview($previewURL, in: previewGroup)
+            .onChange(of: model.selection) { confirming = false }
             .onChange(of: exclusions.list) {
                 confirming = false
                 previewURL = nil
@@ -29,12 +30,7 @@ struct DuplicateFilesView: View {
             .sheet(isPresented: $confirming) {
                 SelectionReview(
                     title: Text("Pindahin \(model.selection.count) file ke Tong Sampah?"),
-                    entries: model.review.map { move in
-                        .init(
-                            id: move.file.id, name: Format.path(move.file.url),
-                            detail: String(localized: "Tetap disimpan: \(Format.path(move.kept.url))"),
-                            bytes: move.file.size)
-                    },
+                    entries: model.reviewEntries,
                     note: Text(
                         "Havus membandingkan ulang tiap file dengan salinan yang disimpan. Kalau salah satunya berubah atau hilang, file dilewati."
                     ),
@@ -69,9 +65,7 @@ struct DuplicateFilesView: View {
                     .keyboardShortcut(.defaultAction)
             }
         case .scanning:
-            ScanProgress(
-                symbol: SidebarItem.duplicates.symbol, title: Text("Lagi membandingkan isi file…"), cancel: model.cancel
-            )
+            ReviewProgress(page: .duplicates, tracker: model.tracker, cancel: model.cancel)
         case .results, .cleaning:
             results
         }
@@ -105,7 +99,7 @@ struct DuplicateFilesView: View {
                     }
                     if !model.groups.isEmpty {
                         Text(
-                            "Centang yang mau dipindah. Minimal satu salinan harus tetap ada. Ukuran file bukan jaminan ruang yang bisa dikosongkan."
+                            "Centang salinan yang mau dipindahkan. Untuk mengganti yang disimpan, batalkan satu pilihan dulu. Ukuran file belum tentu sama dengan ruang yang bisa dikosongkan."
                         )
                         .font(.callout).foregroundStyle(.secondary)
                     } else if !model.incomplete && model.lastCleanup == nil {
@@ -115,6 +109,7 @@ struct DuplicateFilesView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Design.pageMargin)
             } content: {
+                SkippedItems(issues: model.issues, selected: model.selection, retry: model.retry)
                 ForEach(model.groups) { group in
                     copies(group)
                     Divider()
@@ -142,10 +137,11 @@ struct DuplicateFilesView: View {
 
     private func copies(_ group: DuplicateScanner.Group) -> some View {
         let unselected = group.files.filter { !model.selection.contains($0.id) }
+        let names = DuplicateFilesModel.labels(for: group.files.map(\.url))
         return LazyVStack(alignment: .leading, spacing: Design.Spacing.xs) {
             HStack {
                 Text("\(Format.bytes(group.size)) per file").font(.headline)
-                if group.files.contains(where: \.mayShareBlocks) { Tag(text: "Bisa berbagi ruang di APFS") }
+                if group.files.contains(where: \.mayShareBlocks) { Tag(text: "Salinan bisa berbagi ruang (APFS)") }
                 Spacer()
                 Text("Salinan: \(group.files.count)").foregroundStyle(.secondary)
             }
@@ -155,28 +151,33 @@ struct DuplicateFilesView: View {
                 let selected = model.selection.contains(file.id)
                 let last = !selected && unselected.count == 1
                 HStack(spacing: Design.Spacing.m) {
-                    Button {
-                        model.toggle(file, in: group)
-                    } label: {
-                        HStack(spacing: Design.Spacing.m) {
-                            SelectionMark(state: selected ? .on : .off)
-                            VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
-                                Text(verbatim: file.url.lastPathComponent).font(Design.Typography.rowTitle)
-                                Text(verbatim: Format.path(file.url.deletingLastPathComponent()))
-                                    .font(Design.Typography.rowDetail).foregroundStyle(.secondary)
-                            }
-                            .lineLimit(1).truncationMode(.middle)
-                            Spacer(minLength: 0)
-                            if last { Tag(text: "Tetap disimpan") }
+                    let label = HStack(spacing: Design.Spacing.m) {
+                        SelectionMark(state: selected ? .on : .off)
+                        VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
+                            Text(verbatim: names[file.id] ?? file.url.lastPathComponent)
+                                .font(Design.Typography.rowTitle).fixedSize(horizontal: false, vertical: true)
+                            Text(verbatim: Format.path(file.url.deletingLastPathComponent()))
+                                .font(Design.Typography.rowDetail).foregroundStyle(.secondary)
+                                .lineLimit(1).truncationMode(.middle)
                         }
-                        .frame(minHeight: Design.Row.standard)
-                        .contentShape(Rectangle())
+                        Spacer(minLength: 0)
+                        if last { Tag(text: "Tetap disimpan", tint: .accentColor) }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(.isToggle)
-                    .accessibilityValue((selected ? CheckState.on : .off).accessibilityValue)
-                    .disabled(last)
+                    .frame(minHeight: Design.Row.standard)
+                    .contentShape(Rectangle())
                     .help(Format.path(file.url))
+                    if last {
+                        label.accessibilityElement(children: .combine)
+                    } else {
+                        Button {
+                            model.toggle(file, in: group)
+                        } label: {
+                            label
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(.isToggle)
+                        .accessibilityValue((selected ? CheckState.on : .off).accessibilityValue)
+                    }
                     Button {
                         previewGroup = group.files.map(\.url)
                         previewURL = file.url

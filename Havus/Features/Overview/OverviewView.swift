@@ -17,7 +17,33 @@ struct OverviewView: View {
                     open(.diskUsage)
                 }
                 .id(SidebarItem.overview)
-                FullDiskAccessBanner()
+                HStack(alignment: .top, spacing: Design.Spacing.s) {
+                    FullDiskAccessBanner().layoutPriority(1)
+                    Spacer(minLength: 0)
+                    Menu("Penyimpanan") {
+                        ForEach(ToolSection.storage.items) { item in
+                            Button {
+                                open(item)
+                            } label: {
+                                Label(item.title, systemImage: item.symbol)
+                            }
+                        }
+                    }
+                    .fixedSize()
+                    let pending = tools.pendingReviews
+                    if !pending.isEmpty {
+                        Menu("Lanjutkan tinjauan") {
+                            ForEach(pending) { item in
+                                Button {
+                                    open(item)
+                                } label: {
+                                    Label(item.title, systemImage: item.symbol)
+                                }
+                            }
+                        }
+                        .fixedSize()
+                    }
+                }
                 ForEach(ToolSection.allCases) { section in
                     VStack(alignment: .leading, spacing: Design.Spacing.s) {
                         Text(section.title).font(.headline).accessibilityAddTraits(.isHeader)
@@ -212,7 +238,7 @@ struct OverviewView: View {
             return .found(Text("Kelompok: \(model.groups.count)"), partial: model.incomplete)
         case .diskUsage:
             let model = tools.diskUsage
-            guard let date = model.mapDate, let root = model.root else { return .idle }
+            guard let date = model.mapDate, let root = model.root else { return .info(Text("Buka Peta Disk")) }
             if model.predatesRemoval(root) { return .info(Text("Peta perlu diperbarui")) }
             if !root.isComplete { return .incomplete }
             return .info(

@@ -50,15 +50,15 @@ private struct ProblemReportAlert: ViewModifier {
         switch prompt {
         case .crash:
             Text(
-                "macOS nyimpen laporan crash-nya di Mac kamu. Isinya info teknis soal Havus dan macOS, bukan isi file kamu. Kalau kamu kirim, bug-nya bisa lebih cepat dibenerin. Havus nunjukin laporan itu dan catatan aktivitasnya di Finder, kamu tinggal lampirin."
+                "Havus menunjukkan laporan crash dan catatan aktivitas di Finder. Periksa informasi pribadi sebelum melampirkan file. Tidak ada lampiran yang dikirim otomatis."
             )
         case .problem(recentCrash: .some):
             Text(
-                "Ceritain apa yang terjadi lewat GitHub, atau lewat email kalau kamu nggak punya akun GitHub. Havus juga nunjukin laporan crash terakhir dan catatan aktivitasnya di Finder, biar bisa kamu lampirin."
+                "Ceritakan masalahnya lewat GitHub atau email. Periksa laporan crash dan catatan aktivitas di Finder sebelum melampirkannya. Laporan GitHub bisa dibaca publik."
             )
         case .problem(recentCrash: nil):
             Text(
-                "Ceritain apa yang terjadi lewat GitHub, atau lewat email kalau kamu nggak punya akun GitHub. Havus juga nunjukin catatan aktivitasnya di Finder, biar bisa kamu lampirin."
+                "Ceritakan masalahnya lewat GitHub atau email. Periksa catatan aktivitas di Finder sebelum melampirkannya. Laporan GitHub bisa dibaca publik."
             )
         }
     }

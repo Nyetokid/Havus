@@ -57,6 +57,7 @@ struct RootView: View {
         // next launch.
         .onAppear {
             // The models outlive their pages. Record at completion, even after navigating away.
+            tools.connectReviews()
             systemJunk.history = history
             developerJunk.history = history
             browserPrivacy.history = history

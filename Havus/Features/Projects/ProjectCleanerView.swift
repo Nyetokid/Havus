@@ -27,9 +27,10 @@ struct ProjectCleanerView: View {
                     note: Text(
                         "Cek dulu perubahan manual di folder pilihan. Saat proyek dipakai lagi, kamu mungkin perlu mengunduh dependensi atau build ulang."
                     ),
-                    confirm: Text("Pindahin \(Format.bytes(model.selectedSize))"), remove: model.clean)
+                    confirm: Text("Pindahin ke Tong Sampah"), remove: model.clean)
             }
             .onChange(of: exclusions.list) { confirming = false }
+            .onChange(of: model.selection) { confirming = false }
     }
 
     private var busy: Bool { model.phase != .results || confirming }
@@ -59,7 +60,7 @@ struct ProjectCleanerView: View {
                     .keyboardShortcut(.defaultAction)
             }
         case .scanning:
-            ScanProgress(symbol: SidebarItem.projects.symbol, title: Text("Lagi dipindai…"), cancel: model.cancel)
+            ReviewProgress(page: .projects, tracker: model.tracker, cancel: model.cancel)
         case .results, .cleaning:
             results
         }
@@ -69,9 +70,11 @@ struct ProjectCleanerView: View {
         VStack(spacing: 0) {
             RowList {
                 SummaryHeader {
-                    RollingSize(bytes: model.availableSize)
+                    AvailabilityTitle(
+                        found: model.items.count, available: model.items.filter(model.isSelectable).count,
+                        bytes: model.availableSize)
                 } caption: {
-                    Text("bisa dipilih")
+                    Text(verbatim: "")
                 } notes: {
                     if let root = model.root {
                         Text(verbatim: Format.path(root))
@@ -93,8 +96,9 @@ struct ProjectCleanerView: View {
                             message: Text(
                                 "Ada lokasi yang nggak bisa diperiksa. Pilih folder proyek lokal di dalam folder home, di luar Library dan folder tersembunyi."
                             ))
-                    } else if model.items.isEmpty && model.lastCleanup == nil {
-                        Text("Nggak ada yang cocok").foregroundStyle(.secondary)
+                    }
+                    if model.items.isEmpty && model.lastCleanup == nil {
+                        Button("Pilih Folder…", action: chooseFolder)
                     }
                     if model.items.contains(where: \.isRecent) {
                         Text("Folder dengan aktivitas dalam 7 hari terakhir nggak bisa dipilih.")
@@ -102,6 +106,7 @@ struct ProjectCleanerView: View {
                     }
                 }
             } content: {
+                SkippedItems(issues: model.issues, selected: model.selection, retry: model.retry)
                 ForEach(model.groups) { group in
                     HStack {
                         Text(verbatim: Format.path(group.id)).lineLimit(1).truncationMode(.middle)
@@ -139,11 +144,9 @@ struct ProjectCleanerView: View {
     private func row(_ item: ProjectScanner.Item) -> some View {
         let state: CheckState = model.selection.contains(item.id) ? .on : .off
         return HStack(spacing: Design.Spacing.m) {
-            Button {
-                model.toggle(item)
-            } label: {
+            ReviewToggle(state: state, enabled: model.isSelectable(item), toggle: { model.toggle(item) }) {
                 HStack(spacing: Design.Spacing.m) {
-                    SelectionMark(state: state)
+                    if model.isSelectable(item) { SelectionMark(state: state) } else { Image(systemName: "lock") }
                     VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                         Text(verbatim: item.kind.rawValue).font(Design.Typography.rowTitle)
                         Text(item.kind.detail).font(Design.Typography.rowDetail).foregroundStyle(.secondary)
@@ -157,10 +160,6 @@ struct ProjectCleanerView: View {
                 .frame(minHeight: Design.Row.standard)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isToggle)
-            .accessibilityValue(state.accessibilityValue)
-            .disabled(!model.isSelectable(item))
             .help(Format.path(item.url))
             Button {
                 NSWorkspace.shared.activateFileViewerSelecting([item.url])
@@ -182,9 +181,9 @@ extension ProjectScanner.Kind {
     fileprivate var detail: LocalizedStringKey {
         switch self {
         case .npm: "Dependensi npm perlu dipasang ulang."
-        case .next: "Cache Next.js dibuat lagi saat build."
-        case .swift: "Dibuat lagi saat build dengan SwiftPM."
-        case .cargo: "Dibuat lagi saat build dengan Cargo."
+        case .next: "File sementara yang dibuat ulang oleh Next.js."
+        case .swift: "Hasil kompilasi yang dibuat ulang oleh SwiftPM."
+        case .cargo: "Hasil kompilasi yang dibuat ulang oleh Cargo."
         }
     }
 }

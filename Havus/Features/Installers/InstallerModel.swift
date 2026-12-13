@@ -5,7 +5,23 @@ import os
 
 @MainActor
 @Observable
-final class InstallerModel {
+final class InstallerModel: ReviewOwner {
+    let reviewLink = ReviewLink()
+    private(set) var issues: [URL: ReviewedMove] = [:]
+
+    func retry(_ url: URL) {
+        guard issues[url]?.canRetry == true, !selection.contains(url), let item = visible.first(where: { $0.id == url })
+        else { return }
+        toggle(item)
+    }
+
+    func invalidate(_ paths: RemovedPaths) {
+        if let pendingMove, paths.covers(pendingMove.url) { pendingMove.task.cancel() }
+        issues = issues.filter { !paths.covers($0.key) }
+        items.removeAll { paths.covers($0.url) }
+        selection.formIntersection(items.map(\.id))
+    }
+
     enum Phase { case idle, scanning, results, cleaning }
     enum Age: Int, CaseIterable { case all = 0, week = 7, month = 30, quarter = 90 }
 
@@ -19,6 +35,7 @@ final class InstallerModel {
     var lastCleanup: CleanupSummary?
     @ObservationIgnored var history: CleanupHistory?
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var pendingMove: (url: URL, task: Task<ReviewedMove, Never>)?
     @ObservationIgnored private var exclusions = ExclusionList()
     private let scanner: InstallerScanner
     private let operation: FileRemover.Operation
@@ -69,6 +86,8 @@ final class InstallerModel {
     func setExclusions(_ list: ExclusionList) {
         guard list != exclusions else { return }
         exclusions = list
+        if let pendingMove, list.blocks(pendingMove.url) { pendingMove.task.cancel() }
+        issues = issues.filter { !list.blocks($0.key) }
         items.removeAll { list.blocks($0.url) }
         selection.formIntersection(items.map(\.id))
     }
@@ -76,17 +95,20 @@ final class InstallerModel {
     func scan(at date: Date = .now) {
         guard phase == .idle || phase == .results else { return }
         phase = .scanning
+        reviewLink.beginScan()
         let scanner = self.scanner
         let list = exclusions
         task = Task {
             let result = await Background.run { scanner.scan(excluding: list) }
             guard !Task.isCancelled else { return }
             items = result.items
+            reviewLink.finishScan()
             if list != exclusions { items.removeAll { exclusions.blocks($0.url) } }
             incomplete = result.incomplete
             scannedAt = date
             lastCleanup = nil
             skipped = []
+            issues = [:]
             selection = []
             phase = .results
             Log.scan.notice("Installers: \(self.items.count) candidates, incomplete: \(self.incomplete)")
@@ -96,6 +118,7 @@ final class InstallerModel {
     func cancel() {
         guard phase == .scanning else { return }
         task?.cancel()
+        reviewLink.cancelScan()
         phase = scannedAt == nil ? .idle : .results
     }
 
@@ -110,22 +133,35 @@ final class InstallerModel {
             var summary = CleanupSummary()
             var moved: Set<URL> = []
             for item in targets {
-                let list = exclusions
-                let success = await Background.run {
-                    scanner.moveToTrash(item, excluding: list, operation: operation)
+                // A new exclusion revokes consent even if it is removed again before this file's turn.
+                guard selection.contains(item.id) else {
+                    summary.failedCount += 1
+                    continue
                 }
-                if success {
+                let list = exclusions
+                let check = Task.detached(priority: .userInitiated) {
+                    scanner.moveResult(item, excluding: list, operation: operation)
+                }
+                pendingMove = (item.url, check)
+                let outcome = await check.value
+                pendingMove = nil
+                if outcome == .moved {
+                    issues.removeValue(forKey: item.id)
                     moved.insert(item.id)
                     summary.trashedCount += 1
                     summary.trashedBytes += item.size
                 } else {
                     // A changed file or newly attached image needs a fresh review, not a retry on stale metadata.
-                    skipped.insert(item.id)
+                    if selection.contains(item.id) { issues[item.id] = outcome }
+                    if !outcome.canRetry { skipped.insert(item.id) }
                     summary.failedCount += 1
                 }
             }
             items.removeAll { moved.contains($0.id) }
-            if !moved.isEmpty { removals += 1 }
+            if !moved.isEmpty {
+                reviewLink.publish(moved)
+                removals += 1
+            }
             selection = []
             lastCleanup = summary
             record?(summary)

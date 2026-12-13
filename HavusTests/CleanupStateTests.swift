@@ -7,7 +7,7 @@ import os
 
 @MainActor
 struct CleanupStateTests {
-    private func waitUntil(_ ready: () -> Bool) async throws {
+    func waitUntil(_ ready: () -> Bool) async throws {
         let deadline = ContinuousClock.now + .seconds(10)
         while !ready(), ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(10))
@@ -691,7 +691,7 @@ struct CleanupStateTests {
     }
 }
 
-private final class Fixture {
+final class Fixture {
     let url = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         .resolvingSymlinksInPath()
 

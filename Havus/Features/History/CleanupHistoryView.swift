@@ -15,13 +15,24 @@ struct CleanupHistoryView: View {
                 )
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+                Text(
+                    "Riwayat nggak bisa memulihkan file. Buka Tong Sampah di Finder, klik kanan file yang masih ada, lalu pilih Kembalikan."
+                )
+                .font(.callout).foregroundStyle(.secondary)
+                if !history.enabled && !history.entries.isEmpty {
+                    Label("Pencatatan mati. Hanya riwayat lama yang tampil.", systemImage: "pause.circle")
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Design.pageMargin)
         } content: {
             if history.entries.isEmpty {
-                Text("Belum ada riwayat pembersihan.")
-                    .foregroundStyle(.secondary).padding(.vertical, Design.Spacing.l)
+                Text(
+                    history.enabled
+                        ? "Pencatatan aktif. Pembersihan berikutnya akan muncul di sini."
+                        : "Pencatatan mati. Aktifkan untuk menyimpan ringkasan berikutnya."
+                )
+                .foregroundStyle(.secondary).padding(.vertical, Design.Spacing.l)
             }
             ForEach(history.entries) { entry in
                 row(entry)

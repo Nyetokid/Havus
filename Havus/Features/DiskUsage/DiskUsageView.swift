@@ -5,6 +5,7 @@ import SwiftUI
 /// folder on screen. Click a folder to see inside it. Read-only. Opens with the map of the last scan.
 struct DiskUsageView: View {
     @Bindable var model: DiskUsageModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PermissionCenter.self) private var permissions
 
     var body: some View {
@@ -66,10 +67,10 @@ struct DiskUsageView: View {
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
                 } else {
-                    Button("Pindai Aja") { model.scan() }
-                    Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
+                    Button("Pindai tanpa akses penuh") { model.scan() }
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
+                    Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
                 }
             }
 
@@ -124,7 +125,7 @@ struct DiskUsageView: View {
             .id(folder.id)
             .transition(.opacity)
         }
-        .animation(Design.Motion.quick, value: folder.id)
+        .animation(reduceMotion ? nil : Design.Motion.quick, value: folder.id)
     }
 
     @ViewBuilder
@@ -241,7 +242,7 @@ private struct FolderSummary: View {
             NoticeBanner(
                 tone: .warning, symbol: "lock.fill",
                 message: Text(
-                    "Sebagian isi folder ini nggak bisa dibaca Havus, jadi ukurannya belum lengkap. Nyalain Akses Disk Penuh, terus pindai ulang."
+                    "Sebagian isi folder ini nggak terbaca. Akses Disk Penuh bisa membantu Havus memeriksa lebih banyak lokasi."
                 )
             ) {
                 Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }

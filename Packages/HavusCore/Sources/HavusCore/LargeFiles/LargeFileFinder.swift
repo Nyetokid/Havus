@@ -8,6 +8,8 @@ public struct LargeFile: Sendable, Hashable, Identifiable {
     public let size: Int64
     public let lastOpened: Date?
     public let modified: Date?
+    public internal(set) var availability: InstallerScanner.Availability = .available
+    var identity: ReviewIdentity? = nil
 
     public var id: URL { url }
 }
@@ -37,8 +39,13 @@ public struct LargeFileFinder: Sendable {
     /// Libraries left out without being looked at, so macOS doesn't ask for permission. `nil` searches everything.
     public let skipped: MediaLibraries?
     private let usesSpotlight: Bool
+    private let images: InstallerScanner
 
-    public init(home: URL = .homeDirectory, usesSpotlight: Bool = true, skipping skipped: MediaLibraries? = nil) {
+    public init(
+        home: URL = .homeDirectory, usesSpotlight: Bool = true, skipping skipped: MediaLibraries? = nil,
+        attachedImages: @escaping @Sendable () -> [URL]? = InstallerScanner.diskImages
+    ) {
+        images = InstallerScanner(home: home, attachedImages: attachedImages)
         self.home = home
         self.usesSpotlight = usesSpotlight
         self.skipped = skipped
@@ -59,17 +66,47 @@ public struct LargeFileFinder: Sendable {
         let homeComponents = PathGuard.resolved(home).pathComponents
         var packageCache: [[String]: Bool] = [:]
         var files: [LargeFile] = []
+        lazy var attached = images.attachedPaths()
         for candidate in candidates {
             if Task.isCancelled { return [] }
             // Before anything looks at the file: even reading its size would make macOS ask.
             if let skipped, skipped.contain(candidate.url) { continue }
-            if let file = refine(candidate, criteria, homeComponents: homeComponents, packageCache: &packageCache),
-                !exclusions.blocks(file.url)
+            if var file = refine(candidate, criteria, homeComponents: homeComponents, packageCache: &packageCache),
+                !exclusions.blocks(file.url), let identity = ReviewIdentity(file.url, regularOnly: true)
             {
+                file.identity = identity
+                if file.url.pathExtension.lowercased() == "dmg" {
+                    file.availability = InstallerScanner.availability(of: file.url, images: attached)
+                }
                 files.append(file)
             }
         }
         return files.sorted { $0.size > $1.size }
+    }
+
+    /// Revalidate both the reviewed file and its eligibility. Never transfer consent to a replacement at the same path.
+    public func moveResult(
+        _ file: LargeFile, excluding exclusions: ExclusionList,
+        operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
+    ) -> ReviewedMove {
+        let url = file.url
+        guard !Task.isCancelled, let identity = file.identity, file.availability == .available,
+            !exclusions.blocks(url), PathGuard.resolved(url).pathComponents == url.pathComponents
+        else { return .changed }
+        let roots = PathGuard.resolved(home).pathComponents
+        var cache: [[String]: Bool] = [:]
+        guard Self.isEligible(url.pathComponents, homeComponents: roots),
+            !Self.isInsidePackage(url, homeComponents: roots, cache: &cache)
+        else { return .changed }
+        let attached = url.pathExtension.lowercased() == "dmg" ? images.attachedPaths() : nil
+        switch InstallerScanner.availability(of: url, images: attached) {
+        case .attached: return .attached
+        case .unknown: return .unknown
+        case .available: break
+        }
+        guard ReviewIdentity(url, regularOnly: true) == identity else { return .changed }
+        let remover = FileRemover(pathGuard: PathGuard(home: home, exclusions: exclusions), operation: operation)
+        return ReviewedMove(remover.remove([url], method: .moveToTrash, allowedRoots: [home]))
     }
 
     private func refine(

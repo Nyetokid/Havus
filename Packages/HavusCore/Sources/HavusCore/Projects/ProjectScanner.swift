@@ -46,14 +46,21 @@ public struct ProjectScanner: Sendable {
     }
 
     /// Search the chosen folder and four levels below it. Do not discover projects inside generated directories.
-    public func scan(in root: URL, excluding exclusions: ExclusionList = ExclusionList()) -> Result {
+    public func scan(
+        in root: URL, excluding exclusions: ExclusionList = ExclusionList(),
+        progress: (@Sendable (ScanUpdate) -> Void)? = nil
+    ) -> Result {
         DiskUsageScanner.withoutDownloading {
             guard root.isFileURL, !exclusions.covers(root) else { return Result(incomplete: true) }
             var result = Result()
             var pending = [(root.standardizedFileURL, 0)]
             let date = now()
+            var visited = 0
+            var measured = 0
             while let (project, depth) = pending.popLast() {
                 if Task.isCancelled { return Result() }
+                visited += 1
+                if visited == 1 || visited.isMultiple(of: 32) { progress?(.discovering(visited)) }
                 guard validProjectPath(project) else {
                     if depth == 0 { result.incomplete = true }
                     continue
@@ -70,7 +77,11 @@ public struct ProjectScanner: Sendable {
                         let activity = try sourceActivity(project, exclusions: exclusions)
                         for kind in types {
                             if let item = try inspect(
-                                project, kind, activity: activity, date: date, exclusions: exclusions)
+                                project, kind, activity: activity, date: date, exclusions: exclusions,
+                                tick: {
+                                    measured += 1
+                                    if measured == 1 || measured.isMultiple(of: 256) { progress?(.measuring(measured)) }
+                                })
                             {
                                 result.items.append(item)
                             }
@@ -89,6 +100,7 @@ public struct ProjectScanner: Sendable {
                     pending.append((child, depth + 1))
                 }
             }
+            progress?(measured > 0 ? .measuring(measured) : .discovering(visited))
             result.items.sort { $0.size == $1.size ? $0.url.path < $1.url.path : $0.size > $1.size }
             return result
         }
@@ -99,20 +111,27 @@ public struct ProjectScanner: Sendable {
         _ item: Item, excluding exclusions: ExclusionList,
         operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
     ) -> Bool {
+        moveResult(item, excluding: exclusions, operation: operation) == .moved
+    }
+
+    public func moveResult(
+        _ item: Item, excluding exclusions: ExclusionList,
+        operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
+    ) -> ReviewedMove {
         DiskUsageScanner.withoutDownloading {
             guard !Task.isCancelled, !item.isRecent, validProjectPath(item.project), !exclusions.blocks(item.url),
                 let activity = try? sourceActivity(item.project, exclusions: exclusions),
                 let current = try? inspect(
                     item.project, item.kind, activity: activity, date: now(), exclusions: exclusions),
                 current == item, validProjectPath(item.project)
-            else { return false }
+            else { return .changed }
             let remover = FileRemover(pathGuard: PathGuard(home: home, exclusions: exclusions), operation: operation)
-            return !remover.remove([item.url], method: .moveToTrash, allowedRoots: [item.project]).removed.isEmpty
+            return ReviewedMove(remover.remove([item.url], method: .moveToTrash, allowedRoots: [item.project]))
         }
     }
 
     private func inspect(
-        _ project: URL, _ kind: Kind, activity: Date, date: Date, exclusions: ExclusionList
+        _ project: URL, _ kind: Kind, activity: Date, date: Date, exclusions: ExclusionList, tick: () -> Void = {}
     ) throws -> Item? {
         let target = project.appending(path: kind.rawValue, directoryHint: .isDirectory)
         guard !exclusions.blocks(target), let root = Self.metadata(project) else { return nil }
@@ -136,7 +155,7 @@ public struct ProjectScanner: Sendable {
             if kind == .npm, marker == "node_modules/.package-lock.json" { state.installDate = Self.modified(file) }
         }
         // A large dependency tree can take some time to walk. Check the Git index after that walk.
-        guard try state.measure(target, device: root.st_dev), state.bytes > 0, !Task.isCancelled,
+        guard try state.measure(target, device: root.st_dev, tick: tick), state.bytes > 0, !Task.isCancelled,
             try untracked(target, project: project), let final = Self.metadata(target),
             info.st_dev == final.st_dev, info.st_ino == final.st_ino,
             info.st_ctimespec.tv_sec == final.st_ctimespec.tv_sec,
@@ -252,10 +271,11 @@ public struct ProjectScanner: Sendable {
             latest = max(latest, ProjectScanner.modified(info))
         }
 
-        mutating func measure(_ root: URL, device: dev_t) throws -> Bool {
+        mutating func measure(_ root: URL, device: dev_t, tick: () -> Void) throws -> Bool {
             var pending = [root]
             while let url = pending.popLast() {
                 try Task.checkCancellation()
+                tick()
                 guard let info = ProjectScanner.metadata(url), info.st_dev == device else {
                     throw CocoaError(.fileReadUnknown)
                 }

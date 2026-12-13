@@ -11,7 +11,18 @@ struct RemovalSummary: Equatable {
 
 @MainActor
 @Observable
-final class LargeFilesModel {
+final class LargeFilesModel: ReviewOwner {
+    let reviewLink = ReviewLink()
+    private(set) var skipped: Set<URL> = []
+    private(set) var issues: [URL: ReviewedMove] = [:]
+
+    func retry(_ url: URL) {
+        guard issues[url]?.canRetry == true, !selection.contains(url), let file = results[url] else { return }
+        toggle(file)
+    }
+    private let attachedImages: @Sendable () -> [URL]?
+    private let operation: FileRemover.Operation
+    @ObservationIgnored private var pendingMove: (URL, Task<ReviewedMove, Never>)?
     enum Phase: Equatable {
         case idle, searching, results, removing
     }
@@ -65,7 +76,13 @@ final class LargeFilesModel {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var exclusions = ExclusionList()
 
-    init(home: URL = .homeDirectory, usesSpotlight: Bool = true) {
+    init(
+        home: URL = .homeDirectory, usesSpotlight: Bool = true,
+        attachedImages: @escaping @Sendable () -> [URL]? = InstallerScanner.diskImages,
+        operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
+    ) {
+        self.attachedImages = attachedImages
+        self.operation = operation
         self.home = home
         self.usesSpotlight = usesSpotlight
     }
@@ -91,10 +108,23 @@ final class LargeFilesModel {
         results = next
     }
 
+    func invalidate(_ paths: RemovedPaths) {
+        if let pendingMove, paths.covers(pendingMove.0) { pendingMove.1.cancel() }
+        issues = issues.filter { !paths.covers($0.key) }
+        let remaining = files.filter { !paths.covers($0.url) }
+        if remaining.count != files.count { replaceResults(LargeFileResults(remaining)) }
+    }
+
+    func isSelectable(_ file: LargeFile) -> Bool {
+        file.availability == .available && !skipped.contains(file.id)
+    }
+
     /// Searches and removals use `list` from now on, and files it blocks go away right away.
     func setExclusions(_ list: ExclusionList) {
         guard list != exclusions else { return }
         exclusions = list
+        if let pendingMove, list.blocks(pendingMove.0) { pendingMove.1.cancel() }
+        issues = issues.filter { !list.blocks($0.key) }
         let visible = files.filter { !list.blocks($0.url) }
         if visible.count != files.count { replaceResults(LargeFileResults(visible)) }
     }
@@ -105,7 +135,9 @@ final class LargeFilesModel {
         // Without Full Disk Access, even looking at a file in the Photos library or the Music and TV folders makes
         // macOS ask for a permission of their own, so the search leaves them out.
         let skipped = FullDiskAccess.isGranted(home: home) ? nil : MediaLibraries(home: home)
-        let finder = LargeFileFinder(home: home, usesSpotlight: usesSpotlight, skipping: skipped)
+        reviewLink.beginScan()
+        let finder = LargeFileFinder(
+            home: home, usesSpotlight: usesSpotlight, skipping: skipped, attachedImages: attachedImages)
         let exclusions = self.exclusions
         let requested = filters
         let criteria = LargeFileFinder.Criteria(
@@ -121,6 +153,9 @@ final class LargeFilesModel {
                 found = LargeFileResults(found.files.filter { !self.exclusions.blocks($0.url) })
             }
             replaceResults(found)
+            reviewLink.finishScan()
+            self.skipped = []
+            issues = [:]
             skippedMediaLibraries = skipped != nil
             lastRemoval = nil
             appliedFilters = requested
@@ -145,6 +180,7 @@ final class LargeFilesModel {
         guard phase == .searching else { return }
         task?.cancel()
         task = nil
+        reviewLink.cancelScan()
         if let appliedFilters {
             filters = appliedFilters
             phase = .results
@@ -168,7 +204,7 @@ final class LargeFilesModel {
     }
 
     func toggle(_ file: LargeFile) {
-        guard phase == .results, results[file.id] == file else { return }
+        guard phase == .results, results[file.id] == file, isSelectable(file) else { return }
         if selection.remove(file.id) != nil {
             selectedSize -= file.size
         } else {
@@ -193,27 +229,41 @@ final class LargeFilesModel {
     func moveSelectionToTrash() {
         let targets = selectedFiles
         guard phase == .results, !targets.isEmpty else { return }
-        let home = self.home
-        let exclusions = self.exclusions
+        let finder = LargeFileFinder(home: home, attachedImages: attachedImages)
+        let operation = self.operation
         let record = history?.recorder(for: .largeFiles)
         phase = .removing
 
         task = Task {
-            let report = await Task.detached(priority: .userInitiated) {
-                FileRemover(pathGuard: PathGuard(home: home, exclusions: exclusions))
-                    .remove(targets.map(\.url), method: .moveToTrash, allowedRoots: [home])
-            }.value
-            let removed = Set(report.removed)
+            var removed = Set<URL>()
+            for file in targets where selection.contains(file.id) {
+                let list = exclusions
+                let check = Task.detached(priority: .userInitiated) {
+                    finder.moveResult(file, excluding: list, operation: operation)
+                }
+                pendingMove = (file.id, check)
+                let outcome = await check.value
+                if outcome == .moved {
+                    removed.insert(file.id)
+                    issues.removeValue(forKey: file.id)
+                } else if selection.contains(file.id) {
+                    issues[file.id] = outcome
+                    if !outcome.canRetry { skipped.insert(file.id) }
+                }
+                pendingMove = nil
+            }
+            clearSelection()
             if !removed.isEmpty {
                 replaceResults(LargeFileResults(files.filter { !removed.contains($0.url) }))
                 removals += 1
             }
             let bytes = targets.filter { removed.contains($0.url) }.reduce(0) { $0 + $1.size }
-            let failed = report.failures.count
+            reviewLink.publish(removed)
+            let failed = targets.count - removed.count
             lastRemoval = RemovalSummary(count: removed.count, bytes: bytes, failedCount: failed)
             record?(CleanupSummary(trashedCount: removed.count, trashedBytes: bytes, failedCount: failed))
             Log.removal.notice(
-                "Large files: moved \(removed.count) of \(targets.count) to the Trash, \(report.failures.count) failed")
+                "Large files: moved \(removed.count) of \(targets.count) to the Trash, \(failed) failed")
             phase = .results
         }
     }
