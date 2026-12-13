@@ -245,6 +245,40 @@ struct CleanupStateTests {
         #expect(model.selectedSize == 0)
     }
 
+    @Test func largeFileNavigationKeepsHighlightSeparateFromSelection() async throws {
+        let home = try Fixture()
+        try home.file("Downloads/one", bytes: 51_000_000)
+        try home.file("Downloads/two", bytes: 52_000_000)
+        let model = LargeFilesModel(home: home.url, usesSpotlight: false)
+        model.filters.minimumSize = .mb50
+        model.search()
+        try await waitUntil { model.phase == .results }
+        try #require(model.files.count == 2)
+        let first = model.files[0]
+        let last = model.files[1]
+        model.topFile = last.id
+        model.moveHighlight(by: 0)
+        #expect(model.highlightedFile == last)
+        model.moveHighlight(by: 1)
+        #expect(model.highlightedFile == last)
+        model.moveHighlight(by: -1)
+        model.moveHighlight(by: -1)
+        #expect(model.highlightedFile == first && model.selection.isEmpty)
+        model.toggle(first)
+        model.moveHighlight(by: 1)
+        #expect(model.highlightedFile == last && model.selectedFiles == [first])
+        model.search()
+        model.highlight(first)
+        model.moveHighlight(by: -1)
+        model.toggle(last)
+        model.cancel()
+        #expect(model.highlightedFile == last && model.selectedFiles == [first])
+        model.setExclusions(ExclusionList([last.url]))
+        model.highlight(last)
+        #expect(model.highlightedFile == nil && model.selectedFiles == [first])
+        #expect(model.lastRemoval == nil && model.removals == 0)
+    }
+
     @Test func largeFileTotalsFollowSelectionExclusionsAndChangedFiles() async throws {
         let home = try Fixture()
         try home.file("Downloads/first", bytes: 51_000_000)
@@ -275,12 +309,15 @@ struct CleanupStateTests {
         model.search()
         try await waitUntil { model.phase == .results }
         #expect(model.selectedFiles == [second])
+        model.highlight(second)
+        #expect(model.highlightedFile == second)
         try FileManager.default.setAttributes(
             [.modificationDate: Date(timeIntervalSince1970: 1_000)],
             ofItemAtPath: second.url.path(percentEncoded: false))
         model.search()
         try await waitUntil { model.phase == .results }
         #expect(model.files.count == 1 && model.selection.isEmpty)
+        #expect(model.highlightedFile == nil)
         model.toggle(second)
         #expect(model.selection.isEmpty && model.selectedSize == 0)
     }

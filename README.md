@@ -19,7 +19,7 @@ The app speaks casual Indonesian and English, following your Mac's language. [Ri
 | **Developer junk** (*Sampah Developer*) | Xcode (DerivedData, Archives, Device Support, Previews), Simulator caches, Homebrew, npm, Yarn, pnpm, CocoaPods, SwiftPM, pip, Go, Gradle, Bun, Cargo |
 | **Browser privacy** (*Privasi Browser*) | Review and clear caches for Safari, Chrome, Firefox, Edge, Brave and Arc. Nothing starts selected. Quit the browser first. For history, cookies and site data, Havus shows the steps and opens the browser for you |
 | **Uninstaller** (*Hapus Aplikasi*) | Removes an app together with its leftovers, or only the leftovers to "reset" it |
-| **Large & old files** (*File Gede & Lama*) | Finds big, rarely opened files using the Spotlight index, so it's fast. Press Space to look inside one with Quick Look |
+| **Large & old files** (*File Gede & Lama*) | Finds big, rarely opened files using the Spotlight index, so it's fast. Use the arrow keys to highlight a file, Space for Quick Look, Return to select or deselect it, and ⌘Return to review your selection |
 | **Disk map** (*Peta Disk*) | Shows which folders in your home folder take up the most space, biggest first. Click a folder to look inside. It opens with your last scan and says how old it is, so you only wait when you scan again. It only looks: nothing is removed here |
 | **Cleanup history** (*Riwayat Pembersihan*) | Optional, off by default. Keeps the last 50 cleanup summaries locally, with counts and sizes but no file names or paths. Clearing the history leaves the Trash alone |
 | **Startup items** (*Jalan Otomatis*) | Lists the launch agents in your Library with the app each belongs to. Turn one off, or move it to the Trash |
