@@ -4,37 +4,35 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
-**Compatibility:** Builds after 0.7.0 require **macOS 26 Tahoe or later on Apple silicon**. If you have an Intel Mac or run macOS 14 or 15, stay on [Havus 0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0), the last universal build.
+## [0.8.0] - 2026-12-14
+
+**Check your Mac before updating.** Havus 0.8.0 requires **Apple silicon and macOS 26 Tahoe or later**. If you have an Intel Mac or run macOS 14 or 15, stay on [Havus 0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0), the last universal build. An update notification doesn’t check whether your Mac is compatible.
 
 ### Added
-- In **Browser Privacy**, review additional Safari network caches separately. They’re labeled with WebKit IDs, not profile names. Use the Safari guide to clear history by profile or remove data for specific sites.
-- In **Browser Privacy**, quit Chrome, Edge, Brave or Arc to review browsing and download history, cookies and site data (IndexedDB) by profile. Nothing starts selected. Clearing cookies can sign you out, and removing site data can cost you offline drafts.
-- In Firefox profiles, you can move form and search history to the Trash separately from cookies. This can remove suggestions as you type. Your browsing history and bookmarks stay in Firefox.
-- The **Go** menu opens any tool with the sidebar hidden. Press ⌘[ to go back, ⌘] to go forward or ⌘1 to return to Overview.
-- Open **Disk Map → Insights** to see how much space your downloads, apps, developer tools and other folders use. Expand a category to see what’s included. The estimate outside the map isn’t a cleanup target.
+- Where did the space go? Scan twice in **Disk Map → Changes** to see which files and folders grew or shrank. Turn on **Keep the previous map on this Mac** to compare scans across restarts.
+- **Disk Map → Insights** groups your downloads, apps and developer tools by size. Expand a category to see what it includes. The estimate outside the map isn’t space you can necessarily free up.
 - **Duplicate Files** finds identical files across folders, even when the names differ. Preview copies with Quick Look, then expand a pair to see which file stays and which moves to the Trash. Havus checks both files again before each move.
 - In **Project Cleanup**, choose a folder to see npm dependencies, Next.js caches and build output from SwiftPM and Cargo grouped by project. Nothing starts selected, and recent work stays off limits.
-- Where did the space go? Open **Disk Map → Changes** after a second scan to see which files and folders grew or shrank. Turn on **Keep the previous map on this Mac** to revisit the comparison after quitting.
-- Old Installers helps you spot DMG, PKG, MPKG and XIP files in Downloads. Check them in Finder and choose which ones to move to the Trash. Nothing starts selected.
-- In Large & Old Files, use the arrow keys to highlight a file, Space to preview it, and Return to select or deselect it. Press ⌘Return to review your choices. Nothing moves to the Trash until you confirm.
+- **Old Installers** finds DMG, PKG, MPKG and XIP files in Downloads. Check them in Finder and choose which ones to move to the Trash. Nothing starts selected.
+- Quit Chrome, Edge, Brave or Arc to review browsing and download history, cookies and site data (IndexedDB) by profile in **Browser Privacy**. Nothing starts selected. Clearing cookies can sign you out, and removing site data can cost you offline drafts.
+- In Firefox, review form and search history separately from cookies. You may lose suggestions as you type. Browsing history and bookmarks stay in Firefox.
+- Review additional Safari network caches by WebKit ID. Use the Safari guide to clear history by profile or remove data for specific sites.
+- Open any tool from **Go** with the sidebar hidden. Press ⌘[ to go back, ⌘] to go forward or ⌘1 to return to Overview.
 
 ### Changed
-- In System Junk, moving ordinary items to the Trash and permanently deleting Trash contents are separate decisions. You can leave everything already in the Trash untouched.
-- **Review Entire Trash** after a junk cleanup shows older items too. Check names and sizes before confirming permanent deletion. Havus skips new or replaced top-level items that weren’t reviewed.
+- **System Junk** asks separately before moving files to the Trash and before deleting anything permanently. **Review Entire Trash** includes older items too. Havus skips new or replaced top-level items you didn’t review.
 - Overview and the sidebar use the same four groups. **Scan Junk** still checks only System Junk and Developer Junk. **Resume Review** takes you back to pending selections.
 - Scans show progress and explain unavailable items. You can reselect retryable failures without repeating successful moves.
 - Setup makes it clearer that Full Disk Access is optional. Settings explains which excluded items Disk Map can still count, and Cleanup History explains how to restore files from Finder.
-- Large & Old Files spends less time checking folders that contain many matches. With long lists, you can move between files with the arrow keys and change your selection without Havus counting the whole list again.
+- **Large & Old Files** scans busy folders faster. Use the arrow keys to highlight a file, Space to preview it, Return to select it and ⌘Return to review your choices. Nothing moves until you confirm.
 
 ### Fixed
-- If you exclude a file while uninstalling or resetting an app, Havus skips it and any folder containing it that’s still waiting to move. Removing the exclusion won’t put it back in the queue.
+- Excluding a file or folder during an uninstall, app reset, junk cleanup, installer cleanup or project cleanup protects items still in the queue. Removing the exclusion won’t put them back in that batch.
 - You can select Firefox cookies in Browser Privacy even if Firefox leaves an empty log file behind when you quit.
 - Startup Items no longer labels unreadable settings as unused. Check the file in Finder before deciding whether to move it.
 - If you build Havus from source with `make run`, checking for updates shows the latest public release instead of comparing it to a placeholder version.
 - Moving a file in one tool removes outdated choices in other tools. Large & Old Files skips changed files and blocks mounted disk images and images whose status is unknown.
 - A failed uninstall leaves app data in place. If only some leftovers moved, you’ll see a warning instead of “All done!” Resetting an app is a separate choice.
-- If you add an exclusion while Old Installers or Project Cleanup is checking a file or folder, Havus skips that item. You can still move the other items you selected to the Trash.
-- System Junk and Developer Junk skip items you exclude while they’re waiting to be moved or permanently deleted. Removing the exclusion won’t put them back in the queue.
 - Retrying one skipped junk item keeps the other failures available for review. VoiceOver labels for Select Again include the path so you can tell files with the same name apart.
 
 ## [0.7.0] - 2026-12-13
@@ -150,7 +148,8 @@ The first release of Havus, a lightweight, open-source Mac cleaner that minds it
 - Large & Old Files: finds big files you rarely open, using the Spotlight index.
 - You review everything before it's removed, and everything goes to the Trash first, except when you empty the Trash on purpose.
 
-[Unreleased]: https://github.com/Nyetokid/Havus/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Nyetokid/Havus/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Nyetokid/Havus/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Nyetokid/Havus/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Nyetokid/Havus/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Nyetokid/Havus/compare/v0.4.1...v0.5.0

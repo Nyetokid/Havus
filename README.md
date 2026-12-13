@@ -15,7 +15,7 @@ Havus (a playful twist on *hapus*, Indonesian for “delete”) helps you see wh
 
 The feature guide below describes **`main`**, not necessarily the download. Check [GitHub Releases](https://github.com/Nyetokid/Havus/releases) for the published version and [Unreleased](CHANGELOG.md#unreleased) for changes not yet assigned to a release. Merging a PR does not publish a build.
 
-Browser Privacy and optional Cleanup History shipped in [0.7.0](CHANGELOG.md#070---2026-12-13). Old Installers, Project Cleanup, Duplicate Files, Disk Map's Changes and Insights, and the Go menu were added **after** 0.7.0 in [PR #88](https://github.com/Nyetokid/Havus/pull/88). They are not in the 0.7.0 download.
+Browser Privacy and optional Cleanup History shipped in [0.7.0](CHANGELOG.md#070---2026-12-13). The [0.8.0 notes](CHANGELOG.md#080---2026-12-14) cover Old Installers, Project Cleanup, Duplicate Files, Disk Map’s Changes and Insights, the Go menu and expanded browser controls. These additions aren’t in the 0.7.0 download.
 
 ## Features
 
@@ -91,7 +91,7 @@ The [open roadmap issues](https://github.com/Nyetokid/Havus/issues?q=is%3Aissue+
 
 - [#18](https://github.com/Nyetokid/Havus/issues/18): Startup Items already handles the user's launch agents. System-wide management is separate work.
 - [#19](https://github.com/Nyetokid/Havus/issues/19): privileged maintenance is proposed, not implemented. It depends on [#23](https://github.com/Nyetokid/Havus/issues/23), Developer ID signing and notarization. Homebrew Cask is also tracked there.
-- [#20](https://github.com/Nyetokid/Havus/issues/20): 0.7.0 shipped cache cleanup. The [additional choices](docs/architecture.md#browser-privacy) in development cover whole local stores only. Use the browser for shared databases, other site data, individual websites or a date range.
+- [#20](https://github.com/Nyetokid/Havus/issues/20): 0.7.0 shipped cache cleanup. The [additional choices](docs/architecture.md#browser-privacy) in 0.8.0 cover whole local stores only. Use the browser for shared databases, other site data, individual websites or a date range.
 
 Existing features will stay free, including safety features such as exclusions.
 
@@ -117,7 +117,7 @@ Copyright © 2026 Debi Kurnia. Havus's code is licensed under [GNU GPL v3.0 only
 
 **Yang ada di 0.7.0:** Privasi Browser sudah bisa membersihkan cache per profil. Keluar dari browser dengan ⌘Q dulu. Riwayat, cookie, dan data situs tetap dikelola di browser. Riwayat Pembersihan opsional menyimpan maksimal 50 ringkasan tanpa nama atau lokasi file.
 
-**Yang ditambahkan setelah 0.7.0:**
+**Yang baru di [0.8.0](CHANGELOG.md#080---2026-12-14):**
 
 - **Privasi Browser** bisa menawarkan riwayat penelusuran dan unduhan, cookie, dan data situs (IndexedDB) di Chrome, Edge, Brave, dan Arc. Di Firefox, kamu bisa memilih riwayat formulir dan pencarian secara terpisah dari cookie. Di Safari, hanya cache yang bisa dipilih. Cache tambahan ditandai dengan ID WebKit, bukan nama profil. Menghapus cookie bisa membuat kamu keluar dari akun. Data offline bisa hilang.
 - **Sisa Installer** memeriksa file DMG, PKG, MPKG, dan XIP langsung di Unduhan. **Sisa Proyek** memeriksa dependensi npm, cache Next.js, dan hasil kompilasi SwiftPM atau Cargo di folder pilihanmu. Keduanya mulai tanpa pilihan otomatis.
