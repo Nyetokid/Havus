@@ -26,14 +26,32 @@ public struct JunkScanResult: Sendable, Identifiable {
         case ok
         case notFound
         case noPermission
+        /// At least one child couldn't be fully measured and was omitted from the removable targets.
+        case partial
     }
 
+    public var isComplete: Bool { status != .noPermission && status != .partial }
     public let rule: JunkRule
     public let status: Status
     public let items: [JunkItem]
 
     public var id: JunkRule.ID { rule.id }
     public var totalSize: Int64 { items.reduce(0) { $0 + $1.size } }
+
+    /// Keep the reviewed snapshot, including any children of a grouped item that couldn't be removed.
+    /// Don't pick up new files (especially new Trash contents) until the next explicit scan.
+    public func removing(_ removed: Set<URL>) -> JunkScanResult {
+        guard !removed.isEmpty else { return self }
+        let remaining = items.compactMap { item -> JunkItem? in
+            let targets = item.removalTargets.filter { !removed.contains($0) }
+            guard !targets.isEmpty else { return nil }
+            guard targets.count != item.removalTargets.count else { return item }
+            return JunkItem(
+                ruleID: item.ruleID, url: item.url, removalTargets: targets, size: item.size(of: targets),
+                isInUse: item.isInUse, targetSizes: item.targetSizes.filter { !removed.contains($0.key) })
+        }
+        return JunkScanResult(rule: rule, status: status, items: remaining)
+    }
 
     /// The same result without the items `exclusions` blocks, for exclusions added after the scan.
     ///
@@ -66,13 +84,6 @@ public struct JunkScanner: Sendable {
         _ rule: JunkRule, inUseNames: Set<String> = [], excluding exclusions: ExclusionList = ExclusionList()
     ) -> JunkScanResult {
         let location = rule.location(in: home)
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: location.path(percentEncoded: false), isDirectory: &isDirectory),
-            isDirectory.boolValue
-        else {
-            return JunkScanResult(rule: rule, status: .notFound, items: [])
-        }
-
         let children: [URL]
         do {
             let claimed = claimedNames(for: rule)
@@ -80,11 +91,24 @@ public struct JunkScanner: Sendable {
                 at: location, includingPropertiesForKeys: nil, options: []
             ).filter { child in
                 let name = child.lastPathComponent
+                // Browser caches require explicit selection and a fresh running-app check, even after Scan Junk.
+                if rule.id == .userCaches, WebBrowser.reservedCacheNames.contains(name.lowercased()) { return false }
                 return !Self.ignoredNames.contains(name) && !rule.excludedNames.contains(name)
                     && !claimed.contains(name) && !exclusions.blocks(child)
             }
         } catch {
-            return JunkScanResult(rule: rule, status: .noPermission, items: [])
+            let missing = FileRemover.reason(for: error) == .notFound
+            return JunkScanResult(rule: rule, status: missing ? .notFound : .noPermission, items: [])
+        }
+
+        var status = JunkScanResult.Status.ok
+        func measuredSize(_ child: URL) -> Int64? {
+            let measurement = DirectorySize.measure(child)
+            guard measurement.isComplete else {
+                status = .partial
+                return nil
+            }
+            return measurement.bytes
         }
 
         switch rule.strategy {
@@ -92,27 +116,29 @@ public struct JunkScanner: Sendable {
             var items: [JunkItem] = []
             for child in children {
                 if Task.isCancelled { break }
-                let size = DirectorySize.allocatedSize(of: child)
-                guard size > 0 else { continue }
+                guard let size = measuredSize(child), size > 0 else { continue }
                 items.append(
                     JunkItem(
                         ruleID: rule.id, url: child, removalTargets: [child], size: size,
                         isInUse: inUseNames.contains(child.lastPathComponent), targetSizes: [child: size]))
             }
-            return JunkScanResult(rule: rule, status: .ok, items: items.sorted { $0.size > $1.size })
+            return JunkScanResult(rule: rule, status: status, items: items.sorted { $0.size > $1.size })
 
         case .wholeContents:
             var sizes: [URL: Int64] = [:]
             for child in children {
                 if Task.isCancelled { break }
-                sizes[child] = DirectorySize.allocatedSize(of: child)
+                sizes[child] = measuredSize(child)
             }
             let size = sizes.values.reduce(0, +)
-            guard size > 0 else { return JunkScanResult(rule: rule, status: .ok, items: []) }
+            // The Trash can contain empty folders and zero-byte files. Never add an unreadable child back.
+            guard size > 0 || (rule.id == .trash && !sizes.isEmpty) else {
+                return JunkScanResult(rule: rule, status: status, items: [])
+            }
             let item = JunkItem(
-                ruleID: rule.id, url: location, removalTargets: children, size: size, isInUse: false,
-                targetSizes: sizes)
-            return JunkScanResult(rule: rule, status: .ok, items: [item])
+                ruleID: rule.id, url: location, removalTargets: children.filter { sizes[$0] != nil }, size: size,
+                isInUse: false, targetSizes: sizes)
+            return JunkScanResult(rule: rule, status: status, items: [item])
         }
     }
 

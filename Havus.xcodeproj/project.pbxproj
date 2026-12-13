@@ -10,13 +10,25 @@
 		4A5000000000000000000014 /* HavusCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4A5000000000000000000013 /* HavusCore */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		4A5000000000000000000020 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4A5000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4A5000000000000000000008;
+			remoteInfo = Havus;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		4A5000000000000000000021 /* HavusTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HavusTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4A5000000000000000000015 /* HavusCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = HavusCore; path = Packages/HavusCore; sourceTree = "<group>"; };
 		4A5000000000000000000006 /* Havus.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Havus.xcconfig; sourceTree = "<group>"; };
 		4A5000000000000000000007 /* Havus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Havus.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		4A5000000000000000000022 /* HavusTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = HavusTests; sourceTree = "<group>"; };
 		4A5000000000000000000004 /* Havus */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Havus;
@@ -40,6 +52,7 @@
 			isa = PBXGroup;
 			children = (
 				4A5000000000000000000004 /* Havus */,
+				4A5000000000000000000022 /* HavusTests */,
 				4A5000000000000000000015 /* HavusCore */,
 				4A5000000000000000000005 /* Config */,
 				4A5000000000000000000003 /* Products */,
@@ -50,6 +63,7 @@
 			isa = PBXGroup;
 			children = (
 				4A5000000000000000000007 /* Havus.app */,
+				4A5000000000000000000021 /* HavusTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -88,6 +102,18 @@
 			productReference = 4A5000000000000000000007 /* Havus.app */;
 			productType = "com.apple.product-type.application";
 		};
+		4A5000000000000000000023 /* HavusTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A5000000000000000000024;
+			buildPhases = (4A5000000000000000000025 /* Sources */);
+			buildRules = ();
+			dependencies = (4A5000000000000000000026 /* Havus */);
+			fileSystemSynchronizedGroups = (4A5000000000000000000022 /* HavusTests */);
+			name = HavusTests;
+			productName = HavusTests;
+			productReference = 4A5000000000000000000021 /* HavusTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -98,6 +124,7 @@
 				LastSwiftUpdateCheck = 2700;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
+					4A5000000000000000000023 = {TestTargetID = 4A5000000000000000000008; };
 					4A5000000000000000000008 = {
 						CreatedOnToolsVersion = 27.2;
 					};
@@ -119,6 +146,7 @@
 			projectRoot = "";
 			targets = (
 				4A5000000000000000000008 /* Havus */,
+				4A5000000000000000000023 /* HavusTests */,
 			);
 		};
 /* End PBXProject section */
@@ -141,7 +169,12 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4A5000000000000000000025 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4A5000000000000000000026 /* Havus */ = {isa = PBXTargetDependency; target = 4A5000000000000000000008 /* Havus */; targetProxy = 4A5000000000000000000020; };
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		4A500000000000000000000D /* Debug */ = {
@@ -205,6 +238,32 @@
 			};
 			name = Release;
 		};
+		4A5000000000000000000027 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = id.nyetok.havus.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Havus.app/Contents/MacOS/Havus";
+			};
+			name = Debug;
+		};
+		4A5000000000000000000028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = id.nyetok.havus.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Havus.app/Contents/MacOS/Havus";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -223,6 +282,12 @@
 				4A5000000000000000000010 /* Debug */,
 				4A5000000000000000000011 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4A5000000000000000000024 /* HavusTests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4A5000000000000000000027 /* Debug */, 4A5000000000000000000028 /* Release */);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};

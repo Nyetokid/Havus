@@ -104,6 +104,7 @@ struct RowList<Header: View, Content: View>: View {
                     .background(.background)
                 }
             }
+            .scrollTargetLayout()
         }
     }
 }
@@ -319,6 +320,7 @@ struct ScanProgress: View {
             }
             if let cancel {
                 Button("Batal", action: cancel)
+                    .keyboardShortcut(.cancelAction)
                     .padding(.top, Design.Spacing.xs)
             }
         }
@@ -405,9 +407,7 @@ struct FullDiskAccessBanner: View {
                 tone: .warning,
                 symbol: "lock.shield",
                 title: Text("Akses Disk Penuh belum aktif"),
-                message: Text(
-                    "Tanpa izin ini, beberapa lokasi (kayak Tong Sampah, lampiran Mail, dan data app lain) bakal dilewati. Buka **Privasi & Keamanan → Akses Disk Penuh**, terus nyalain Havus."
-                )
+                message: Text("Beberapa lokasi, termasuk Tong Sampah dan lampiran Mail, dilewati.")
             ) {
                 Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
                 Button("Cek Lagi") { permissions.refresh() }
@@ -494,17 +494,25 @@ struct SelectionBox: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 15))
-                .foregroundStyle(state == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: Design.Column.checkbox, height: Design.Column.checkbox)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .animation(Design.Motion.quick, value: state)
-        .accessibilityHidden(true)
+        Button(action: action) { SelectionMark(state: state) }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Also used inside a whole-row button, so a click never triggers two independent toggles.
+struct SelectionMark: View {
+    let state: CheckState
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 15))
+            .foregroundStyle(state == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: Design.Column.checkbox, height: Design.Column.checkbox)
+            .contentShape(Rectangle())
+            .animation(Design.Motion.quick, value: state)
+            .accessibilityHidden(true)
     }
 
     private var symbol: String {
@@ -537,6 +545,43 @@ extension View {
 
 // MARK: - Small parts
 
+/// Keep symbols on the same optical center as the adjacent title and caption.
+struct RowSymbol: View {
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(.tint)
+            .frame(width: Design.Row.iconTile, height: Design.Row.iconTile)
+            .background(Color.accentColor.opacity(0.11), in: RoundedRectangle(cornerRadius: Design.Radius.row))
+            .accessibilityHidden(true)
+    }
+}
+
+/// One centered path for navigation and disclosure. Rotating it never changes the column or the baseline.
+struct RowChevron: View {
+    enum Direction: Double {
+        case right = 0, down = 90, up = -90
+    }
+
+    var direction: Direction = .right
+    var size: CGFloat = Design.Column.chevron
+
+    var body: some View {
+        Path { path in
+            path.move(to: CGPoint(x: size * 0.375, y: size * 0.25))
+            path.addLine(to: CGPoint(x: size * 0.625, y: size * 0.5))
+            path.addLine(to: CGPoint(x: size * 0.375, y: size * 0.75))
+        }
+        .stroke(style: StrokeStyle(lineWidth: max(1.25, size * 0.11), lineCap: .round, lineJoin: .round))
+        .frame(width: size, height: size)
+        .rotationEffect(.degrees(direction.rawValue))
+        .foregroundStyle(.secondary)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Small capsule label, e.g. "Cek dulu".
 struct Tag: View {
     let text: LocalizedStringKey
@@ -546,8 +591,9 @@ struct Tag: View {
     var body: some View {
         Text(text)
             .font(.caption.weight(.medium))
-            // In light mode, orange and red text on the pale capsule reads at only about 2:1 and 3:1, so darken it there.
-            .brightness(colorScheme == .light ? -0.3 : 0)
+            .lineLimit(1)
+            // Darken warning colors on light backgrounds, not system secondary text.
+            .brightness(colorScheme == .light && tint != .secondary ? -0.3 : 0)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .foregroundStyle(tint)

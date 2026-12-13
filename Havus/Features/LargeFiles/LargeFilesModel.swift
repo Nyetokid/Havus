@@ -39,8 +39,14 @@ final class LargeFilesModel {
         }
     }
 
-    var minimumSize: MinimumSize = .mb100
-    var lastOpened: LastOpened = .any
+    struct Filters: Equatable {
+        var minimumSize: MinimumSize = .mb100
+        var lastOpened: LastOpened = .any
+    }
+
+    var filters = Filters()
+    private(set) var appliedFilters: Filters?
+    var topFile: LargeFile.ID?
     private(set) var phase: Phase = .idle
     private(set) var files: [LargeFile] = []
     var selection: Set<LargeFile.ID> = []
@@ -50,9 +56,15 @@ final class LargeFilesModel {
     /// The last search left the Photos library and the Music and TV folders out, for want of Full Disk Access.
     private(set) var skippedMediaLibraries = false
 
-    @ObservationIgnored private var finder = LargeFileFinder()
+    private let home: URL
+    private let usesSpotlight: Bool
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var exclusions = ExclusionList()
+
+    init(home: URL = .homeDirectory, usesSpotlight: Bool = true) {
+        self.home = home
+        self.usesSpotlight = usesSpotlight
+    }
 
     var selectedFiles: [LargeFile] { files.filter { selection.contains($0.id) } }
     var selectedSize: Int64 { selectedFiles.reduce(0) { $0 + $1.size } }
@@ -67,18 +79,16 @@ final class LargeFilesModel {
     }
 
     func search() {
+        guard phase != .removing else { return }
         task?.cancel()
         // Without Full Disk Access, even looking at a file in the Photos library or the Music and TV folders makes
         // macOS ask for a permission of their own, so the search leaves them out.
-        let home = finder.home
         let skipped = FullDiskAccess.isGranted(home: home) ? nil : MediaLibraries(home: home)
-        finder = LargeFileFinder(home: home, skipping: skipped)
-        skippedMediaLibraries = skipped != nil
-        let finder = self.finder
+        let finder = LargeFileFinder(home: home, usesSpotlight: usesSpotlight, skipping: skipped)
         let exclusions = self.exclusions
-        let criteria = LargeFileFinder.Criteria(minimumSize: minimumSize.rawValue, notOpenedSince: lastOpened.cutoff)
-        selection = []
-        lastRemoval = nil
+        let requested = filters
+        let criteria = LargeFileFinder.Criteria(
+            minimumSize: requested.minimumSize.rawValue, notOpenedSince: requested.lastOpened.cutoff)
         phase = .searching
         let start = Date.now
 
@@ -89,7 +99,14 @@ final class LargeFilesModel {
             if self.exclusions != exclusions {
                 found.removeAll { self.exclusions.blocks($0.url) }
             }
+            // Don't transfer consent to a changed file, or to a result hidden by the new filters.
+            let reviewed = Set(selectedFiles)
+            selection = Set(found.filter(reviewed.contains).map(\.id))
+            if let topFile, !found.contains(where: { $0.id == topFile }) { self.topFile = nil }
             files = found
+            skippedMediaLibraries = skipped != nil
+            lastRemoval = nil
+            appliedFilters = requested
             phase = .results
             Log.scan.notice(
                 "Large files: \(found.count) of \(Log.megabytes(criteria.minimumSize), format: .fixed(precision: 0)) MB or more, in \(Date.now.timeIntervalSince(start), format: .fixed(precision: 1)) s. Media libraries left out: \(skipped != nil ? "yes" : "no", privacy: .public)"
@@ -100,16 +117,27 @@ final class LargeFilesModel {
     /// Keeps the list in step with the filters on screen: once a search has run, a filter change searches again.
     func filtersChanged() {
         guard phase == .results || phase == .searching else { return }
+        guard filters != appliedFilters else {
+            if phase == .searching { cancel() }
+            return
+        }
         search()
     }
 
     func cancel() {
+        guard phase == .searching else { return }
         task?.cancel()
         task = nil
-        phase = files.isEmpty ? .idle : .results
+        if let appliedFilters {
+            filters = appliedFilters
+            phase = .results
+        } else {
+            phase = .idle
+        }
     }
 
     func toggle(_ file: LargeFile) {
+        guard phase == .results else { return }
         if selection.contains(file.id) {
             selection.remove(file.id)
         } else {
@@ -127,8 +155,8 @@ final class LargeFilesModel {
 
     func moveSelectionToTrash() {
         let targets = selectedFiles
-        guard !targets.isEmpty else { return }
-        let home = finder.home
+        guard phase == .results, !targets.isEmpty else { return }
+        let home = self.home
         let exclusions = self.exclusions
         phase = .removing
 

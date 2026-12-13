@@ -136,27 +136,13 @@ private struct AboutSection<Content: View>: View {
     }
 }
 
-/// The symbol in front of each row, in the accent color on a tinted square.
-private struct RowSymbol: View {
-    let symbol: String
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.body.weight(.semibold))
-            .foregroundStyle(.tint)
-            .frame(width: 28, height: 28)
-            .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: Design.Radius.icon))
-            .accessibilityHidden(true)
-    }
-}
-
 private struct PromiseRow: View {
     let symbol: String
     let title: LocalizedStringKey
     let text: LocalizedStringKey
 
     var body: some View {
-        HStack(alignment: .top, spacing: Design.Spacing.m) {
+        HStack(spacing: Design.Spacing.m) {
             RowSymbol(symbol: symbol)
             VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                 Text(title)
@@ -197,8 +183,9 @@ private struct LinkRow: View {
                     }
                     Spacer(minLength: Design.Spacing.m)
                     Image(systemName: "arrow.up.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .font(.callout.weight(.semibold))
+                        .frame(width: Design.Column.chevron, height: Design.Column.chevron)
+                        .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                 }
                 .rowHighlight()
@@ -227,7 +214,7 @@ struct AboutSidebarFooter: View {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable()
                     .interpolation(.high)
-                    .frame(width: 28, height: 28)
+                    .frame(width: Design.Column.icon, height: Design.Column.icon)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: "Havus")

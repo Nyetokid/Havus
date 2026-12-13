@@ -84,6 +84,23 @@ public struct DiskUsageScanner: Sendable {
         }
     }
 
+    /// Rebuild a breadcrumb from a fresh scan. Never reopen a stale URL directly. If a folder disappeared,
+    /// became a link or dropped out of the listing, stay at the closest ancestor still on the map.
+    public func restoredPath(in root: DiskUsageItem, following previous: [URL]) -> [DiskUsageItem] {
+        var path = [root]
+        guard previous.first == root.id else { return path }
+        for id in previous.dropFirst() {
+            guard !Task.isCancelled,
+                let child = path.last?.children?.first(where: { $0.id == id && $0.kind == .folder })
+            else { break }
+            // Small folders don't retain their children. As when opening one, measure just that folder.
+            let folder = child.children == nil ? scan(child.url) : child
+            guard folder.kind == .folder else { break }
+            path.append(folder)
+        }
+        return path
+    }
+
     private func item(_ url: URL, _ values: URLResourceValues, depth: Int, _ tally: inout Tally) -> DiskUsageItem {
         guard values.isDirectory == true, values.isSymbolicLink != true else {
             let bytes = Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? 0)

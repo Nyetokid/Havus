@@ -13,6 +13,7 @@ git clone https://github.com/Nyetokid/Havus.git
 cd Havus
 make setup   # installs git hooks: blocks sensitive files and scans for secrets before each commit
 make test    # runs the HavusCore unit tests
+make test-app # runs the app state tests in the Debug host
 make run     # builds and launches the app (or open Havus.xcodeproj and press ⌘R)
 ```
 

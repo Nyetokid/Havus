@@ -6,8 +6,6 @@ struct JunkCleanerView: View {
     let page: SidebarItem
     @State private var isConfirmingClean = false
     @State private var isConfirmingEmptyTrash = false
-    /// Rules whose items are listed below them.
-    @State private var expanded: Set<JunkRule.ID> = []
 
     var body: some View {
         PhaseContent(key: stateKey) {
@@ -25,7 +23,11 @@ struct JunkCleanerView: View {
             Text("Bersihin \(model.selectedItems.count) item?"), isPresented: $isConfirmingClean,
             titleVisibility: .visible
         ) {
-            Button("Bersihin \(Format.bytes(model.selectedSize))", role: .destructive) { model.clean() }
+            if model.selectedSize == 0 && model.selectionIncludesPermanentDeletion {
+                Button("Hapus permanen", role: .destructive) { model.clean() }
+            } else {
+                Button("Bersihin \(Format.bytes(model.selectedSize))", role: .destructive) { model.clean() }
+            }
             Button("Batal", role: .cancel) {}
         } message: {
             Text(
@@ -47,9 +49,7 @@ struct JunkCleanerView: View {
         switch model.phase {
         case .idle: "idle"
         case .scanning: "scanning"
-        case .results: model.visibleResults.isEmpty ? "clean" : "results"
-        case .cleaning: "cleaning"
-        case .finished: "finished"
+        case .results, .cleaning: model.visibleResults.isEmpty && model.lastCleanup == nil ? "clean" : "results"
         }
     }
 
@@ -80,7 +80,7 @@ struct JunkCleanerView: View {
                 cancel: { model.cancel() }
             )
 
-        case .results where model.visibleResults.isEmpty:
+        case .results where model.visibleResults.isEmpty && model.lastCleanup == nil:
             EmptyState(
                 symbol: "checkmark.seal",
                 title: Text("Bersih kinclong!"),
@@ -91,17 +91,8 @@ struct JunkCleanerView: View {
                     .keyboardShortcut(.defaultAction)
             }
 
-        case .results:
+        case .results, .cleaning:
             results
-
-        case .cleaning:
-            ScanProgress(symbol: page.symbol, title: Text("Lagi dibersihin…"))
-
-        case .finished(let summary):
-            FinishedView(
-                summary: summary,
-                onScanAgain: { model.scan() },
-                onEmptyTrash: { isConfirmingEmptyTrash = true })
         }
     }
 
@@ -109,11 +100,25 @@ struct JunkCleanerView: View {
         VStack(spacing: 0) {
             RowList {
                 SummaryHeader {
-                    RollingSize(bytes: model.totalSize)
+                    if model.visibleResults.isEmpty {
+                        Text("Beres!")
+                    } else if !model.hasItems && model.isIncomplete {
+                        Text("Belum lengkap")
+                    } else if model.totalSize == 0 {
+                        Text("Isi Tong Sampah")
+                    } else {
+                        RollingSize(bytes: model.totalSize)
+                    }
                 } caption: {
-                    Text("bisa dibersihin")
+                    if model.visibleResults.isEmpty { return Text("Nggak ada sampah yang ketemu di sini.") }
+                    return model.hasItems ? Text("bisa dibersihin") : Text(verbatim: "")
                 } notes: {
-                    LockedNotice(count: model.visibleResults.filter { $0.status == .noPermission }.count)
+                    if let summary = model.lastCleanup {
+                        CleanupNotice(
+                            summary: summary, onEmptyTrash: { isConfirmingEmptyTrash = true },
+                            dismiss: { model.lastCleanup = nil })
+                    }
+                    if model.isIncomplete { LockedNotice() }
                 }
             } content: {
                 ForEach(Array(model.visibleResults.enumerated()), id: \.element.id) { index, result in
@@ -123,30 +128,45 @@ struct JunkCleanerView: View {
                     JunkResultRow(result: result, model: model, isExpanded: isExpanded(result.id))
                 }
             }
-            ActionBar {
-                Text("\(model.selection.count) item dipilih · \(Format.bytes(model.selectedSize))")
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .animation(Design.Motion.quick, value: model.selectedSize)
-            } trailing: {
-                Button("Bersihin") { isConfirmingClean = true }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(model.selection.isEmpty)
+            .scrollPosition(id: $model.topRow, anchor: .top)
+            .disabled(model.isBusy)
+            if model.isBusy || model.hasItems {
+                ActionBar {
+                    if model.isBusy {
+                        CleanupProgress()
+                    } else {
+                        Text(
+                            model.selection.isEmpty
+                                ? "Belum ada yang dipilih"
+                                : "\(model.selection.count) item dipilih · \(Format.bytes(model.selectedSize))"
+                        )
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .animation(Design.Motion.quick, value: model.selectedSize)
+                    }
+                } trailing: {
+                    if !model.selection.isEmpty && !model.isBusy {
+                        Button("Batalkan pilihan") { model.selection.removeAll() }
+                    }
+                    Button("Bersihin") { isConfirmingClean = true }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(model.isBusy || model.selection.isEmpty)
+                }
             }
         }
     }
 
     private func isExpanded(_ id: JunkRule.ID) -> Binding<Bool> {
         Binding(
-            get: { expanded.contains(id) },
+            get: { model.expanded.contains(id) },
             set: { isOn in
                 if isOn {
-                    expanded.insert(id)
+                    model.expanded.insert(id)
                 } else {
-                    expanded.remove(id)
+                    model.expanded.remove(id)
                 }
             })
     }
@@ -154,16 +174,15 @@ struct JunkCleanerView: View {
 
 /// One banner for every location macOS kept Havus out of, instead of a button on each of their rows.
 private struct LockedNotice: View {
-    let count: Int
     @Environment(PermissionCenter.self) private var permissions
 
     var body: some View {
-        if count > 0 {
-            NoticeBanner(
-                tone: .warning, symbol: "lock.fill",
-                message: Text("\(count) lokasi butuh Akses Disk Penuh buat dicek.")
-            ) {
-                Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
+        NoticeBanner(
+            tone: .warning, symbol: "lock.fill",
+            message: Text("Pemindaian belum lengkap. Item yang nggak bisa dibaca dilewati.")
+        ) {
+            if !permissions.hasFullDiskAccess {
+                Button("Akses Disk Penuh") { permissions.openFullDiskAccessSettings() }
             }
         }
     }
@@ -176,7 +195,7 @@ private struct JunkResultRow: View {
     @Binding var isExpanded: Bool
 
     var body: some View {
-        if result.status == .noPermission {
+        if !result.isComplete && result.items.isEmpty {
             LockedRow(rule: result.rule)
         } else if result.rule.strategy == .wholeContents, let item = result.items.first {
             let state: CheckState = model.selection.contains(item.id) ? .on : .off
@@ -199,6 +218,7 @@ private struct JunkResultRow: View {
             if isExpanded {
                 ForEach(result.items) { item in
                     JunkItemRow(item: item, isSelected: model.selection.contains(item.id)) { model.toggle(item) }
+                        .id(item.url)
                         .transition(.opacity)
                 }
                 .padding(.bottom, Design.Spacing.s)
@@ -217,6 +237,7 @@ private struct JunkResultRow: View {
                 HStack(spacing: Design.Spacing.s) {
                     Text(result.rule.id.title)
                         .font(Design.Typography.rowTitle)
+                    if !result.isComplete { Tag(text: "Belum lengkap", tint: .orange) }
                     if result.rule.removal == .deletePermanently {
                         Tag(text: "Permanen", tint: .red)
                     } else if result.rule.safety == .review {
@@ -233,15 +254,12 @@ private struct JunkResultRow: View {
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(minWidth: Design.Column.size, alignment: .trailing)
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
-                .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                .frame(width: Design.Column.chevron)
+            RowChevron(direction: isExpanded ? .down : .right)
                 .opacity(canExpand ? 1 : 0)
-                .accessibilityHidden(true)
         }
-        .padding(.vertical, Design.Spacing.m)
+        .padding(.vertical, Design.Spacing.s)
+        .frame(minHeight: Design.Row.standard)
+        .id(result.rule.location(in: .homeDirectory))
     }
 }
 
@@ -290,91 +308,20 @@ private struct LockedRow: View {
         HStack(spacing: Design.Spacing.m) {
             Image(systemName: "lock.fill")
                 .foregroundStyle(.secondary)
-                .frame(width: Design.Column.checkbox)
+                .frame(width: Design.Column.checkbox, height: Design.Column.checkbox)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                 Text(rule.id.title)
                     .font(Design.Typography.rowTitle)
                     .foregroundStyle(.secondary)
-                Text("Butuh Akses Disk Penuh buat ngecek lokasi ini.")
+                Text("Nggak kebaca")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: Design.Spacing.m)
         }
-        .padding(.vertical, Design.Spacing.m)
+        .padding(.vertical, Design.Spacing.s)
+        .frame(minHeight: Design.Row.standard)
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct FinishedView: View {
-    let summary: CleanupSummary
-    let onScanAgain: () -> Void
-    let onEmptyTrash: () -> Void
-    @State private var hasAppeared = false
-
-    /// Every item failed, so nothing was cleaned up.
-    private var failedEntirely: Bool {
-        summary.failedCount > 0 && summary.trashedBytes == 0 && summary.deletedBytes == 0
-    }
-
-    var body: some View {
-        VStack(spacing: Design.Spacing.m) {
-            SymbolDisc(
-                symbol: symbol,
-                tint: summary.trashNeedsPermission || failedEntirely ? .orange : .accentColor
-            )
-            .symbolEffect(.bounce, value: hasAppeared)
-            .padding(.bottom, Design.Spacing.xs)
-            title
-                .font(.title2.weight(.semibold))
-            VStack(spacing: Design.Spacing.xs) {
-                if summary.trashNeedsPermission {
-                    Text("Buat ngosongin Tong Sampah, Havus butuh Akses Disk Penuh. Atau kosongin manual lewat Finder.")
-                }
-                if summary.trashedBytes > 0 {
-                    Text(
-                        "\(Format.bytes(summary.trashedBytes)) udah dipindah ke Tong Sampah. Kosongin Tong Sampah biar ruangnya beneran lega."
-                    )
-                }
-                if summary.deletedBytes > 0 {
-                    Text("\(Format.bytes(summary.deletedBytes)) udah dihapus permanen.")
-                }
-                if failedEntirely {
-                    Text("\(summary.failedCount) item nggak bisa dibersihin karena lagi dipakai atau butuh izin.")
-                } else if summary.failedCount > 0 {
-                    Text("\(summary.failedCount) item dilewati karena lagi dipakai atau butuh izin.")
-                }
-                if summary == CleanupSummary() {
-                    Text("Nggak ada yang perlu dibersihin.")
-                }
-            }
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: Design.messageWidth)
-            HStack(spacing: Design.Spacing.s) {
-                if summary.trashedBytes > 0 {
-                    Button("Kosongin Tong Sampah", action: onEmptyTrash)
-                }
-                Button("Pindai Lagi", action: onScanAgain)
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.defaultAction)
-            }
-            .controlSize(.large)
-            .padding(.top, Design.Spacing.s)
-        }
-        .padding(Design.Spacing.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { hasAppeared = true }
-    }
-
-    private var symbol: String {
-        if summary.trashNeedsPermission { return "lock.shield" }
-        return failedEntirely ? "exclamationmark.triangle" : "checkmark"
-    }
-
-    private var title: Text {
-        if summary.trashNeedsPermission { return Text("Butuh izin dulu") }
-        return failedEntirely ? Text("Belum berhasil") : Text("Beres!")
     }
 }

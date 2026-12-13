@@ -15,6 +15,7 @@ enum StartupItemsProblem: Equatable {
 @Observable
 final class StartupItemsModel {
     private(set) var agents: [LaunchAgent] = []
+    var topRow: LaunchAgent.ID?
     private(set) var snapshot = LaunchdSnapshot()
     /// `false` until Havus has looked at the folder once.
     private(set) var hasLoaded = false
@@ -22,6 +23,7 @@ final class StartupItemsModel {
     private(set) var pendingChanges: [LaunchAgent.ID: Bool] = [:]
     /// File name of the agent that just went to the Trash.
     private(set) var lastRemoval: String?
+    private(set) var removals = 0
     var problem: StartupItemsProblem?
 
     @ObservationIgnored private let catalog = LaunchAgentCatalog()
@@ -134,6 +136,7 @@ final class StartupItemsModel {
             if report.removed.contains(agent.url) {
                 agents.removeAll { $0.id == agent.id }
                 lastRemoval = agent.url.lastPathComponent
+                removals += 1
                 await updateSnapshot()
             } else {
                 problem = .remove(file: agent.url.lastPathComponent, reason: report.failures.first?.reason)

@@ -26,8 +26,17 @@ struct OnboardingView: View {
             .padding(.top, Design.Spacing.xxl)
             .clipped()
             HStack(spacing: Design.Spacing.s) {
+                if let previous = Step(rawValue: step.rawValue - 1) {
+                    Button {
+                        go(to: previous)
+                    } label: {
+                        Label("Balik", systemImage: "chevron.left").labelStyle(.iconOnly)
+                    }
+                    .help("Balik")
+                    .keyboardShortcut(.leftArrow, modifiers: .command)
+                }
                 PageDots(count: Step.allCases.count, current: step.rawValue)
-                Spacer()
+                Spacer(minLength: 0)
                 buttons
             }
             .controlSize(.large)
@@ -114,14 +123,16 @@ struct OnboardingView: View {
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
             } else {
-                Button("Nanti Aja") { go(to: .updates) }
+                Button("Lanjut tanpa izin") { go(to: .updates) }
                 Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
             }
         case .updates:
-            Button("Matiin") { answer(false) }
-            Button("Oke") { answer(true) }
+            Button("Cek manual aja") { answer(false) }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+            Button("Nyalain cek otomatis") { answer(true) }
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         }
@@ -180,13 +191,8 @@ private struct OnboardingPoint: View {
     let text: LocalizedStringKey?
 
     var body: some View {
-        HStack(alignment: text == nil ? .center : .top, spacing: Design.Spacing.m) {
-            Image(systemName: symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.tint)
-                .frame(width: 28, height: 28)
-                .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: Design.Radius.icon))
-                .accessibilityHidden(true)
+        HStack(spacing: Design.Spacing.m) {
+            RowSymbol(symbol: symbol)
             VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                 Text(title)
                     .font(Design.Typography.rowTitle)
