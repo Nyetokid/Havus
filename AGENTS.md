@@ -4,9 +4,15 @@ This repository is the macOS app (`Nyetokid/Havus`), not the `havus.web.id` webs
 
 ## Establish the current state
 
-1. Run `make status` from the repository root. It reports local work, GitHub `main`, the latest published release, CI for that exact `main` commit, open PRs and roadmap issues. It does not fetch, switch, build or publish. If offline, report remote state as **unverified**. Local tags and `origin/main` may be stale.
+1. At the start of every session, read [STATUS.md](STATUS.md) and run `make status` from the repository root. The document records completed work, QA evidence and remaining gaps. The command reports local work, GitHub `main`, the latest published release, CI for that exact `main` commit, open PRs and roadmap issues. It does not fetch, switch, build or publish. If offline, report remote state as **unverified**. Local tags and `origin/main` may be stale.
 2. Distinguish **working tree**, **merged code** and **published app**. For what shipped, check [GitHub Releases](https://github.com/Nyetokid/Havus/releases/latest) and the corresponding tag, not a branch name, local archive, Debug version or old conversation. Read [Unreleased](CHANGELOG.md#unreleased) for pending user-facing changes. A section prepared for a tag is not proof it was published.
 3. Check [architecture](docs/architecture.md) and the implementation for behavior. The [UX audit](docs/ux-audit.md) is historical evidence with an implementation follow-up, **not** an open bug list. Check its manual validation items separately. Cross-check open proposals against the [roadmap notes](README.md#roadmap): for example, #20 covers more than the browser caches already shipped. For counts, timings or CI results, use the run for the revision in question, not a previous session’s totals.
+
+## Avoid repeating completed work
+
+- A status request is read-only. Compare the [checkpoint](STATUS.md#current-state) with live results and inspect only relevant changes or discrepancies. Report what changed and what remains, then stop. Do not start a build, test run, audit or implementation just to report status.
+- Resume from the first relevant unresolved item. Reopen completed work only for a relevant change, new evidence of a regression or an explicit request. Pending manual validation is not missing implementation. This does not waive required checks for new work.
+- When work changes a milestone, decision, validation result or next action, update [STATUS.md](STATUS.md#keeping-this-handoff-useful) in the same branch. Cite evidence and distinguish local, merged, published and manually verified work. Do not copy volatile status output into the document.
 
 ## Project boundaries
 
