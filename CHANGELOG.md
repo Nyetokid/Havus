@@ -4,6 +4,9 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-13
+Havus lets you review browser caches separately and keep an optional history of cleanups on your Mac.
+
 ### Added
 - Cleanup History can keep the last 50 summaries on this Mac, without file names or paths. Recording is off by default.
 - Browser Privacy lets you move selected browser caches to the Trash after quitting the browser, separately from System Junk, and shows how to clear history, cookies and site data in the browser itself.
@@ -114,7 +117,8 @@ The first release of Havus, a lightweight, open-source Mac cleaner that minds it
 - Large & Old Files: finds big files you rarely open, using the Spotlight index.
 - You review everything before it's removed, and everything goes to the Trash first, except when you empty the Trash on purpose.
 
-[Unreleased]: https://github.com/Nyetokid/Havus/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Nyetokid/Havus/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Nyetokid/Havus/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Nyetokid/Havus/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Nyetokid/Havus/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Nyetokid/Havus/compare/v0.4.0...v0.4.1
