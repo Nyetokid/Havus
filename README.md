@@ -21,6 +21,7 @@ The app speaks casual Indonesian and English, following your Mac's language. [Ri
 | **Uninstaller** (*Hapus Aplikasi*) | Removes an app together with its leftovers, or only the leftovers to "reset" it |
 | **Large & old files** (*File Gede & Lama*) | Finds big, rarely opened files using the Spotlight index, so it's fast. Press Space to look inside one with Quick Look |
 | **Disk map** (*Peta Disk*) | Shows which folders in your home folder take up the most space, biggest first. Click a folder to look inside. It opens with your last scan and says how old it is, so you only wait when you scan again. It only looks: nothing is removed here |
+| **Cleanup history** (*Riwayat Pembersihan*) | Optional, off by default. Keeps the last 50 cleanup summaries locally, with counts and sizes but no file names or paths. Clearing the history leaves the Trash alone |
 | **Startup items** (*Jalan Otomatis*) | Lists the launch agents in your Library with the app each belongs to. Turn one off, or move it to the Trash |
 
 ## Principles
@@ -114,6 +115,8 @@ Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General P
 **Havus** (plesetan dari kata *hapus*) adalah pembersih Mac yang ringan, open source, dan nggak kepo. Havus bantu kamu bersihin cache, log, sisa build developer, aplikasi beserta file sisanya, nemuin file gede yang jarang dibuka, nunjukin folder mana yang paling makan tempat, sampai matiin program yang jalan otomatis. Semuanya jalan lokal di Mac kamu, tanpa akun dan iklan, dan file kamu nggak pernah keluar dari Mac kamu. Semua yang dihapus masuk Tong Sampah dulu, jadi masih bisa dibalikin. Ada file atau folder yang nggak boleh disentuh? Masukin ke **Pengaturan → Pengecualian**, atau klik kanan item di hasil pindai.
 
 **Privasi Browser:** Keluar dari browser pakai ⌘Q, lalu pilih cache yang mau dipindah ke Tong Sampah. Cache Safari butuh Akses Disk Penuh. Buat riwayat, cookie, dan data situs, ikuti panduan di Havus dan pilih datanya langsung di browser. Menghapus cookie bisa bikin kamu keluar dari akun.
+
+**Riwayat Pembersihan:** Kalau kamu nyalain, Havus menyimpan 50 ringkasan terakhir di Mac ini tanpa nama file atau lokasi. Menghapus riwayat nggak mengosongkan Tong Sampah.
 
 **Bahasa:** Havus bisa bahasa Indonesia dan Inggris, dan ngikutin bahasa yang duluan di daftar **System Settings → General → Language & Region**. Mac kamu pakai bahasa Inggris, tapi mau Havus tetap bahasa Indonesia? Di halaman yang sama, klik **+** di bagian **Applications**, pilih Havus, lalu pilih Bahasa Indonesia.
 

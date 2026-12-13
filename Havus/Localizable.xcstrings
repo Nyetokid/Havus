@@ -919,6 +919,16 @@
         }
       }
     },
+    "Belum ada riwayat pembersihan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cleanup history yet."
+          }
+        }
+      }
+    },
     "Belum ada yang dikecualiin." : {
       "localizations" : {
         "en" : {
@@ -1177,6 +1187,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "Buka Tong Sampah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Trash"
           }
         }
       }
@@ -1651,6 +1671,16 @@
         }
       }
     },
+    "Cuma ringkasannya yang dihapus. Isi Tong Sampah nggak berubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the summaries will be cleared. Nothing in the Trash will change."
+          }
+        }
+      }
+    },
     "Cuma cache yang dipilih yang masuk Tong Sampah. Situs mungkin agak lambat waktu pertama kali dibuka lagi." : {
       "localizations" : {
         "en" : {
@@ -1787,6 +1817,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selected"
+          }
+        }
+      }
+    },
+    "Dilewati: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skipped: %lld"
           }
         }
       }
@@ -2011,6 +2051,16 @@
         }
       }
     },
+    "Hanya %lld ringkasan terakhir yang disimpan di Mac ini, tanpa nama file atau lokasi. Mematikan pencatatan nggak menghapus riwayat lama." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the last %lld summaries stay on this Mac, without file names or paths. Turning this off keeps existing history."
+          }
+        }
+      }
+    },
     "Hapus %@" : {
       "localizations" : {
         "en" : {
@@ -2143,6 +2193,36 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Hapus %1$lld file sisa %2$@?"
+          }
+        }
+      }
+    },
+    "Hapus riwayat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear History"
+          }
+        }
+      }
+    },
+    "Hapus riwayat pembersihan?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear cleanup history?"
+          }
+        }
+      }
+    },
+    "Hapus riwayat…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear History…"
           }
         }
       }
@@ -3002,6 +3082,16 @@
         }
       }
     },
+    "Masuk Tong Sampah: %lld (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to Trash: %lld (%@)"
+          }
+        }
+      }
+    },
     "Masuk Tong Sampah dulu" : {
       "localizations" : {
         "en" : {
@@ -3754,6 +3844,26 @@
         }
       }
     },
+    "Ringkasan pembersihan di Mac ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleanup summaries on this Mac"
+          }
+        }
+      }
+    },
+    "Riwayat Pembersihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleanup History"
+          }
+        }
+      }
+    },
     "Riwayat, cookie, dan data situs" : {
       "localizations" : {
         "en" : {
@@ -3994,6 +4104,16 @@
         }
       }
     },
+    "Simpan riwayat pembersihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save cleanup history"
+          }
+        }
+      }
+    },
     "Situs Havus" : {
       "localizations" : {
         "en" : {
@@ -4120,6 +4240,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Review Selection…"
+          }
+        }
+      }
+    },
+    "Tong Sampah nggak bisa dibaca sepenuhnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Trash couldn’t be read in full."
           }
         }
       }

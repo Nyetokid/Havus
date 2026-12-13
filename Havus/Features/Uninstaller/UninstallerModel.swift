@@ -36,6 +36,7 @@ final class UninstallerModel {
     /// Goes up after each removal that moved something, so Peta Disk can tell when its map is older.
     private(set) var removals = 0
 
+    @ObservationIgnored var history: CleanupHistory?
     @ObservationIgnored private let catalog = AppCatalog()
     @ObservationIgnored private let finder = LeftoverFinder()
     @ObservationIgnored private var appsTask: Task<Void, Never>?
@@ -228,6 +229,7 @@ final class UninstallerModel {
         let appRoots = catalog.searchRoots
         let finder = self.finder
         let exclusions = self.exclusions
+        let record = history?.recorder(for: .uninstaller)
         isRemoving = true
 
         Task {
@@ -262,12 +264,18 @@ final class UninstallerModel {
             }
             leftoverSelection = []
             isRemoving = false
+            let bytes = (removedApp ? appSize : 0) + leftoverBytes
+            let failed = appReport.failures.count + leftoverReport.failures.count
+            record?(
+                CleanupSummary(
+                    trashedCount: appReport.removed.count + removedLeftoverURLs.count,
+                    trashedBytes: bytes, failedCount: failed))
             outcome = UninstallOutcome(
                 appName: app.name,
                 removedApp: removedApp,
                 removedLeftovers: removedLeftoverURLs.count,
-                bytes: (removedApp ? appSize : 0) + leftoverBytes,
-                failedCount: appReport.failures.count + leftoverReport.failures.count,
+                bytes: bytes,
+                failedCount: failed,
                 appBlocked: !appReport.failures.isEmpty
             )
         }

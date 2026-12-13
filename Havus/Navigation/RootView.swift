@@ -16,6 +16,7 @@ struct RootView: View {
     @State private var largeFiles = LargeFilesModel()
     @State private var diskUsage = DiskUsageModel()
     @State private var startupItems = StartupItemsModel()
+    @State private var history = CleanupHistory()
     /// Whether the welcome sheet was answered to the end.
     @AppStorage("Onboarding.done") private var hasOnboarded = false
     @State private var isShowingOnboarding = false
@@ -34,6 +35,7 @@ struct RootView: View {
                     row(.largeFiles)
                     row(.diskUsage)
                     row(.startupItems)
+                    row(.history)
                 }
             }
             // No wider than it opens: the window's minimum width counts on it (see HavusApp), and macOS remembers the
@@ -58,6 +60,13 @@ struct RootView: View {
         // what it sends hears it once in a notice. A new crash report isn't offered on top of either: it waits for the
         // next launch.
         .onAppear {
+            // The models outlive their pages. Record at completion, even after navigating away.
+            systemJunk.history = history
+            developerJunk.history = history
+            browserPrivacy.history = history
+            largeFiles.history = history
+            uninstaller.history = history
+            startupItems.history = history
             isShowingOnboarding = !hasOnboarded && !updates.hasChosenAutomaticChecks
             if !isShowingOnboarding && !updates.showNoticeIfNeeded() {
                 problemReports.offerNewCrashReport()
@@ -149,6 +158,8 @@ struct RootView: View {
                 uninstaller.show(app)
                 selection = .uninstaller
             }
+        case .history:
+            CleanupHistoryView(history: history)
         case .about:
             AboutView()
         }

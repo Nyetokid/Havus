@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct CleanupSummary: Equatable, Sendable {
+struct CleanupSummary: Codable, Equatable, Sendable {
     var trashedCount = 0
     var deletedCount = 0
     var trashedBytes: Int64 = 0

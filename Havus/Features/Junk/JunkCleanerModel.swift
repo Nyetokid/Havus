@@ -24,6 +24,7 @@ final class JunkCleanerModel {
     /// Goes up after each cleanup that removed something, so Peta Disk can tell when its map is older.
     private(set) var removals = 0
 
+    @ObservationIgnored var history: CleanupHistory?
     @ObservationIgnored private let scanner: JunkScanner
     @ObservationIgnored private let operation: FileRemover.Operation
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -166,6 +167,7 @@ final class JunkCleanerModel {
         let home = scanner.home
         let operation = self.operation
         let exclusions = self.exclusions
+        let record = history?.recorder(for: group == .system ? .systemJunk : .developerJunk)
         phase = .cleaning
 
         task = Task {
@@ -175,6 +177,7 @@ final class JunkCleanerModel {
             Log.removal.notice(
                 "\(self.group.rawValue, privacy: .public) junk: cleaned \(items.count) items, \(Log.megabytes(summary.trashedBytes), format: .fixed(precision: 1)) MB to the Trash, \(Log.megabytes(summary.deletedBytes), format: .fixed(precision: 1)) MB deleted, \(summary.failedCount) removals failed"
             )
+            record?(summary)
             if !removed.isEmpty { removals += 1 }
             results = results.map { $0.removing(removed) }
             selection = []
@@ -188,6 +191,7 @@ final class JunkCleanerModel {
         let scanner = self.scanner
         let operation = self.operation
         let exclusions = self.exclusions
+        let record = history?.recorder(for: .systemJunk)
         phase = .cleaning
 
         task = Task {
@@ -208,6 +212,7 @@ final class JunkCleanerModel {
                     "Emptied the Trash: \(Log.megabytes(summary.deletedBytes), format: .fixed(precision: 1)) MB deleted, \(summary.failedCount) removals failed"
                 )
             }
+            record?(summary)
             if summary.deletedCount > 0 {
                 removals += 1
             }
