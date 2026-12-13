@@ -183,14 +183,47 @@ final class JunkCleanerModel {
 
     // MARK: - Cleaning
 
+    /// The post-cleanup shortcut also appears on Developer Junk, which has no Trash row of its own.
+    /// Read the Trash before confirmation, never afterwards. Cancelling the sheet cancels this scan.
+    func scanTrashForReview() async -> JunkScanResult? {
+        guard phase == .results, let rule = scanner.rules.first(where: { $0.id == .trash }) else { return nil }
+        let scanner = self.scanner
+        let list = exclusions
+        let trash = await Background.run { scanner.scan(rule, excluding: list) }
+        guard !Task.isCancelled, phase == .results, list == exclusions else { return nil }
+        guard trash.isComplete, !trash.items.isEmpty else {
+            if !trash.isComplete { Log.scan.notice("Couldn't read the entire Trash for review") }
+            lastCleanup = CleanupSummary(trashNeedsPermission: !trash.isComplete)
+            updateTrashRow(trash)
+            return nil
+        }
+        return trash
+    }
+
+    private func updateTrashRow(_ trash: JunkScanResult) {
+        if let index = results.firstIndex(where: { $0.id == .trash }) {
+            results[index] = trash.excluding(exclusions)
+            selection.remove(trash.rule.location(in: scanner.home))
+        }
+    }
+
+    func emptyTrash(_ reviewed: JunkScanResult) {
+        guard reviewed.id == .trash, reviewed.isComplete else { return }
+        clean(reviewed.excluding(exclusions).items, reviewedTrash: reviewed)
+    }
+
     func clean() {
-        let items = selectedItems
+        clean(selectedItems)
+    }
+
+    private func clean(_ items: [JunkItem], reviewedTrash: JunkScanResult? = nil) {
         guard phase == .results, !items.isEmpty else { return }
         let rules = Dictionary(uniqueKeysWithValues: scanner.rules.map { ($0.id, $0) })
         let home = scanner.home
         let operation = self.operation
         let exclusions = self.exclusions
-        let record = history?.recorder(for: group == .system ? .systemJunk : .developerJunk)
+        let source = reviewedTrash == nil ? group : .system
+        let record = history?.recorder(for: source == .system ? .systemJunk : .developerJunk)
         phase = .cleaning
 
         task = Task {
@@ -198,50 +231,15 @@ final class JunkCleanerModel {
                 JunkCleanerModel.remove(items, rules: rules, home: home, exclusions: exclusions, operation: operation)
             }
             Log.removal.notice(
-                "\(self.group.rawValue, privacy: .public) junk: cleaned \(items.count) items, \(Log.megabytes(summary.trashedBytes), format: .fixed(precision: 1)) MB to the Trash, \(Log.megabytes(summary.deletedBytes), format: .fixed(precision: 1)) MB deleted, \(summary.failedCount) removals failed"
+                "\(source.rawValue, privacy: .public) junk: cleaned \(items.count) items, \(Log.megabytes(summary.trashedBytes), format: .fixed(precision: 1)) MB to the Trash, \(Log.megabytes(summary.deletedBytes), format: .fixed(precision: 1)) MB deleted, \(summary.failedCount) removals failed"
             )
             record?(summary)
             if !removed.isEmpty { removals += 1 }
-            results = results.map { $0.removing(removed) }
-            selection = []
-            lastCleanup = summary
-            phase = .results
-        }
-    }
-
-    func emptyTrash() {
-        guard phase == .results, let rule = scanner.rules.first(where: { $0.id == .trash }) else { return }
-        let scanner = self.scanner
-        let operation = self.operation
-        let exclusions = self.exclusions
-        let record = history?.recorder(for: .systemJunk)
-        phase = .cleaning
-
-        task = Task {
-            let (summary, trash) = await Background.run {
-                let result = scanner.scan(rule, excluding: exclusions)
-                guard result.isComplete else {
-                    return (CleanupSummary(trashNeedsPermission: true), result)
-                }
-                let (summary, removed) = JunkCleanerModel.remove(
-                    result.items, rules: [rule.id: rule], home: scanner.home, exclusions: exclusions,
-                    operation: operation)
-                return (summary, result.removing(removed))
-            }
-            if summary.trashNeedsPermission {
-                Log.removal.notice("Couldn't empty the Trash: it needs Full Disk Access")
+            if let reviewedTrash {
+                updateTrashRow(reviewedTrash.removing(removed))
             } else {
-                Log.removal.notice(
-                    "Emptied the Trash: \(Log.megabytes(summary.deletedBytes), format: .fixed(precision: 1)) MB deleted, \(summary.failedCount) removals failed"
-                )
-            }
-            record?(summary)
-            if summary.deletedCount > 0 {
-                removals += 1
-            }
-            if let index = results.firstIndex(where: { $0.id == .trash }) {
-                results[index] = trash.excluding(self.exclusions)
-                selection.remove(rule.location(in: scanner.home))
+                results = results.map { $0.removing(removed) }
+                selection = []
             }
             lastCleanup = summary
             phase = .results

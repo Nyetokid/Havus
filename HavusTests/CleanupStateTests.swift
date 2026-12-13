@@ -81,8 +81,8 @@ struct CleanupStateTests {
         try await waitUntil { model.phase == .results }
         #expect(model.isIncomplete && model.hasItems)
         #expect(model.selection.isEmpty)
-        model.emptyTrash()
-        try await waitUntil { model.phase == .results }
+        let review = await model.scanTrashForReview()
+        #expect(review == nil)
         #expect(model.lastCleanup?.trashNeedsPermission == true)
         #expect(model.removals == 0)
     }
@@ -130,11 +130,95 @@ struct CleanupStateTests {
         try await waitUntil { model.phase == .results }
         #expect(model.hasItems && model.selection.isEmpty)
         #expect(model.totalSize == 0)
-        model.emptyTrash()
+        let preview = await model.scanTrashForReview()
+        let reviewed = try #require(preview)
+        #expect(reviewed.totalSize == 0)
+        #expect(model.lastCleanup == nil)
+        model.emptyTrash(reviewed)
         try await waitUntil { model.phase == .results }
         #expect(model.lastCleanup?.deletedCount == 1)
         #expect(model.removals == 1)
         #expect(!model.hasItems)
+    }
+
+    @Test func trashShortcutOnlyDeletesReviewedTargetsAndKeepsOtherSelections() async throws {
+        let home = try Fixture()
+        try home.file("Library/Logs/keep-selected")
+        let model = JunkCleanerModel(group: .system, scanner: JunkScanner(home: home.url)) { url, method in
+            #expect(url.lastPathComponent == "reviewed")
+            #expect(method == .deletePermanently)
+        }
+        model.scan()
+        try await waitUntil { model.phase == .results }
+        let selection = model.selection
+        try #require(!selection.isEmpty)
+        try home.file(".Trash/reviewed")
+        let preview = await model.scanTrashForReview()
+        let reviewed = try #require(preview)
+        #expect(reviewed.items.flatMap(\.removalTargets).map(\.lastPathComponent) == ["reviewed"])
+        #expect(model.lastCleanup == nil && model.removals == 0)
+        try home.file(".Trash/added-later")
+        model.emptyTrash(reviewed)
+        try await waitUntil { model.phase == .results }
+        #expect(model.lastCleanup == CleanupSummary(deletedCount: 1, deletedBytes: reviewed.totalSize))
+        #expect(model.selection == selection)
+        #expect(!model.visibleResults.contains { $0.id == .trash })
+    }
+
+    @Test func developerTrashReviewOnlyRecordsConfirmedCleanup() async throws {
+        let home = try Fixture()
+        try home.file("Library/Caches/Homebrew/keep-selected")
+        try home.file(".Trash/document")
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let history = CleanupHistory(defaults: defaults)
+        history.enabled = true
+        let model = JunkCleanerModel(group: .developer, scanner: JunkScanner(home: home.url)) { url, method in
+            #expect(method == .deletePermanently && url.lastPathComponent == "document")
+        }
+        model.history = history
+        model.scan()
+        try await waitUntil { model.phase == .results }
+        let selection = model.selection
+        try #require(!selection.isEmpty)
+        let cancelled = Task { await model.scanTrashForReview() }
+        cancelled.cancel()
+        let result = await cancelled.value
+        #expect(result == nil)
+        #expect(model.lastCleanup == nil && model.selection == selection)
+        let preview = await model.scanTrashForReview()
+        let reviewed = try #require(preview)
+        #expect(history.entries.isEmpty && model.removals == 0)
+        model.emptyTrash(reviewed)
+        try await waitUntil { model.phase == .results }
+        #expect(history.entries.map(\.source) == [.systemJunk])
+        #expect(history.entries.first?.summary.deletedCount == 1)
+        #expect(model.selection == selection && model.removals == 1)
+    }
+
+    @Test func trashReviewHonorsExclusionsBeforeAndAfterScanning() async throws {
+        let home = try Fixture()
+        try home.file(".Trash/first")
+        try home.file(".Trash/second")
+        let model = JunkCleanerModel(group: .developer, scanner: JunkScanner(home: home.url)) { _, _ in
+            Issue.record("An excluded Trash item must not be deleted")
+        }
+        model.scan()
+        try await waitUntil { model.phase == .results }
+        let first = home.url.appending(path: ".Trash/first")
+        let second = home.url.appending(path: ".Trash/second")
+        model.setExclusions(ExclusionList([first]))
+        let preview = await model.scanTrashForReview()
+        let reviewed = try #require(preview)
+        #expect(reviewed.items.flatMap(\.removalTargets).map(\.lastPathComponent) == ["second"])
+        model.setExclusions(ExclusionList([first, second]))
+        model.emptyTrash(reviewed)
+        #expect(model.phase == .results && model.lastCleanup == nil)
+        let empty = await model.scanTrashForReview()
+        #expect(empty == nil)
+        #expect(model.lastCleanup == CleanupSummary())
+        #expect(model.removals == 0)
     }
 
     @Test func cancelledFilterChangeRestoresSelection() async throws {
