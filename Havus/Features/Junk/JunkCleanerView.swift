@@ -54,7 +54,7 @@ struct JunkCleanerView: View {
         switch model.phase {
         case .idle: "idle"
         case .scanning: "scanning"
-        case .results, .cleaning: model.visibleResults.isEmpty && model.lastCleanup == nil ? "clean" : "results"
+        case .results, .cleaning: model.showsCleanState ? "clean" : "results"
         }
     }
 
@@ -85,7 +85,7 @@ struct JunkCleanerView: View {
                 cancel: { model.cancel() }
             )
 
-        case .results where model.visibleResults.isEmpty && model.lastCleanup == nil:
+        case .results where model.showsCleanState:
             EmptyState(
                 symbol: "checkmark.seal",
                 title: Text("Bersih kinclong!"),
@@ -102,11 +102,12 @@ struct JunkCleanerView: View {
     }
 
     private func results(_ review: JunkCleanerModel.Review) -> some View {
-        VStack(spacing: 0) {
+        let warning = !model.issues.isEmpty || model.lastCleanup?.hasWarning == true
+        return VStack(spacing: 0) {
             RowList {
                 SummaryHeader {
                     if model.visibleResults.isEmpty {
-                        Text("Beres!")
+                        if warning { Text("Hasil pembersihan") } else { Text("Beres!") }
                     } else if !model.hasItems && model.isIncomplete {
                         Text("Belum lengkap")
                     } else if model.totalSize == 0 {
@@ -115,7 +116,7 @@ struct JunkCleanerView: View {
                         RollingSize(bytes: model.totalSize)
                     }
                 } caption: {
-                    if model.visibleResults.isEmpty { return Text("Nggak ada sampah yang ketemu di sini.") }
+                    if model.visibleResults.isEmpty && !warning { return Text("Nggak ada sampah yang ketemu di sini.") }
                     return model.hasItems ? Text("bisa dibersihin") : Text(verbatim: "")
                 } notes: {
                     if let summary = model.lastCleanup {

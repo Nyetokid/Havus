@@ -62,19 +62,7 @@ struct SkippedItems: View {
             DisclosureGroup {
                 ForEach(issues.keys.sorted(by: { $0.path < $1.path }), id: \.self) { url in
                     if let issue = issues[url] {
-                        HStack(spacing: Design.Spacing.m) {
-                            VStack(alignment: .leading, spacing: Design.Spacing.xs) {
-                                Text(verbatim: Format.path(url)).textSelection(.enabled)
-                                Text(issue.explanation).font(.callout).foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 0)
-                            if issue.canRetry {
-                                Button("Pilih lagi") { retry(url) }
-                                    .disabled(selected.contains(url))
-                                    .accessibilityLabel("Pilih lagi: \(url.lastPathComponent)")
-                            }
-                        }
-                        .padding(.vertical, Design.Spacing.s)
+                        SkippedItemRow(url: url, issue: issue, selected: selected.contains(url), retry: retry)
                     }
                 }
             } label: {
@@ -82,6 +70,37 @@ struct SkippedItems: View {
             }
             .padding(.vertical, Design.Spacing.m)
         }
+    }
+}
+
+struct SkippedItemRow: View {
+    let url: URL
+    let issue: ReviewedMove
+    let selected: Bool
+    let retry: (URL) -> Void
+
+    // A filename alone can't distinguish copies in different folders in the VoiceOver rotor.
+    var retryLabel: LocalizedStringResource { "Pilih lagi: \(Format.path(url))" }
+
+    var body: some View {
+        HStack(spacing: Design.Spacing.m) {
+            VStack(alignment: .leading, spacing: Design.Spacing.xs) {
+                Text(verbatim: Format.path(url)).textSelection(.enabled)
+                Text(issue.explanation).font(.callout).foregroundStyle(.primary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if issue.canRetry {
+                if selected {
+                    Label("Dipilih", systemImage: "checkmark").fixedSize()
+                } else {
+                    Button("Pilih lagi") { retry(url) }
+                        .fixedSize()
+                        .accessibilityLabel(Text(retryLabel))
+                }
+            }
+        }
+        .padding(.vertical, Design.Spacing.s)
     }
 }
 

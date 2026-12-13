@@ -130,6 +130,15 @@ extension CleanupStateTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let tools = try await scannedTools(home: home, storage: storage, defaults: defaults)
+        try home.file("Library/Logs/example.log")
+        try home.file("Library/Caches/Homebrew/archive")
+        try home.file(".Trash/older document")
+        tools.toggleJunkScan()
+        try await waitUntil { tools.systemJunk.phase == .results && tools.developerJunk.phase == .results }
+        let trash = try #require(tools.systemJunk.results.first { $0.id == .trash })
+        tools.systemJunk.toggleAll(in: trash)
+        try #require(tools.systemJunk.review.moveCount == 1 && tools.systemJunk.review.permanentCount == 1)
+        try #require(tools.developerJunk.review.moveCount == 1)
         let updates = UpdateCenter(defaults: defaults, counts: false)
         let navigator = Navigator()
         let exclusions = ExclusionStore(defaults: defaults)
@@ -145,6 +154,8 @@ extension CleanupStateTests {
                 #expect(size.height > 0 && size.height <= proposed.height, "\(V.self) / \(language): \(size)")
             }
             check(OverviewView(tools: tools) { _ in })
+            check(JunkCleanerView(model: tools.systemJunk, page: .systemJunk))
+            check(JunkCleanerView(model: tools.developerJunk, page: .developerJunk))
             check(ProjectCleanerView(model: tools.projects))
             check(InstallerView(model: tools.installers))
             check(DuplicateFilesView(model: tools.duplicates))
