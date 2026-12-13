@@ -26,7 +26,7 @@ extension LaunchAgent {
         case off
         /// Switched off in System Settings → General → Login Items & Extensions, which only the user can change.
         case offInSystemSettings
-        /// launchd can't load the file, so it never runs.
+        /// Havus couldn't read a job from the file, so it can't determine its status.
         case invalid
     }
 

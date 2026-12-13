@@ -4,8 +4,8 @@ import Observation
 
 /// The files and folders the user told Havus never to touch, kept between launches.
 ///
-/// `RootView` hands the current ``ExclusionList`` to every page: scans leave excluded items out, and every removal
-/// passes the list to `PathGuard`, which refuses those items again.
+/// `RootView` propagates changes to the tools. Cleanup excludes protected targets and `PathGuard` checks again.
+/// Disk Map still measures these locations, and Uninstaller can list protected apps without removing them.
 @MainActor
 @Observable
 final class ExclusionStore {

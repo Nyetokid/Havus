@@ -6,8 +6,8 @@ body:
     attributes:
       value: |
         Thanks for reporting! English is preferred, but Bahasa Indonesia is welcome too.
-        Builds after 0.7.0 require macOS 26 Tahoe or later on Apple silicon.
-        **Please don't report security vulnerabilities here**; follow [SECURITY.md](../blob/main/SECURITY.md) instead.
+        Builds after 0.7.0 require macOS 26 Tahoe or later on Apple silicon. For 0.7.0 or older, mention the Mac type in your description.
+        **Please don't report security vulnerabilities here**; follow [SECURITY.md](https://github.com/Nyetokid/Havus/blob/main/SECURITY.md) instead.
         Before submitting, redact personal data such as your username in paths (`/Users/...`) and private file names.
   - type: textarea
     id: what-happened
@@ -34,7 +34,7 @@ body:
     id: version
     attributes:
       label: Havus version
-      description: Shown under Havus → About Havus.
+      description: For a downloaded release, see Havus → About Havus. For a local build, include the Git commit (git rev-parse --short HEAD) and note any uncommitted changes.
     validations:
       required: true
   - type: input

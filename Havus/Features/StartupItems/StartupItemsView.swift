@@ -242,7 +242,7 @@ private struct StartupItemRow<Actions: View>: View {
     @ViewBuilder
     private var tag: some View {
         if agent.job == nil {
-            Tag(text: "Nggak kepakai")
+            Tag(text: "Nggak kebaca")
         } else if agent.job?.isProgramMissing == true {
             Tag(text: "Program nggak ditemukan", tint: .orange)
                 .help("Program nggak ditemukan. Coba matikan dulu tanpa memindahkan file.")
@@ -252,7 +252,7 @@ private struct StartupItemRow<Actions: View>: View {
     /// "Tiap login · com.example.agent". Without a known app, the program says more than the label.
     private var details: Text {
         guard let job = agent.job else {
-            return Text("File-nya kosong atau rusak, jadi nggak pernah dijalanin macOS.")
+            return Text("Havus nggak bisa membaca pengaturan ini. Periksa dulu di Finder sebelum memindahkannya.")
         }
         let what = agent.owner != nil ? job.label : job.program.map(Format.path) ?? job.label
         return Text(verbatim: "\(job.schedule.title) · \(what)")

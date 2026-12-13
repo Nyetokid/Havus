@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v0.1.0 → a DRAFT GitHub Release with an arm64 zip + SHA-256, signed with the Havus
+# Push an approved vX.Y.Z tag → a DRAFT GitHub Release with an arm64 zip + SHA-256, signed with the Havus
 # release certificate, and the debug symbols that make crash reports readable (Havus.app.dSYM.zip).
 # The draft's notes start from the version's section in CHANGELOG.md (scripts/release-notes.sh).
 # Nothing is published until a maintainer reviews the draft.
@@ -44,7 +44,7 @@ jobs:
           ./scripts/import-signing-certificate.sh "$RUNNER_TEMP/release-signing.keychain-db"
           echo "HAVUS_SIGNING_KEYCHAIN=$RUNNER_TEMP/release-signing.keychain-db" >> "$GITHUB_ENV"
 
-      - name: Build and verify zip (macOS 26+, Apple silicon, signed with the release certificate)
+      - name: Verify signed app (macOS 26+, Apple silicon) and package it
         run: ./scripts/build-release.sh "${GITHUB_REF_NAME#v}" "$GITHUB_RUN_NUMBER"
 
       - name: Delete the signing keychain

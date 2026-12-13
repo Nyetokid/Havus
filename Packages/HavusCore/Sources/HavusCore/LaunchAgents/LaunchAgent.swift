@@ -42,7 +42,7 @@ public struct LaunchAgent: Sendable, Hashable, Identifiable {
 
     /// The property list file.
     public let url: URL
-    /// `nil` when launchd can't load the file, for example an empty or broken one, so it never runs.
+    /// `nil` if Havus couldn't read or parse the settings. That alone doesn't tell us whether a job is running.
     public let job: Job?
     public let owner: Owner?
 

@@ -28,7 +28,9 @@ private struct GeneralPane: View {
                         get: { updates.checksAutomatically }, set: { updates.setChecksAutomatically($0) }))
                 LabeledContent("Versi yang kamu pakai") {
                     HStack(spacing: Design.Spacing.m) {
-                        if let current = updates.currentVersion {
+                        if updates.isDevelopmentBuild {
+                            Text("Build pengembangan")
+                        } else if let current = updates.currentVersion {
                             Text(verbatim: current.description)
                                 .monospacedDigit()
                         }
@@ -103,7 +105,7 @@ extension Text {
     }
 }
 
-/// The files and folders Havus never touches.
+/// Exclusions prevent cleanup, but the read-only Disk Map can still count and label these paths.
 private struct ExclusionsPane: View {
     @Environment(ExclusionStore.self) private var exclusions
     @State private var selection: Set<URL> = []

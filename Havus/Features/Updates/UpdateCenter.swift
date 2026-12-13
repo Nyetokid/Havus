@@ -22,6 +22,7 @@ final class UpdateCenter {
 
     enum CheckResult: Equatable {
         case available(Update)
+        case published(AppVersion)
         case upToDate
         case failed
     }
@@ -93,13 +94,23 @@ final class UpdateCenter {
             .flatMap(URL.init(string:))
     #endif
 
-    /// Whether the last check found no newer version. `false` before any check, since Havus doesn't know yet.
-    var isUpToDate: Bool { latestVersion != nil && availableUpdate == nil }
+    /// An explicitly configured test collector still exercises the normal version comparison in Debug.
+    var isDevelopmentBuild: Bool { Bundle.main.isDevelopmentBuild && !counts }
 
-    /// A version newer than the running one, if the last check found it.
+    /// Use the same comparison for the cached version and a fresh manual check. A checkout's placeholder
+    /// version says nothing about whether the code is ahead of the published release.
+    var versionStatus: CheckResult? {
+        guard let latestVersion else { return nil }
+        guard !isDevelopmentBuild, let currentVersion else { return .published(latestVersion) }
+        guard latestVersion > currentVersion else { return .upToDate }
+        return .available(Update(version: latestVersion, current: currentVersion))
+    }
+
+    var isUpToDate: Bool { versionStatus == .upToDate }
+
     var availableUpdate: Update? {
-        guard let latestVersion, let currentVersion, latestVersion > currentVersion else { return nil }
-        return Update(version: latestVersion, current: currentVersion)
+        guard case .available(let update) = versionStatus else { return nil }
+        return update
     }
 
     /// The switch in the app menu and in Pengaturan. Turned on by someone who hasn't seen the notice, it waits for it.
@@ -112,7 +123,7 @@ final class UpdateCenter {
         }
     }
 
-    /// The welcome sheet's last step, which says what the daily check sends: "Oke" keeps it on, "Matiin" turns it off.
+    /// The welcome sheet offers manual checks or automatic checks. The separate notice uses Oke/Matiin.
     func finishWelcome(checksAutomatically isOn: Bool) {
         Log.updates.notice("Welcome sheet: the daily update check is \(isOn ? "on" : "off", privacy: .public)")
         choose(isOn)
@@ -196,7 +207,7 @@ final class UpdateCenter {
                     defaults.set(latest.description, forKey: Key.latestVersion)
                 }
                 if manual {
-                    manualResult = latest == nil ? .failed : availableUpdate.map(CheckResult.available) ?? .upToDate
+                    manualResult = latest == nil ? .failed : versionStatus
                 }
             } catch {
                 lastFailure = .now

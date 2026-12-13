@@ -100,7 +100,7 @@ struct LargeFilesView: View {
                     symbol: "checkmark.seal", title: Text("Nggak ada yang cocok"),
                     message: Text("Coba turunin ukuran minimal, atau cari juga file yang masih sering dibuka."),
                     note: model.skippedMediaLibraries && !permissions.hasFullDiskAccess
-                        ? Text("Pustaka Foto dan Musik nggak ikut dicari, karena Akses Disk Penuh belum nyala.") : nil)
+                        ? Text("Pustaka Foto, Musik, dan TV dilewati saat pencarian tanpa akses penuh.") : nil)
             } else {
                 results
             }
@@ -176,7 +176,7 @@ private struct LargeFileList: View {
                         NoticeBanner(
                             tone: .warning, symbol: "lock.fill",
                             message: Text(
-                                "Pustaka Foto dan Musik nggak ikut dicari, karena Akses Disk Penuh belum nyala.")
+                                "Pustaka Foto, Musik, dan TV dilewati saat pencarian tanpa akses penuh.")
                         ) {
                             Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
                         }

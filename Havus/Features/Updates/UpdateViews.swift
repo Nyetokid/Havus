@@ -76,10 +76,14 @@ private struct UpdateCheckAlert: ViewModifier {
             isPresented: Binding(get: { updates.manualResult != nil }, set: { if !$0 { updates.manualResult = nil } }),
             presenting: updates.manualResult
         ) { result in
-            if case .available(let update) = result {
+            switch result {
+            case .available(let update):
                 Button("Lihat yang Baru") { updates.openChangelog(for: update.version) }
                 Button("Nanti", role: .cancel) {}
-            } else {
+            case .published(let version):
+                Button("Catatan Rilis") { updates.openChangelog(for: version) }
+                Button("Oke", role: .cancel) {}
+            case .upToDate, .failed:
                 Button("Oke", role: .cancel) {}
             }
         } message: { result in
@@ -90,6 +94,7 @@ private struct UpdateCheckAlert: ViewModifier {
     private func title(_ result: UpdateCenter.CheckResult?) -> Text {
         switch result {
         case .available(let update): UpdateCopy.title(update)
+        case .published(let version): Text("Rilis publik terbaru: \(version.description)")
         case .upToDate, nil: Text("Havus kamu udah yang terbaru")
         case .failed: Text("Nggak bisa ngecek versi baru")
         }
@@ -98,6 +103,8 @@ private struct UpdateCheckAlert: ViewModifier {
     private func message(_ result: UpdateCenter.CheckResult) -> Text {
         switch result {
         case .available(let update): UpdateCopy.message(update)
+        case .published:
+            Text("Havus nggak bisa membandingkan build ini dengan rilis publik.")
         case .upToDate:
             if let current = updates.currentVersion {
                 Text("Versi \(current.description) yang kamu pakai ini udah yang paling baru.")

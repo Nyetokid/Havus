@@ -41,8 +41,7 @@ final class ProblemReportCenter {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        // The first launch only notes the time, so reports from versions before this one, which have no debug
-        // symbols to read them with, aren't offered.
+        // Establish a baseline on first launch instead of offering a report from an earlier installation.
         if defaults.object(forKey: Key.lastOffered) == nil {
             defaults.set(Date.now, forKey: Key.lastOffered)
         }
@@ -69,7 +68,7 @@ final class ProblemReportCenter {
 
     func send(_ prompt: Prompt, via channel: Channel) {
         Log.reports.notice(
-            "Opened a problem report \(channel == .gitHub ? "on GitHub" : "by email", privacy: .public), crash report attached: \(prompt.crashReport != nil ? "yes" : "no", privacy: .public)"
+            "Opened a problem report \(channel == .gitHub ? "on GitHub" : "by email", privacy: .public), crash report available: \(prompt.crashReport != nil ? "yes" : "no", privacy: .public)"
         )
         if let url = url(for: prompt, via: channel) {
             NSWorkspace.shared.open(url)

@@ -9,10 +9,13 @@ SWIFT_SRC  := Havus HavusTests $(CORE)/Sources $(CORE)/Tests $(CORE)/Package.swi
               scripts/check-strings.swift
 
 .DEFAULT_GOAL := help
-.PHONY: help setup open build run test test-app strings lint format scan icon release clean
+.PHONY: help status setup open build run test test-app strings lint format scan icon release clean
 
 help: ## List available commands
-	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-8s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-8s %s\n", $$1, $$2}'
+
+status: ## Compare this checkout with GitHub main, the published release, CI, PRs and roadmap (read-only)
+	@bash scripts/project-status.sh
 
 setup: ## Install git hooks and check tools (run once after cloning)
 	@./scripts/bootstrap.sh
@@ -53,8 +56,8 @@ scan: ## Scan Git history and the working tree for secrets (needs gitleaks)
 icon: ## Render the app icon PNGs from design/AppIcon.svg and AppIcon-small.svg
 	swift scripts/render-icon.swift
 
-release: ## Build a local release zip: make release VERSION=0.1.0
-	@test -n "$(VERSION)" || (echo "Usage: make release VERSION=0.1.0" && exit 1)
+release: ## Build a local zip for an approved version: make release VERSION=X.Y.Z
+	@test -n "$(VERSION)" || (echo "Usage: make release VERSION=X.Y.Z" && exit 1)
 	./scripts/build-release.sh $(VERSION)
 
 clean: ## Remove the build folder

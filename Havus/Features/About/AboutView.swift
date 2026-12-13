@@ -19,7 +19,7 @@ struct AboutView: View {
                     PromiseRow(
                         symbol: "hand.raised", title: "Privat",
                         text:
-                            "Tanpa akun atau iklan. Havus cuma online buat ngecek versi baru sehari sekali, yang dihitung tanpa ID dan bisa kamu matiin."
+                            "Tanpa akun atau iklan. Havus cuma online untuk cek versi baru. Cek otomatis dihitung tanpa ID perangkat dan bisa kamu matikan."
                     )
                     Divider()
                     PromiseRow(
@@ -82,7 +82,7 @@ struct AboutView: View {
                     Button("Cek Versi Baru…") { updates.checkNow() }
                         .disabled(updates.isChecking)
                 }
-                if let current = updates.currentVersion {
+                if !updates.isDevelopmentBuild, let current = updates.currentVersion {
                     Button("Catatan Rilis") { updates.openChangelog(for: current) }
                 }
             }
@@ -94,7 +94,9 @@ struct AboutView: View {
     /// The running version, and what the last check said about it.
     @ViewBuilder
     private var version: some View {
-        if let current = updates.currentVersion {
+        if updates.isDevelopmentBuild {
+            Text("Build pengembangan").foregroundStyle(.secondary)
+        } else if let current = updates.currentVersion {
             HStack(spacing: Design.Spacing.s) {
                 Text("Versi \(current.description)")
                     .foregroundStyle(.secondary)
@@ -244,7 +246,9 @@ struct AboutSidebarFooter: View {
 
     @ViewBuilder
     private var version: some View {
-        if let update = updates.availableUpdate {
+        if updates.isDevelopmentBuild {
+            Text("Build pengembangan").foregroundStyle(.secondary)
+        } else if let update = updates.availableUpdate {
             Text("Havus \(update.version.description) udah ada")
                 .foregroundStyle(.tint)
         } else if let current = updates.currentVersion {
