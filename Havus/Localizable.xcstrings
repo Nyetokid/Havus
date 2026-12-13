@@ -247,6 +247,16 @@
         }
       }
     },
+    "%@ per file" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per file"
+          }
+        }
+      }
+    },
     "%@ udah dipindah ke Tong Sampah." : {
       "localizations" : {
         "en" : {
@@ -699,6 +709,16 @@
         }
       }
     },
+    "Ada file atau folder yang nggak bisa dibandingkan. Pilih folder lokal di dalam folder home, di luar Library dan Aplikasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some files or folders couldn’t be compared. Choose local folders inside your home folder, outside Library and Applications."
+          }
+        }
+      }
+    },
     "Ada file yang dilewati. Pindai ulang kalau file berubah atau masih dipakai." : {
       "localizations" : {
         "en" : {
@@ -999,6 +1019,16 @@
         }
       }
     },
+    "Beberapa file dilewati. Pindai ulang untuk memeriksa salinannya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some files were skipped. Scan again to check their copies."
+          }
+        }
+      }
+    },
     "Beberapa lokasi, termasuk Tong Sampah dan lampiran Mail, dilewati." : {
       "localizations" : {
         "en" : {
@@ -1237,6 +1267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To empty the Trash, Havus needs Full Disk Access. Or empty it yourself in Finder."
+          }
+        }
+      }
+    },
+    "Bisa berbagi ruang di APFS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May share space on APFS"
           }
         }
       }
@@ -1621,6 +1661,26 @@
         }
       }
     },
+    "Cari file dengan isi yang sama meski namanya beda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find identical files even when their names differ"
+          }
+        }
+      }
+    },
+    "Cari file kembar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find duplicate files"
+          }
+        }
+      }
+    },
     "Cari file yang makan tempat" : {
       "localizations" : {
         "en" : {
@@ -1757,6 +1817,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Review old project files"
+          }
+        }
+      }
+    },
+    "Centang yang mau dipindah. Minimal satu salinan harus tetap ada. Ukuran file bukan jaminan ruang yang bisa dikosongkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the copies to move to the Trash. At least one must stay. File sizes may differ from the space you’ll free up."
           }
         }
       }
@@ -2177,6 +2247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Large & Old Files"
+          }
+        }
+      }
+    },
+    "File Kembar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate Files"
           }
         }
       }
@@ -2682,6 +2762,16 @@
         }
       }
     },
+    "Havus membandingkan ulang tiap file dengan salinan yang disimpan. Kalau salah satunya berubah atau hilang, file dilewati." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus checks each file against the copy you’re keeping. If either has changed or is missing, Havus skips the move."
+          }
+        }
+      }
+    },
     "Havus mendukung Safari, Chrome, Firefox, Edge, Brave, dan Arc." : {
       "localizations" : {
         "en" : {
@@ -2972,6 +3062,16 @@
         }
       }
     },
+    "Kelompok: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groups: %lld"
+          }
+        }
+      }
+    },
     "Kelola" : {
       "localizations" : {
         "en" : {
@@ -3068,6 +3168,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Running"
+          }
+        }
+      }
+    },
+    "Lagi membandingkan isi file…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparing file contents…"
           }
         }
       }
@@ -3284,6 +3394,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "See where your disk space goes"
+          }
+        }
+      }
+    },
+    "Lihat sekilas %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look %@"
           }
         }
       }
@@ -3570,6 +3690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No cache available to select."
+          }
+        }
+      }
+    },
+    "Nggak ada file kembar yang ketemu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No duplicate files found."
           }
         }
       }
@@ -4034,6 +4164,26 @@
         }
       }
     },
+    "Pilih folder yang mau dibandingkan. Havus mengecek isi file di Mac ini dan melewati file tersembunyi, paket aplikasi, serta folder Git. Nggak ada yang dipilih otomatis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose folders to compare. Havus checks file contents on this Mac, skipping hidden files, app bundles and Git repositories. Nothing starts selected."
+          }
+        }
+      }
+    },
+    "Pilih satu atau beberapa folder lokal di dalam folder home kamu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one or more local folders inside your home folder."
+          }
+        }
+      }
+    },
     "Pilih semua" : {
       "localizations" : {
         "en" : {
@@ -4362,6 +4512,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copies of attachments you opened in Mail. The originals stay in your email."
+          }
+        }
+      }
+    },
+    "Salinan: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies: %lld"
           }
         }
       }
@@ -4772,6 +4932,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Explore other folders"
+          }
+        }
+      }
+    },
+    "Tetap disimpan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this copy"
+          }
+        }
+      }
+    },
+    "Tetap disimpan: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeping: %@"
           }
         }
       }

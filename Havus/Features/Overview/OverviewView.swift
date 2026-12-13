@@ -9,6 +9,7 @@ struct OverviewTools {
     let projects: ProjectCleanerModel
     let uninstaller: UninstallerModel
     let largeFiles: LargeFilesModel
+    let duplicates: DuplicateFilesModel
     let diskUsage: DiskUsageModel
     let startupItems: StartupItemsModel
     let history: CleanupHistory
@@ -62,11 +63,11 @@ struct OverviewView: View {
                                     ? Text("\(tools.startupItems.agents.count) launch agent") : nil)
                         }
                         GridRow {
+                            management(.duplicates, status: duplicatesStatus)
                             management(
                                 .history,
                                 status: tools.history.enabled ? Text("Pencatatan aktif") : Text("Pencatatan nonaktif")
                             )
-                            .gridCellColumns(2)
                         }
                     }
                 }
@@ -264,6 +265,18 @@ struct OverviewView: View {
         case .removing: return Text("Lagi dibersihin…")
         case .results:
             return model.files.isEmpty ? Text("Nggak ada yang cocok") : Text("\(Format.bytes(model.totalSize)) ketemu")
+        }
+    }
+
+    private var duplicatesStatus: Text? {
+        let model = tools.duplicates
+        switch model.phase {
+        case .idle: return nil
+        case .scanning: return Text("Lagi dipindai…")
+        case .cleaning: return Text("Lagi dibersihin…")
+        case .results:
+            if model.incomplete { return Text("Belum lengkap") }
+            return model.groups.isEmpty ? Text("Nggak ada yang cocok") : Text("Kelompok: \(model.groups.count)")
         }
     }
 

@@ -5,6 +5,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- **Duplicate Files** finds identical files across folders, even when the names differ. Preview them with Quick Look, choose copies to move to the Trash and see which copy stays. Havus checks both files again before each move.
 - In **Project Cleanup**, choose a folder to see npm dependencies, Next.js caches and build output from SwiftPM and Cargo grouped by project. Nothing starts selected, and recent work stays off limits.
 - Where did the space go? Open **Disk Map → Changes** after a second scan to see which files and folders grew or shrank. Turn on **Keep the previous map on this Mac** to revisit the comparison after quitting.
 - Old Installers helps you spot DMG, PKG, MPKG and XIP files in Downloads. Check them in Finder and choose which ones to move to the Trash. Nothing starts selected.

@@ -16,6 +16,7 @@ struct RootView: View {
     @State private var projects = ProjectCleanerModel()
     @State private var uninstaller = UninstallerModel()
     @State private var largeFiles = LargeFilesModel()
+    @State private var duplicates = DuplicateFilesModel()
     @State private var diskUsage = DiskUsageModel()
     @State private var startupItems = StartupItemsModel()
     @State private var history = CleanupHistory()
@@ -37,6 +38,7 @@ struct RootView: View {
                 Section("Kelola") {
                     row(.uninstaller)
                     row(.largeFiles)
+                    row(.duplicates)
                     row(.diskUsage)
                     row(.startupItems)
                     row(.history)
@@ -71,6 +73,7 @@ struct RootView: View {
             installers.history = history
             projects.history = history
             largeFiles.history = history
+            duplicates.history = history
             uninstaller.history = history
             startupItems.history = history
             isShowingOnboarding = !hasOnboarded && !updates.hasChosenAutomaticChecks
@@ -94,13 +97,17 @@ struct RootView: View {
             projects.setExclusions(list)
             uninstaller.setExclusions(list)
             largeFiles.setExclusions(list)
+            duplicates.setExclusions(list)
             diskUsage.setExclusions(list)
             startupItems.setExclusions(list)
         }
         // A disk map from before a cleanup may still show what it removed, and Peta Disk says so.
         .onChange(
-            of: systemJunk.removals + developerJunk.removals + largeFiles.removals + uninstaller.removals
-                + browserPrivacy.removals + startupItems.removals + installers.removals + projects.removals
+            of: [
+                systemJunk.removals, developerJunk.removals, largeFiles.removals, uninstaller.removals,
+                browserPrivacy.removals, startupItems.removals, installers.removals, projects.removals,
+                duplicates.removals,
+            ]
         ) {
             diskUsage.noteRemoval()
         }
@@ -147,7 +154,7 @@ struct RootView: View {
                 tools: OverviewTools(
                     systemJunk: systemJunk, developerJunk: developerJunk, browserPrivacy: browserPrivacy,
                     installers: installers, projects: projects, uninstaller: uninstaller, largeFiles: largeFiles,
-                    diskUsage: diskUsage, startupItems: startupItems, history: history)
+                    duplicates: duplicates, diskUsage: diskUsage, startupItems: startupItems, history: history)
             ) { selection = $0 }
         case .systemJunk:
             JunkCleanerView(model: systemJunk, page: .systemJunk)
@@ -163,6 +170,8 @@ struct RootView: View {
             UninstallerView(model: uninstaller)
         case .largeFiles:
             LargeFilesView(model: largeFiles)
+        case .duplicates:
+            DuplicateFilesView(model: duplicates)
         case .diskUsage:
             DiskUsageView(model: diskUsage)
         case .startupItems:

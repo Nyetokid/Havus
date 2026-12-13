@@ -13,6 +13,7 @@
 │   ├─ Sisa Installer     InstallerModel                        │
 │   ├─ Hapus Aplikasi     UninstallerModel                      │
 │   ├─ File Gede & Lama   LargeFilesModel                       │
+│   ├─ File Kembar        DuplicateFilesModel                   │
 │   ├─ Peta Disk          DiskUsageModel (read-only)            │
 │   ├─ Jalan Otomatis     StartupItemsModel                     │
 │   ├─ Riwayat Pembersihan  CleanupHistory (opt-in)             │
@@ -27,6 +28,7 @@
 │  InstallerScanner (opt-in, Downloads only)                    │
 │  AppCatalog + LeftoverFinder                                  │
 │  LargeFileFinder (Spotlight, folder scan fallback)            │
+│  DuplicateScanner (size, prefix and full SHA-256)             │
 │  DiskUsageScanner (sizes per folder, removes nothing)         │
 │  LaunchAgentCatalog + Launchd (launchctl, Login Items)        │
 │  ExclusionList (checked by every scanner and by PathGuard)    │
@@ -43,7 +45,7 @@
 Every deletion goes through this path, no exceptions:
 
 1. A scanner produces items. Each item has `removalTargets`: the URLs that will actually be removed.
-2. The user reviews and selects items in the UI, then confirms in a dialog. On the junk pages the selection bar and dialog count top-level `removalTargets`, not checkboxes or nested files. When a selection includes Trash contents, a review sheet lists the permanent deletions first, then any moves to the Trash. The post-cleanup Review Trash shortcut scans just the Trash before confirmation, refuses an incomplete scan and passes the reviewed top-level paths to cleanup without enumerating the Trash again. Browser Privacy, Project Cleanup, Old Installers and Large & Old Files also list the selected entries in a review sheet. When filters change, the old list stays visible but can't be acted on until the new search finishes. Cancelling restores the filters and selection that belong to the displayed results; a completed search retains only unchanged, still-visible selections.
+2. The user reviews and selects items in the UI, then confirms in a dialog. On the junk pages the selection bar and dialog count top-level `removalTargets`, not checkboxes or nested files. When a selection includes Trash contents, a review sheet lists the permanent deletions first, then any moves to the Trash. The post-cleanup Review Trash shortcut scans just the Trash before confirmation, refuses an incomplete scan and passes the reviewed top-level paths to cleanup without enumerating the Trash again. Browser Privacy, Project Cleanup, Old Installers, Duplicate Files and Large & Old Files also list the selected entries in a review sheet. When filters change, the old list stays visible but can't be acted on until the new search finishes. Cancelling restores the filters and selection that belong to the displayed results; a completed search retains only unchanged, still-visible selections.
 3. `FileRemover.remove(_:method:allowedRoots:)` processes each URL:
    - `PathGuard.check` **rejects** the URL if it isn't a file URL; if it's a protected location (the home folder, `~/Documents`, `~/Library`, `/System`, `/Applications` and similar); if it's inside a system folder such as `/System` or `/usr`, iCloud Drive or `~/Library/CloudStorage`; if it's on the user's [exclusion list](#exclusion-list), inside an excluded folder, or holds an excluded item; or if it isn't **strictly inside** one of the `allowedRoots`. `..` and symlinks in parent folders are resolved first, so traversal tricks can't slip through. Protected locations and areas are compared without regard to case, like on the default APFS volume, so `~/documents` is protected too.
    - If it passes, the item is moved with `trashItem` (the default) or deleted with `removeItem` (only for the contents of the Trash).
@@ -104,7 +106,7 @@ Havus never runs a project's tools, manifest or install scripts. It checks ances
 Files and folders the user protects in **Pengaturan → Pengecualian**, or with **Masukin ke Pengecualian** in a result's right-click menu.
 
 - **What it blocks.** `ExclusionList.blocks(_:)` is true for an excluded path, anything inside it, and any folder that holds it, since removing that folder would remove the excluded item too. Paths are compared in their literal and symlink-resolved forms, without regard to case or Unicode normalization, so a mismatch can only block more.
-- **Where it's checked.** `JunkScanner`, `BrowserCacheScanner`, `InstallerScanner`, `ProjectScanner`, `LeftoverFinder`, `LargeFileFinder` and `LaunchAgentCatalog` leave blocked items out and don't measure them. `PathGuard` checks the list again before every removal (`.excluded`), so an item that gets past a scanner still can't be removed. **Peta Disk** is the exception: it removes nothing, so it measures excluded items too, or the map would hide where space goes, and marks them *Dikecualiin*.
+- **Where it's checked.** `JunkScanner`, `BrowserCacheScanner`, `InstallerScanner`, `ProjectScanner`, `DuplicateScanner`, `LeftoverFinder`, `LargeFileFinder` and `LaunchAgentCatalog` leave blocked items out and don't measure them. `PathGuard` checks the list again before every removal (`.excluded`), so an item that gets past a scanner still can't be removed. **Peta Disk** is the exception: it removes nothing, so it measures excluded items too, or the map would hide where space goes, and marks them *Dikecualiin*.
 - **How pages get it.** `ExclusionStore` keeps the list in UserDefaults (`Exclusions.paths`). `RootView` hands every page model the current `ExclusionList` whenever it changes, and each model drops the results it now blocks. A `.wholeContents` item goes away as a whole when any of its targets is blocked, because its size covers all of them; the next scan brings back the rest. Removing an exclusion takes effect on the next scan.
 - **Apps.** `AppCatalog` still lists excluded apps, so their bundle identifiers keep protecting their data when another app's leftovers are searched. **Hapus Aplikasi** marks them *Dikecualiin* and only offers their leftovers.
 
@@ -118,6 +120,12 @@ Files and folders the user protects in **Pengaturan → Pengecualian**, or with 
 - **Turning off and on.** Off runs `launchctl disable gui/<uid>/<label>`, then `bootout` to stop the job now. On runs `enable`, then `bootstrap` to load it like at login. Both change only launchd's record, never the file, so they can always be undone. launchd keeps the record by label, so it also covers a file the app writes again. A switch the user flipped in System Settings stays theirs: Havus shows it but leaves it alone. Login Items and launchd keep separate records, so an agent Havus turned off can still look allowed in System Settings.
 - **Removing.** The file goes to the Trash through `FileRemover`, with `~/Library/LaunchAgents` as the only allowed root. Only once it's there is the job booted out, which **Hapus Aplikasi** does too for the agents among an app's leftovers. Restoring the file brings the job back at the next login. Turning an agent off is the default the page suggests, because many apps write their agent again when it's missing; removing the app in **Hapus Aplikasi** is the lasting fix.
 - **Not yet.** The agents and daemons in `/Library/LaunchAgents` and `/Library/LaunchDaemons` need root to change, so they wait for the [root helper](#root-helper-plan-next-phase). macOS has no public API that lists every app that opens at login, or the agents apps register with `SMAppService`, so the page links to Login Items in System Settings for those.
+
+## Duplicate files
+
+- **Scope.** The user chooses one or more folders inside home. Walk only the home volume, skipping hidden items, Library, Applications, media libraries, packages, Git repositories, `node_modules`, installer images and incomplete downloads. Reject aliases, links, hard-linked files, empty files and cloud placeholders. Never request cloud materialization. A device/inode pair is counted only once even when the chosen folders overlap.
+- **Matching.** Group by logical size. For possible matches, compare SHA-256 of the first 64 KiB and then of the entire file, reading at most 1 MiB at a time. The prefix already covers small files. Read with `O_NOFOLLOW_ANY`, verify file identity and timestamps, and skip nonempty resource forks. The comparison is of data bytes, not Finder tags or other metadata. Roots, file paths and hashes stay in memory. APFS files may share blocks; sizes describe the files, not space reclaimed.
+- **Review.** Nothing starts checked. The last unchecked copy cannot be selected. Each move names an unselected file to keep. Before moving a file, check both paths, exclusions and identities again, compare bytes directly and verify the full digest against the scan. If either file changed, disappeared or became unreadable, skip the move. Only `FileRemover` moves files, only to the Trash, within the selected root. Exclusion changes clear the review. Cleanup History records summaries only.
 
 ## Disk map
 

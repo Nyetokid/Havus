@@ -2,7 +2,7 @@ import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
     case overview, systemJunk, developerJunk, projects, browserPrivacy, installers
-    case uninstaller, largeFiles, diskUsage, startupItems, history
+    case uninstaller, largeFiles, duplicates, diskUsage, startupItems, history
     /// Not a row in the list: the card at the foot of the sidebar opens it.
     case about
 
@@ -18,6 +18,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .installers: "Sisa Installer"
         case .uninstaller: "Hapus Aplikasi"
         case .largeFiles: "File Gede & Lama"
+        case .duplicates: "File Kembar"
         case .diskUsage: "Peta Disk"
         case .startupItems: "Jalan Otomatis"
         case .history: "Riwayat Pembersihan"
@@ -36,6 +37,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .installers: "Cek file DMG, PKG, MPKG, dan XIP di Unduhan"
         case .uninstaller: "Buang aplikasi sekalian sama file sisanya"
         case .largeFiles: "File yang makan tempat tapi jarang kamu buka"
+        case .duplicates: "Cari file dengan isi yang sama meski namanya beda"
         case .diskUsage: "Folder mana yang paling makan tempat"
         case .startupItems: "Program yang jalan sendiri di belakang layar"
         case .history: "Ringkasan pembersihan di Mac ini"
@@ -53,6 +55,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .installers: "shippingbox"
         case .uninstaller: "xmark.app"
         case .largeFiles: "doc.text.magnifyingglass"
+        case .duplicates: "doc.on.doc"
         case .diskUsage: "chart.pie"
         case .startupItems: "power"
         case .history: "clock.arrow.circlepath"
