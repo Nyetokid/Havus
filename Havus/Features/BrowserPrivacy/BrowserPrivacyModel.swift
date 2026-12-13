@@ -27,6 +27,7 @@ final class BrowserPrivacyModel {
     var lastCleanup: CleanupSummary?
     var topRow: WebBrowser?
     var expandedGuides: Set<WebBrowser> = []
+    @ObservationIgnored var history: CleanupHistory?
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var exclusions = ExclusionList()
     @ObservationIgnored private let scanner: BrowserCacheScanner
@@ -142,6 +143,7 @@ final class BrowserPrivacyModel {
     func clean() {
         let items = selectedItems
         guard phase == .results, !items.isEmpty else { return }
+        let record = history?.recorder(for: .browserPrivacy)
         phase = .cleaning
         let scanner = self.scanner
         let operation = self.operation
@@ -168,6 +170,7 @@ final class BrowserPrivacyModel {
             )
             if summary.trashedCount > 0 { removals += 1 }
             selection = []
+            record?(summary)
             lastCleanup = summary
             refreshRunning()
             phase = .results

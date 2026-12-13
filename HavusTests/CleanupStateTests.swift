@@ -39,17 +39,27 @@ struct CleanupStateTests {
 
     @Test func partialCleanupKeepsFailuresAndDoesNotPickUpNewFiles() async throws {
         let home = try Fixture()
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let history = CleanupHistory(defaults: defaults)
+        history.enabled = true
         try home.file("Library/Caches/Homebrew/one")
         try home.file("Library/Caches/Homebrew/two")
         let model = JunkCleanerModel(group: .developer, scanner: JunkScanner(home: home.url)) { url, method in
             #expect(method == .moveToTrash)
             if url.lastPathComponent == "two" { throw CocoaError(.fileWriteNoPermission) }
         }
+        model.history = history
         model.scan()
         try await waitUntil { model.phase == .results }
+        #expect(history.entries.isEmpty)
         try home.file("Library/Caches/Homebrew/new")
         model.clean()
         try await waitUntil { model.phase == .results }
+        #expect(history.entries.count == 1)
+        #expect(history.entries.first?.source == .developerJunk)
+        #expect(history.entries.first?.summary == model.lastCleanup)
         #expect(model.lastCleanup?.trashedCount == 1)
         #expect(model.lastCleanup?.failedCount == 1)
         #expect(model.removals == 1)
@@ -115,6 +125,44 @@ struct CleanupStateTests {
         model.filtersChanged()
         try await waitUntil { model.phase == .results }
         #expect(model.selection.isEmpty && model.files.isEmpty)
+    }
+
+    @Test func browserCleanupRecordsOnlyWorkStartedWhileEnabled() async throws {
+        let home = try Fixture()
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let history = CleanupHistory(defaults: defaults)
+        for profile in ["Default", "Profile 2", "Profile 3"] {
+            try home.file("Library/Caches/Google/Chrome/\(profile)/Cache/blob")
+        }
+        let model = BrowserPrivacyModel(
+            scanner: BrowserCacheScanner(home: home.url), locate: { $0 == .chrome ? home.url : nil },
+            runningCheck: { _ in false }, operation: { _, method in #expect(method == .moveToTrash) })
+        model.history = history
+        model.scan(hasFullDiskAccess: false)
+        try await waitUntil { model.phase == .results }
+        let items = try #require(model.rows.first?.items)
+        try #require(items.count == 3)
+        model.toggle(items[0])
+        model.clean()
+        history.enabled = true
+        try await waitUntil { model.phase == .results }
+        #expect(history.entries.isEmpty)
+
+        model.toggle(items[1])
+        model.clean()
+        history.clear()
+        try await waitUntil { model.phase == .results }
+        #expect(history.entries.isEmpty)
+
+        model.toggle(items[2])
+        model.clean()
+        try await waitUntil { model.phase == .results }
+        let saved = CleanupHistory(defaults: defaults).entries
+        #expect(saved.map(\.source) == [.browserPrivacy])
+        #expect(saved.first?.summary == CleanupSummary(trashedCount: 1, trashedBytes: items[2].size))
+        #expect(model.removals == 3)
     }
 
     @Test func browserReopenedAfterReviewIsSkipped() async throws {

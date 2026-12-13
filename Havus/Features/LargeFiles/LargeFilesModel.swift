@@ -58,6 +58,7 @@ final class LargeFilesModel {
 
     private let home: URL
     private let usesSpotlight: Bool
+    @ObservationIgnored var history: CleanupHistory?
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var exclusions = ExclusionList()
 
@@ -158,6 +159,7 @@ final class LargeFilesModel {
         guard phase == .results, !targets.isEmpty else { return }
         let home = self.home
         let exclusions = self.exclusions
+        let record = history?.recorder(for: .largeFiles)
         phase = .removing
 
         task = Task {
@@ -171,11 +173,10 @@ final class LargeFilesModel {
             if !removed.isEmpty {
                 removals += 1
             }
-            lastRemoval = RemovalSummary(
-                count: removed.count,
-                bytes: targets.filter { removed.contains($0.url) }.reduce(0) { $0 + $1.size },
-                failedCount: report.failures.count
-            )
+            let bytes = targets.filter { removed.contains($0.url) }.reduce(0) { $0 + $1.size }
+            let failed = report.failures.count
+            lastRemoval = RemovalSummary(count: removed.count, bytes: bytes, failedCount: failed)
+            record?(CleanupSummary(trashedCount: removed.count, trashedBytes: bytes, failedCount: failed))
             Log.removal.notice(
                 "Large files: moved \(removed.count) of \(targets.count) to the Trash, \(report.failures.count) failed")
             phase = .results

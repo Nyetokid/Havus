@@ -5,6 +5,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Cleanup History can keep the last 50 summaries on this Mac, without file names or paths. Recording is off by default.
 - Browser Privacy lets you move selected browser caches to the Trash after quitting the browser, separately from System Junk, and shows how to clear history, cookies and site data in the browser itself.
 
 ### Changed

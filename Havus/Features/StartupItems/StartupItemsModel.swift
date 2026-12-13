@@ -26,6 +26,7 @@ final class StartupItemsModel {
     private(set) var removals = 0
     var problem: StartupItemsProblem?
 
+    @ObservationIgnored var history: CleanupHistory?
     @ObservationIgnored private let catalog = LaunchAgentCatalog()
     @ObservationIgnored private let appCatalog = AppCatalog()
     @ObservationIgnored private let launchd = Launchd()
@@ -126,13 +127,21 @@ final class StartupItemsModel {
         let catalog = self.catalog
         let exclusions = self.exclusions
         lastRemoval = nil
+        let record = history?.recorder(for: .startupItems)
+        let recordSize = record != nil
 
         Task {
-            let report = await Background.run {
-                launchd.remove(
+            let (report, bytes) = await Background.run {
+                let bytes = recordSize ? DirectorySize.allocatedSize(of: agent.url) : 0
+                let report = launchd.remove(
                     agent, with: FileRemover(pathGuard: PathGuard(home: catalog.home, exclusions: exclusions)),
                     allowedRoot: catalog.folder)
+                return (report, bytes)
             }
+            record?(
+                CleanupSummary(
+                    trashedCount: report.removed.count,
+                    trashedBytes: report.removed.isEmpty ? 0 : bytes, failedCount: report.failures.count))
             if report.removed.contains(agent.url) {
                 agents.removeAll { $0.id == agent.id }
                 lastRemoval = agent.url.lastPathComponent

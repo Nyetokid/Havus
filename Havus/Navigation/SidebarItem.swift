@@ -1,7 +1,8 @@
 import SwiftUI
 
-enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
+enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
     case overview, systemJunk, developerJunk, browserPrivacy, uninstaller, largeFiles, diskUsage, startupItems
+    case history
     /// Not a row in the list: the card at the foot of the sidebar opens it.
     case about
 
@@ -17,6 +18,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .largeFiles: "File Gede & Lama"
         case .diskUsage: "Peta Disk"
         case .startupItems: "Jalan Otomatis"
+        case .history: "Riwayat Pembersihan"
         case .about: "Tentang Havus"
         }
     }
@@ -32,6 +34,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .largeFiles: "File yang makan tempat tapi jarang kamu buka"
         case .diskUsage: "Folder mana yang paling makan tempat"
         case .startupItems: "Program yang jalan sendiri di belakang layar"
+        case .history: "Ringkasan pembersihan di Mac ini"
         case .about: "Versi, janji, dan tautan Havus"
         }
     }
@@ -46,6 +49,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .largeFiles: "doc.text.magnifyingglass"
         case .diskUsage: "chart.pie"
         case .startupItems: "power"
+        case .history: "clock.arrow.circlepath"
         case .about: "info.circle"
         }
     }

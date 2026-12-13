@@ -60,6 +60,12 @@ Rules (`JunkRule`) are data, not code:
 
 When a more specific rule lives inside another rule's folder (for example `Library/Caches/Homebrew` inside `Library/Caches`), that folder appears only under the more specific rule, so nothing is counted twice.
 
+## Cleanup history
+
+Recording is off by default. The six tools that remove items share one `CleanupHistory` for the window. Each cleanup asks for a recorder before starting work. Turning recording off or clearing the history invalidates pending recorders. Turning it back on never records earlier work. Scans and empty results create no entries.
+
+`CleanupHistory.entries.v1` in local app preferences holds up to 50 entries, newest first. Each contains a local entry UUID, completion date, tool, counts, measured bytes moved to the Trash and deleted permanently, and whether Trash access failed. No file paths, names, browser profiles or raw errors are stored. The byte counts describe the items processed, not a change in free disk space. Clearing history removes only that preference, not files in the Trash. Turning recording off keeps existing entries. Neither the update check nor problem reports include the history.
+
 ## Browser privacy
 
 `BrowserCacheScanner` measures only known HTTP cache directories. [Chromium's macOS cache layout](https://chromium.googlesource.com/chromium/src.git/+/HEAD/docs/user_data_dir.md#user-cache-directory) mirrors profile directories under `Library/Caches`; Havus offers only `Cache` in `Default` and numbered profiles, never the profile itself. Firefox uses [HTTP cache v2](https://firefox-source-docs.mozilla.org/networking/cache2/doc.html) (`cache2`). Safari's sandboxed `WebKitCache` is offered only with Full Disk Access. Missing paths are not searched for elsewhere. These caches contain downloaded resources the browser can fetch again, not offline site storage.
