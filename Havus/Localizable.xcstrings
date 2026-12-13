@@ -1951,12 +1951,12 @@
         }
       }
     },
-    "Di Firefox, pakai panduan di bawah buat riwayat dan data situs. Riwayat disimpan bareng penanda." : {
+    "Di Firefox, riwayat kunjungan disimpan bareng penanda. Buat menghapus riwayat kunjungan atau data situs, ikuti panduan di bawah." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use the guide below for Firefox history and site data. Firefox stores history and bookmarks together."
+            "value" : "Firefox stores browsing history and bookmarks together. To clear browsing history or site data, follow the guide below."
           }
         }
       }
@@ -4824,6 +4824,16 @@
         }
       }
     },
+    "Riwayat formulir dan pencarian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form and search history"
+          }
+        }
+      }
+    },
     "Riwayat nggak bisa memulihkan file. Buka Tong Sampah di Finder, klik kanan file yang masih ada, lalu pilih Kembalikan." : {
       "localizations" : {
         "en" : {
@@ -4900,6 +4910,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System Junk"
+          }
+        }
+      }
+    },
+    "Saran dari riwayat formulir dan pencarian Firefox bisa hilang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firefox may stop suggesting past form entries and searches."
           }
         }
       }

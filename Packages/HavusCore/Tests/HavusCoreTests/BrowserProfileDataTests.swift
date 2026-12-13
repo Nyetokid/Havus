@@ -19,7 +19,7 @@ struct BrowserProfileDataTests {
             let profile = "\(root)/Profile 4"
             for path in [
                 "Preferences", "Bookmarks", "Login Data", "Web Data", "Extensions/file", "Local Storage/file",
-                "Cache/file",
+                "Cache/file", "formhistory.sqlite",
             ] {
                 try home.makeFile("\(profile)/\(path)")
             }
@@ -56,12 +56,37 @@ struct BrowserProfileDataTests {
             try home.makeFile("\(firefox)/\(path)")
         }
         let cookies = try home.makeFile("\(firefox)/cookies.sqlite")
+        let forms = try home.makeFile("\(firefox)/formhistory.sqlite")
+        try home.makeFile("Library/Application Support/Firefox/Profiles/unmarked/formhistory.sqlite")
         try home.makeFile("Library/Safari/History.db")
         try home.makeFile("Library/Application Support/com.apple.Safari/Default/History")
         let items = scanner.scan(.firefox, hasFullDiskAccess: false, excluding: ExclusionList()).items
-        #expect(items.map(\.url) == [cookies])
-        #expect(items.map(\.kind) == [.cookies])
+        #expect(items.map(\.url) == [forms, cookies])
+        #expect(items.map(\.kind) == [.formHistory, .cookies])
         #expect(scanner.scan(.safari, hasFullDiskAccess: true, excluding: ExclusionList()).items.isEmpty)
+    }
+
+    @Test func firefoxFormHistoryMustStillBeSafeAtConfirmation() throws {
+        let home = try TemporaryHome()
+        let scanner = BrowserCacheScanner(home: home.url)
+        let profile = "Library/Application Support/Firefox/Profiles/work.default"
+        try home.makeFile("\(profile)/prefs.js")
+        let file = try home.makeFile("\(profile)/formhistory.sqlite")
+        let item = try #require(
+            scanner.scan(.firefox, hasFullDiskAccess: false, excluding: ExclusionList()).items.first)
+        let operation: FileRemover.Operation = { _, _ in Issue.record("Moved blocked form history") }
+        let list = ExclusionList([file])
+        #expect(scanner.scan(.firefox, hasFullDiskAccess: false, excluding: list).items.isEmpty)
+        #expect(scanner.moveResult(item, excluding: list, isRunning: { _ in false }, operation: operation) == .blocked)
+        #expect(
+            scanner.moveResult(item, excluding: ExclusionList(), isRunning: { $0 == .firefox }, operation: operation)
+                == .running)
+        try home.makeFile("\(profile)/formhistory.sqlite-wal")
+        let result = scanner.scan(.firefox, hasFullDiskAccess: false, excluding: ExclusionList())
+        #expect(result.hasSkippedData && result.items.isEmpty)
+        #expect(
+            scanner.moveResult(item, excluding: ExclusionList(), isRunning: { _ in false }, operation: operation)
+                == .changed)
     }
 
     @Test(arguments: ["-wal", "-shm", "-journal"])

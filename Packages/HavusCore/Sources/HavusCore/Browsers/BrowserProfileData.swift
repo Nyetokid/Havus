@@ -23,6 +23,9 @@ enum BrowserProfileData {
         switch kind {
         case .history where browser != .firefox:
             return try database(profile.appending(component: "History", directoryHint: .notDirectory), exclusions)
+        case .formHistory where browser == .firefox:
+            return try database(
+                profile.appending(component: "formhistory.sqlite", directoryHint: .notDirectory), exclusions)
         case .cookies:
             if browser == .firefox {
                 return try database(

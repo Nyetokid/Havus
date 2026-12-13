@@ -701,6 +701,35 @@ struct CleanupStateTests {
         #expect(model.selection.isEmpty && model.issues.isEmpty && model.availableSize == 0)
     }
 
+    @Test func firefoxFormHistoryIsOptInPerProfile() async throws {
+        let home = try Fixture()
+        let root = "Library/Application Support/Firefox/Profiles"
+        for profile in ["personal.default", "work.default"] {
+            for file in ["prefs.js", "cookies.sqlite", "formhistory.sqlite", "places.sqlite"] {
+                try home.file("\(root)/\(profile)/\(file)")
+            }
+        }
+        let expected = home.url.appending(path: "\(root)/work.default/formhistory.sqlite")
+        let model = BrowserPrivacyModel(
+            scanner: BrowserCacheScanner(home: home.url), locate: { $0 == .firefox ? home.url : nil },
+            runningCheck: { _ in false },
+            operation: { url, method in
+                #expect(method == .moveToTrash)
+                #expect(url == expected)
+            })
+        model.scan(hasFullDiskAccess: false)
+        try await waitUntil { model.phase == .results }
+        let items = try #require(model.rows.first?.items)
+        #expect(model.selection.isEmpty)
+        #expect(Set(items.map(\.reviewTitle)).count == 4)
+        let forms = try #require(items.first { $0.profile == "work.default" && $0.kind == .formHistory })
+        model.toggle(forms)
+        model.clean()
+        try await waitUntil { model.phase == .results }
+        #expect(model.cleared == [forms.id])
+        #expect(model.lastCleanup == CleanupSummary(trashedCount: 1, trashedBytes: forms.size))
+    }
+
     @Test func browserReopenedAfterReviewIsSkipped() async throws {
         let home = try Fixture()
         try home.file("Library/Caches/Google/Chrome/Default/Cache/blob")

@@ -65,7 +65,7 @@ public enum WebBrowser: String, CaseIterable, Sendable, Identifiable {
 }
 
 public struct BrowserCacheScanner: Sendable {
-    public enum Kind: Sendable { case cache, history, cookies, siteData }
+    public enum Kind: Sendable { case cache, history, formHistory, cookies, siteData }
 
     public struct Item: Identifiable, Sendable {
         public let browser: WebBrowser
@@ -152,13 +152,14 @@ public struct BrowserCacheScanner: Sendable {
     ) {
         do {
             guard try isDirectory(root) else { return }
+            let kinds: [Kind] = browser == .firefox ? [.formHistory, .cookies] : [.history, .cookies, .siteData]
             let names = try FileManager.default.contentsOfDirectory(atPath: root.path).filter(browser.acceptsProfile)
             for name in names.sorted() {
                 let profile = root.appending(component: name, directoryHint: .isDirectory)
                 guard !exclusions.covers(profile) else { continue }
                 do {
                     guard try isDirectory(profile) else { continue }
-                    for kind in [Kind.history, .cookies, .siteData] {
+                    for kind in kinds {
                         if Task.isCancelled { return }
                         do {
                             if let snapshot = try BrowserProfileData.inspect(

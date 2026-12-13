@@ -149,11 +149,14 @@ extension CleanupStateTests {
         for file in ["Preferences", "History", "Cookies", "IndexedDB/https_example.test_0.indexeddb.leveldb/CURRENT"] {
             try home.file("Library/Application Support/Google/Chrome/Default/\(file)")
         }
+        for file in ["prefs.js", "formhistory.sqlite", "cookies.sqlite"] {
+            try home.file("Library/Application Support/Firefox/Profiles/example.default-release/\(file)")
+        }
         browser.scan(hasFullDiskAccess: false)
         try await waitUntil { browser.phase == .results }
-        let data = try #require(browser.rows.first?.items)
-        try #require(data.count == 3 && browser.selection.isEmpty)
-        #expect(Set(data.map(\.reviewTitle)).count == 3)
+        let data = browser.rows.flatMap(\.items)
+        try #require(data.count == 5 && browser.selection.isEmpty)
+        #expect(Set(data.map(\.reviewTitle)).count == 5)
         for item in data { browser.toggle(item) }
         browser.expandedGuides = [.chrome]
         for language in ["id", "en"] {
