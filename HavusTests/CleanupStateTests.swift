@@ -245,6 +245,46 @@ struct CleanupStateTests {
         #expect(model.selectedSize == 0)
     }
 
+    @Test func largeFileTotalsFollowSelectionExclusionsAndChangedFiles() async throws {
+        let home = try Fixture()
+        try home.file("Downloads/first", bytes: 51_000_000)
+        try home.file("Downloads/second", bytes: 52_000_000)
+        let model = LargeFilesModel(home: home.url, usesSpotlight: false)
+        model.filters.minimumSize = .mb50
+        model.search()
+        try await waitUntil { model.phase == .results }
+        try #require(model.files.count == 2)
+        let first = model.files[0]
+        let second = model.files[1]
+        #expect(model.totalSize == first.size + second.size)
+        model.toggle(first)
+        model.toggle(second)
+        #expect(model.selectedSize == model.totalSize)
+        model.toggle(first)
+        #expect(model.selectedSize == second.size)
+        model.clearSelection()
+        #expect(model.selection.isEmpty && model.selectedSize == 0)
+        model.toggle(first)
+        model.toggle(second)
+        model.topFile = first.id
+        model.setExclusions(ExclusionList([first.url]))
+        model.toggle(first)
+        #expect(model.topFile == nil && model.results.urls == [second.url])
+        #expect(model.results.index(of: second.url) == 0)
+        #expect(model.selectedSize == second.size && model.totalSize == second.size)
+        model.search()
+        try await waitUntil { model.phase == .results }
+        #expect(model.selectedFiles == [second])
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date(timeIntervalSince1970: 1_000)],
+            ofItemAtPath: second.url.path(percentEncoded: false))
+        model.search()
+        try await waitUntil { model.phase == .results }
+        #expect(model.files.count == 1 && model.selection.isEmpty)
+        model.toggle(second)
+        #expect(model.selection.isEmpty && model.selectedSize == 0)
+    }
+
     @Test func browserCleanupRecordsOnlyWorkStartedWhileEnabled() async throws {
         let home = try Fixture()
         let suite = UUID().uuidString

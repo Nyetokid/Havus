@@ -37,7 +37,7 @@ struct LargeFilesView: View {
         .onChange(of: model.filters) { model.filtersChanged() }
         .sheet(isPresented: $isConfirming) {
             SelectionReview(
-                title: Text("Pindahin \(model.selectedFiles.count) file ke Tong Sampah?"),
+                title: Text("Pindahin \(model.selection.count) file ke Tong Sampah?"),
                 entries: model.selectedFiles.map { file in
                     .init(
                         id: file.url, name: file.url.lastPathComponent,
@@ -134,7 +134,7 @@ struct LargeFilesView: View {
                 } else {
                     ReviewActions(
                         count: model.selection.count, busy: model.phase != .results,
-                        clear: { model.selection.removeAll() }
+                        clear: model.clearSelection
                     ) {
                         isConfirming = true
                     }
@@ -182,11 +182,13 @@ private struct LargeFileList: View {
                         .foregroundStyle(.secondary)
                 }
             } content: {
-                ForEach(Array(model.files.enumerated()), id: \.element.id) { index, file in
-                    if index > 0 {
-                        RowDivider(inset: Design.Column.checkbox + Design.Column.icon + 2 * Design.Spacing.m)
-                    }
+                ForEach(model.files) { file in
                     LargeFileRow(file: file, isSelected: model.selection.contains(file.id)) { model.toggle(file) }
+                        .overlay(alignment: .top) {
+                            if file.id != model.files.first?.id {
+                                RowDivider(inset: Design.Column.checkbox + Design.Column.icon + 2 * Design.Spacing.m)
+                            }
+                        }
                         .rowHighlight(highlighted == file.id)
                         .onTapGesture {
                             highlighted = file.id
@@ -215,17 +217,15 @@ private struct LargeFileList: View {
             .onKeyPress(.downArrow) { move(by: 1, proxy: proxy) }
             .onKeyPress(.upArrow) { move(by: -1, proxy: proxy) }
         }
-        .quickLookPreview($previewURL, in: model.files.map(\.url))
+        .quickLookPreview($previewURL, in: model.results.urls)
         // Quick Look's own arrow keys go through the list too, and the highlight follows.
         .onChange(of: previewURL) { _, url in
-            if let url, let file = model.files.first(where: { $0.url == url }) {
-                highlighted = file.id
-            }
+            if let url, model.results[url] != nil { highlighted = url }
         }
     }
 
     private var highlightedFile: LargeFile? {
-        model.files.first { $0.id == highlighted }
+        highlighted.flatMap { model.results[$0] }
     }
 
     private func preview(_ file: LargeFile) {
@@ -235,7 +235,7 @@ private struct LargeFileList: View {
 
     private func move(by offset: Int, proxy: ScrollViewProxy) -> KeyPress.Result {
         guard !model.files.isEmpty else { return .ignored }
-        let current = model.files.firstIndex { $0.id == highlighted }
+        let current = highlighted.flatMap { model.results.index(of: $0) }
         let next = current.map { min(max($0 + offset, 0), model.files.count - 1) } ?? 0
         let id = model.files[next].id
         highlighted = id
