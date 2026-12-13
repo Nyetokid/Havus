@@ -39,6 +39,44 @@
         }
       }
     },
+    "%@ %lld item dilewati. Cek pilihanmu sebelum mencoba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %#@skipped@"
+          },
+          "substitutions" : {
+            "skipped" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg item was skipped. Review your selection before trying again."
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg items were skipped. Review your selection before trying again."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$lld item dilewati. Cek pilihanmu sebelum mencoba lagi."
+          }
+        }
+      }
+    },
     "%@ bakal dipindah ke Tong Sampah" : {
       "localizations" : {
         "en" : {
@@ -4464,6 +4502,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select All"
+          }
+        }
+      }
+    },
+    "Pilihan berubah. Havus nggak memindahkan aplikasi atau datanya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your selection changed. Havus didn’t move the app or its data."
           }
         }
       }

@@ -9,8 +9,9 @@ struct UninstallOutcome: Equatable {
     let removedLeftovers: Int
     let bytes: Int64
     let failedCount: Int
-    /// macOS refused to move the app bundle itself.
+    /// The app was requested but didn't move. Its data must stay in place.
     let appBlocked: Bool
+    let reviewChanged: Bool
 }
 
 @MainActor
@@ -19,9 +20,10 @@ final class UninstallerModel: ReviewOwner {
     let reviewLink = ReviewLink()
 
     func invalidate(_ paths: RemovedPaths) {
+        revokePending(where: paths.overlaps)
         leftovers.removeAll { paths.overlaps($0.url) }
         leftoverSelection.formIntersection(leftovers.map(\.id))
-        failedLeftovers.removeAll(where: paths.covers)
+        failedLeftovers.removeAll(where: paths.overlaps)
     }
 
     private(set) var apps: [InstalledApp] = []
@@ -61,6 +63,7 @@ final class UninstallerModel: ReviewOwner {
     @ObservationIgnored private var appsTask: Task<Void, Never>?
     @ObservationIgnored private var leftoverTask: Task<Void, Never>?
     @ObservationIgnored private var exclusions = ExclusionList()
+    @ObservationIgnored private var pendingRemoval: OSAllocatedUnfairLock<Set<URL>>?
     /// An app to select once the list is loaded, asked for by ``show(_:)``.
     @ObservationIgnored private var appToShow: InstalledApp?
     /// Apps whose size is being measured, so reading the list again doesn't measure them twice.
@@ -209,9 +212,18 @@ final class UninstallerModel: ReviewOwner {
         }
     }
 
+    /// A revoked target stays out of this batch even if the exclusion is removed again.
+    private func revokePending(where blocks: (URL) -> Bool) {
+        guard let pendingRemoval else { return }
+        // Resolve exclusion paths outside the lock. Only the main actor changes the set.
+        let revoked = pendingRemoval.withLock { $0 }.filter(blocks)
+        pendingRemoval.withLock { $0.subtract(revoked) }
+    }
+
     /// Finding and removing use `list` from now on, and leftovers it blocks go away right away.
     func setExclusions(_ list: ExclusionList) {
         guard list != exclusions else { return }
+        revokePending(where: list.blocks)
         exclusions = list
         failedLeftovers.removeAll(where: list.blocks)
         leftovers.removeAll { list.blocks($0.url) }
@@ -249,8 +261,13 @@ final class UninstallerModel: ReviewOwner {
         guard canRemove, let app = selectedApp else { return }
         guard !includesApp || !isSelectedAppExcluded else { return }
         let appTargets = includesApp ? [app.url] : []
-        let operation = self.operation
         let leftoverTargets = selectedLeftovers
+        let approved = OSAllocatedUnfairLock(initialState: Set(appTargets + leftoverTargets.map(\.url)))
+        pendingRemoval = approved
+        let operation: FileRemover.Operation = { [operation = self.operation] url, method in
+            guard approved.withLock({ $0.contains(url) }) else { throw CancellationError() }
+            try operation(url, method)
+        }
         let appSize = sizes[app.id] ?? 0
         let appRoots = catalog.searchRoots
         let finder = self.finder
@@ -268,8 +285,11 @@ final class UninstallerModel: ReviewOwner {
                 return (app, finder.remove(mayRemoveData ? leftoverTargets : [], with: remover))
             }.value
 
+            pendingRemoval = nil
+            let remaining = approved.withLock { $0 }
             let removedApp = !appReport.removed.isEmpty
-            failedLeftovers = leftoverReport.failures.map(\.url)
+            failedLeftovers = leftoverReport.failures.map(\.url).filter(remaining.contains)
+            let reviewChanged = (appReport.failures + leftoverReport.failures).contains { !remaining.contains($0.url) }
             let removedLeftoverURLs = Set(leftoverReport.removed)
             Log.removal.notice(
                 "Uninstaller: \(app.bundleIdentifier, privacy: .private(mask: .hash)): app moved to the Trash: \(removedApp ? "yes" : appTargets.isEmpty ? "not chosen" : "no", privacy: .public), leftovers moved: \(removedLeftoverURLs.count) of \(leftoverTargets.count), \(appReport.failures.count + leftoverReport.failures.count) failed"
@@ -284,7 +304,7 @@ final class UninstallerModel: ReviewOwner {
             } else {
                 // A reset or a failed uninstall leaves the app here. Keep its remaining files in view.
                 leftovers.removeAll { removedLeftoverURLs.contains($0.url) }
-                includesApp = !appReport.failures.isEmpty && !isSelectedAppExcluded
+                includesApp = !appReport.failures.isEmpty && remaining.contains(app.url) && !isSelectedAppExcluded
             }
             if removedApp || !removedLeftoverURLs.isEmpty {
                 reviewLink.publish(appReport.removed + leftoverReport.removed)
@@ -304,7 +324,8 @@ final class UninstallerModel: ReviewOwner {
                 removedLeftovers: removedLeftoverURLs.count,
                 bytes: bytes,
                 failedCount: failed,
-                appBlocked: !appReport.failures.isEmpty
+                appBlocked: !appReport.failures.isEmpty,
+                reviewChanged: reviewChanged
             )
         }
     }
