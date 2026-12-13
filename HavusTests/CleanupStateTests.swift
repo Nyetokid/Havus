@@ -322,6 +322,73 @@ struct CleanupStateTests {
         #expect(model.selection.isEmpty && model.selectedSize == 0)
     }
 
+    @Test func installerReviewIsOptInAndCannotKeepHiddenSelections() async throws {
+        let home = try Fixture()
+        try home.file("Downloads/Tool.pkg")
+        try home.file("Downloads/Personal.dmg")
+        let model = InstallerModel(scanner: InstallerScanner(home: home.url, attachedImages: { nil })) { _, _ in
+            Issue.record("Review must not move files")
+        }
+        model.scan(at: Date(timeIntervalSinceNow: 10 * 86_400))
+        try await waitUntil { model.phase == .results }
+        #expect(model.age == .month && model.visible.isEmpty)
+        model.setAge(.week)
+        let pkg = try #require(model.visible.first { $0.url.pathExtension == "pkg" })
+        let image = try #require(model.visible.first { $0.url.pathExtension == "dmg" })
+        model.toggle(image)
+        #expect(model.selection.isEmpty && model.availableSize == pkg.size)
+        model.toggle(pkg)
+        model.scan()
+        model.cancel()
+        #expect(model.phase == .results && model.selected == [pkg])
+        model.setAge(.quarter)
+        model.setAge(.all)
+        #expect(model.selection.isEmpty && model.visible.count == 2)
+        model.toggle(pkg)
+        model.setExclusions(ExclusionList([pkg.url]))
+        model.toggle(pkg)
+        model.clean()
+        #expect(model.selected.isEmpty && model.selection.isEmpty)
+        #expect(model.removals == 0 && model.lastCleanup == nil)
+    }
+
+    @Test func installerCleanupSkipsChangesAndRecordsOnlyActualMoves() async throws {
+        let home = try Fixture()
+        try home.file("Downloads/Tool.pkg")
+        try home.file("Downloads/Changed.xip")
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let history = CleanupHistory(defaults: defaults)
+        history.enabled = true
+        let model = InstallerModel(scanner: InstallerScanner(home: home.url, attachedImages: { [] })) { url, method in
+            #expect(url.lastPathComponent == "Tool.pkg" && method == .moveToTrash)
+        }
+        model.history = history
+        model.setAge(.all)
+        model.scan()
+        try await waitUntil { model.phase == .results }
+        try #require(model.visible.count == 2)
+        for item in model.visible { model.toggle(item) }
+        try home.file("Downloads/Changed.xip", bytes: 16_384)
+        try home.file("Downloads/Later.pkg")
+        model.clean()
+        try await waitUntil { model.phase == .results }
+        #expect(model.lastCleanup?.trashedCount == 1 && model.lastCleanup?.failedCount == 1)
+        #expect(model.removals == 1 && model.selection.isEmpty)
+        #expect(model.visible.map(\.url.lastPathComponent) == ["Changed.xip"])
+        #expect(history.entries.map(\.source) == [.installers])
+        #expect(history.entries.first?.summary == model.lastCleanup)
+        let stale = try #require(model.visible.first)
+        model.toggle(stale)
+        #expect(model.selection.isEmpty && model.availableSize == 0)
+        model.scan()
+        try await waitUntil { model.phase == .results }
+        #expect(model.skipped.isEmpty && model.selection.isEmpty)
+        model.toggle(stale)
+        #expect(model.selection.isEmpty)
+    }
+
     @Test func browserCleanupRecordsOnlyWorkStartedWhileEnabled() async throws {
         let home = try Fixture()
         let suite = UUID().uuidString

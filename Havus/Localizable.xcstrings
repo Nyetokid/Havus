@@ -699,6 +699,16 @@
         }
       }
     },
+    "Ada file yang dilewati. Pindai ulang kalau file berubah atau masih dipakai." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some files were skipped. Scan again if files have changed or are still in use."
+          }
+        }
+      }
+    },
     "Ada lokasi cache yang nggak bisa dibaca." : {
       "localizations" : {
         "en" : {
@@ -1611,6 +1621,26 @@
         }
       }
     },
+    "Cek dulu isinya, terutama file DMG yang bisa berisi data pribadi. Cuma file yang kamu pilih yang masuk Tong Sampah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the contents first, especially disk images that might hold personal data. Only the files you selected will move to the Trash."
+          }
+        }
+      }
+    },
+    "Cek file DMG, PKG, MPKG, dan XIP di Unduhan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review DMG, PKG, MPKG and XIP files in Downloads"
+          }
+        }
+      }
+    },
     "Cek koneksi internet kamu, lalu coba lagi nanti." : {
       "localizations" : {
         "en" : {
@@ -1841,6 +1871,16 @@
         }
       }
     },
+    "Dihitung dari tanggal terbaru saat file dibuat, ditambahkan ke Unduhan, atau diubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age is based on the most recent of three dates: created, added to Downloads or modified."
+          }
+        }
+      }
+    },
     "Dikecualiin" : {
       "localizations" : {
         "en" : {
@@ -1917,6 +1957,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scanned separately from system and developer junk"
+          }
+        }
+      }
+    },
+    "Ditambah atau diubah %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added or modified %@"
           }
         }
       }
@@ -2412,6 +2462,16 @@
         }
       }
     },
+    "Havus cuma ngecek file langsung di folder Unduhan, bukan di subfolder. Belum tentu semuanya installer, jadi cek dulu sebelum memilih." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus checks files in Downloads, not its subfolders. Some might not be installers, so review them before you choose."
+          }
+        }
+      }
+    },
     "Havus cuma nunjukin yang bisa dibersihin. Nggak ada yang dihapus tanpa persetujuan kamu." : {
       "localizations" : {
         "en" : {
@@ -2708,6 +2768,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exclude"
+          }
+        }
+      }
+    },
+    "Keluarkan disk image di Finder, lalu pindai ulang. DMG yang statusnya nggak jelas juga dilewati." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eject mounted disk images in Finder, then scan again. Havus also skips DMGs when it can’t check whether they’re mounted."
           }
         }
       }
@@ -3104,6 +3174,16 @@
         }
       }
     },
+    "Masih butuh installer lama?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still need those old installers?"
+          }
+        }
+      }
+    },
     "Masih jalan" : {
       "localizations" : {
         "en" : {
@@ -3214,6 +3294,36 @@
         }
       }
     },
+    "Minimal 30 hari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At Least 30 Days"
+          }
+        }
+      }
+    },
+    "Minimal 7 hari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At Least 7 Days"
+          }
+        }
+      }
+    },
+    "Minimal 90 hari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At Least 90 Days"
+          }
+        }
+      }
+    },
     "Minimal %@" : {
       "localizations" : {
         "en" : {
@@ -3310,6 +3420,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No matches"
+          }
+        }
+      }
+    },
+    "Nggak ada yang cocok. Coba turunin umur minimal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matches. Try lowering the minimum age."
           }
         }
       }
@@ -4076,6 +4196,16 @@
         }
       }
     },
+    "Semua umur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any Age"
+          }
+        }
+      }
+    },
     "Semua yang dihapus masuk Tong Sampah dulu, kecuali isi Tong Sampah yang sengaja kamu kosongin." : {
       "localizations" : {
         "en" : {
@@ -4146,6 +4276,16 @@
         }
       }
     },
+    "Sisa Installer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old Installers"
+          }
+        }
+      }
+    },
     "Sisa build dan cache tool ngoding yang bisa dibikin ulang" : {
       "localizations" : {
         "en" : {
@@ -4212,6 +4352,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a file or folder"
+          }
+        }
+      }
+    },
+    "Status nggak diketahui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown status"
+          }
+        }
+      }
+    },
+    "Tampilkan %@ di Finder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@ in Finder"
           }
         }
       }
@@ -4392,6 +4552,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimum size"
+          }
+        }
+      }
+    },
+    "Umur minimal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum Age"
+          }
+        }
+      }
+    },
+    "Unduhan nggak bisa dibaca sepenuhnya. Cek akses Havus ke folder Unduhan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus couldn’t read all of Downloads. Check its access to the Downloads folder."
           }
         }
       }

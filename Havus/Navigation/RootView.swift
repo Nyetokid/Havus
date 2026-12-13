@@ -12,6 +12,7 @@ struct RootView: View {
     @State private var systemJunk = JunkCleanerModel(group: .system)
     @State private var developerJunk = JunkCleanerModel(group: .developer)
     @State private var browserPrivacy = BrowserPrivacyModel()
+    @State private var installers = InstallerModel()
     @State private var uninstaller = UninstallerModel()
     @State private var largeFiles = LargeFilesModel()
     @State private var diskUsage = DiskUsageModel()
@@ -29,6 +30,7 @@ struct RootView: View {
                     row(.systemJunk, badge: systemJunk.badge)
                     row(.developerJunk, badge: developerJunk.badge)
                     row(.browserPrivacy, badge: browserPrivacy.badge)
+                    row(.installers)
                 }
                 Section("Kelola") {
                     row(.uninstaller)
@@ -64,6 +66,7 @@ struct RootView: View {
             systemJunk.history = history
             developerJunk.history = history
             browserPrivacy.history = history
+            installers.history = history
             largeFiles.history = history
             uninstaller.history = history
             startupItems.history = history
@@ -84,6 +87,7 @@ struct RootView: View {
             systemJunk.setExclusions(list)
             developerJunk.setExclusions(list)
             browserPrivacy.setExclusions(list)
+            installers.setExclusions(list)
             uninstaller.setExclusions(list)
             largeFiles.setExclusions(list)
             diskUsage.setExclusions(list)
@@ -92,7 +96,7 @@ struct RootView: View {
         // A disk map from before a cleanup may still show what it removed, and Peta Disk says so.
         .onChange(
             of: systemJunk.removals + developerJunk.removals + largeFiles.removals + uninstaller.removals
-                + browserPrivacy.removals + startupItems.removals
+                + browserPrivacy.removals + startupItems.removals + installers.removals
         ) {
             diskUsage.noteRemoval()
         }
@@ -138,8 +142,8 @@ struct RootView: View {
             OverviewView(
                 tools: OverviewTools(
                     systemJunk: systemJunk, developerJunk: developerJunk, browserPrivacy: browserPrivacy,
-                    uninstaller: uninstaller,
-                    largeFiles: largeFiles, diskUsage: diskUsage, startupItems: startupItems, history: history)
+                    installers: installers, uninstaller: uninstaller, largeFiles: largeFiles, diskUsage: diskUsage,
+                    startupItems: startupItems, history: history)
             ) { selection = $0 }
         case .systemJunk:
             JunkCleanerView(model: systemJunk, page: .systemJunk)
@@ -147,6 +151,8 @@ struct RootView: View {
             JunkCleanerView(model: developerJunk, page: .developerJunk)
         case .browserPrivacy:
             BrowserPrivacyView(model: browserPrivacy)
+        case .installers:
+            InstallerView(model: installers)
         case .uninstaller:
             UninstallerView(model: uninstaller)
         case .largeFiles:

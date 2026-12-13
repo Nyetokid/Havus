@@ -5,6 +5,7 @@ struct OverviewTools {
     let systemJunk: JunkCleanerModel
     let developerJunk: JunkCleanerModel
     let browserPrivacy: BrowserPrivacyModel
+    let installers: InstallerModel
     let uninstaller: UninstallerModel
     let largeFiles: LargeFilesModel
     let diskUsage: DiskUsageModel
@@ -34,6 +35,8 @@ struct OverviewView: View {
                         junkRow(.developerJunk, tools.developerJunk)
                         Divider()
                         cleaner(.browserPrivacy, caption: browserCaption, status: browserStatus)
+                        Divider()
+                        cleaner(.installers, caption: Text(SidebarItem.installers.subtitle), status: installerStatus)
                     }
                     .card(padding: 0)
                 }
@@ -221,6 +224,19 @@ struct OverviewView: View {
             if model.inUseSize > 0 { return .info(Text("Lagi dipakai")) }
             if model.rows.contains(where: \.unreadable) { return .info(Text("Belum lengkap")) }
             return .info(Text("Nggak ada cache yang bisa dipilih."))
+        }
+    }
+
+    private var installerStatus: ToolStatus {
+        let model = tools.installers
+        switch model.phase {
+        case .idle: return .info(Text("Belum dipindai"))
+        case .scanning: return .busy(Text("Lagi dipindai…"))
+        case .cleaning: return .busy(Text("Lagi dibersihin…"))
+        case .results:
+            if model.incomplete { return .info(Text("Belum lengkap")) }
+            if model.visible.isEmpty { return .info(Text("Nggak ada yang cocok")) }
+            return .found(Text("\(Format.bytes(model.availableSize)) bisa dipilih"))
         }
     }
 
