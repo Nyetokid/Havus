@@ -26,8 +26,11 @@ struct OverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Design.Spacing.l) {
                 UpdateBanner()
-                DiskHero(disk: disk, system: tools.systemJunk, developer: tools.developerJunk) { open(.diskUsage) }
-                    .id(SidebarItem.overview)
+                DiskHero(disk: disk, system: tools.systemJunk, developer: tools.developerJunk) {
+                    tools.diskUsage.display = .insights
+                    open(.diskUsage)
+                }
+                .id(SidebarItem.overview)
                 FullDiskAccessBanner()
                 VStack(alignment: .leading, spacing: Design.Spacing.s) {
                     Text("Bersihin").font(.headline)
@@ -343,7 +346,7 @@ private struct DiskHero: View {
                         .font(Design.Typography.hero).monospacedDigit().fixedSize()
                     Text("\(Format.bytes(disk.usedBytes)) dari \(Format.bytes(disk.totalBytes)) terpakai")
                         .font(.callout).foregroundStyle(.secondary).monospacedDigit().fixedSize()
-                    Button("Lihat yang makan tempat", action: showDiskUsage).buttonStyle(.link).font(.callout)
+                    Button("Lihat rincian penyimpanan", action: showDiskUsage).buttonStyle(.link).font(.callout)
                 }
             }
         }

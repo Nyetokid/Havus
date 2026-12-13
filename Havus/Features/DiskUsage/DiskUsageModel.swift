@@ -15,6 +15,10 @@ final class DiskUsageModel {
         case idle, loading, scanning, results
     }
 
+    enum Display { case size, changes, insights }
+
+    var display: Display = .size
+    private(set) var insights: StorageInsights?
     private(set) var phase: Phase = .idle
     /// How far the scan of the home folder has got.
     private(set) var progress: DiskUsageScanner.Progress?
@@ -76,7 +80,8 @@ final class DiskUsageModel {
 
     private var latestMap: DiskUsageSnapshot? {
         guard let root, let mapDate else { return nil }
-        return DiskUsageSnapshot(root: root, date: mapDate, hadFullDiskAccess: mapHadFullDiskAccess)
+        return DiskUsageSnapshot(
+            root: root, date: mapDate, hadFullDiskAccess: mapHadFullDiskAccess, disk: insights?.disk)
     }
 
     var comparison: DiskUsageComparison? {
@@ -173,12 +178,13 @@ final class DiskUsageModel {
         }
         let start = Date.now
         task = Task {
-            let (root, restored) = await Background.run {
+            let (root, restored, disk) = await Background.run {
                 let root = scanner.scan(home, progress: report)
-                return (root, scanner.restoredPath(in: root, following: previous))
+                let disk = Task.isCancelled ? nil : try? DiskSpace.volume(containing: home)
+                return (root, scanner.restoredPath(in: root, following: previous), disk)
             }
             guard !Task.isCancelled else { return }
-            let snapshot = DiskUsageSnapshot(root: root, date: start, hadFullDiskAccess: hasFullDiskAccess)
+            let snapshot = DiskUsageSnapshot(root: root, date: start, hadFullDiskAccess: hasFullDiskAccess, disk: disk)
             previousMap = latestMap
             show(snapshot, restored: restored)
             Log.scan.notice(
@@ -228,6 +234,25 @@ final class DiskUsageModel {
         path.append(folder)
     }
 
+    /// Follow only retained folders in the current snapshot. Never initiate another scan from Insights.
+    func explore(_ source: StorageInsights.Source) {
+        guard source.canExplore, phase == .results, opening == nil, let root else { return }
+        var trail = [root]
+        let destination = source.id.pathComponents
+        var folder = root
+        while folder.id != source.id {
+            guard
+                let child = folder.children?.first(where: {
+                    $0.kind == .folder && $0.children != nil && destination.starts(with: $0.url.pathComponents)
+                })
+            else { return }
+            trail.append(child)
+            folder = child
+        }
+        path = trail
+        display = .size
+    }
+
     /// Goes back to the folder at `index` in ``path``.
     func goBack(to index: Int) {
         guard path.indices.contains(index), index < path.count - 1 else { return }
@@ -257,6 +282,7 @@ final class DiskUsageModel {
         }
         mapDate = snapshot.date
         mapHadFullDiskAccess = snapshot.hadFullDiskAccess
+        insights = StorageInsights(snapshot: snapshot)
         openedScans = [:]
         goneFolders = []
         phase = .results

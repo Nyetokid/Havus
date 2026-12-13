@@ -2,8 +2,8 @@ import Foundation
 
 /// A disk map kept between launches, so Peta Disk can show the last one right away instead of scanning again.
 ///
-/// The file holds what the map shows, the names and sizes of the items in it, and nothing else. A file that can't be
-/// read, one in another format, or a map of another folder counts as no map at all.
+/// The latest map can also hold volume capacity measured at scan time. A file that can't be read, one in
+/// another format, or a map of another folder counts as no map at all.
 public struct DiskUsageSnapshot: Sendable {
     /// The folder that was scanned, with everything the scan kept inside it.
     public let root: DiskUsageItem
@@ -12,7 +12,11 @@ public struct DiskUsageSnapshot: Sendable {
     /// Whether Full Disk Access was on during the scan. Without it, macOS kept some folders closed.
     public let hadFullDiskAccess: Bool
 
-    public init(root: DiskUsageItem, date: Date, hadFullDiskAccess: Bool) {
+    /// Older maps have no volume measurement. Never substitute a live reading for that historical value.
+    public let disk: DiskSpace?
+
+    public init(root: DiskUsageItem, date: Date, hadFullDiskAccess: Bool, disk: DiskSpace? = nil) {
+        self.disk = disk
         self.root = root
         self.date = date
         self.hadFullDiskAccess = hadFullDiskAccess
@@ -29,7 +33,7 @@ public struct DiskUsageSnapshot: Sendable {
         }
         let stored = Stored(
             format: Stored.currentFormat, folder: Self.path(of: root.url), date: date,
-            hadFullDiskAccess: hadFullDiskAccess, root: Node(root), earlier: earlier)
+            hadFullDiskAccess: hadFullDiskAccess, root: Node(root), disk: disk, earlier: earlier)
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
         let data = try encoder.encode(stored)
@@ -48,7 +52,8 @@ public struct DiskUsageSnapshot: Sendable {
             stored.format == Stored.currentFormat, stored.folder == path(of: folder)
         else { return nil }
         let latest = Self(
-            root: stored.root.item(at: folder), date: stored.date, hadFullDiskAccess: stored.hadFullDiskAccess)
+            root: stored.root.item(at: folder), date: stored.date, hadFullDiskAccess: stored.hadFullDiskAccess,
+            disk: stored.disk)
         let previous = stored.earlier.flatMap { earlier -> Self? in
             guard earlier.date < stored.date else { return nil }
             return Self(
@@ -72,6 +77,7 @@ private struct Stored: Codable {
     let date: Date
     let hadFullDiskAccess: Bool
     let root: Node
+    let disk: DiskSpace?
     /// Optional so a single-map file saved by an older Havus build remains a usable baseline.
     let earlier: Earlier?
 

@@ -879,6 +879,26 @@
         }
       }
     },
+    "Alat developer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Developer tools"
+          }
+        }
+      }
+    },
+    "Aplikasi di folder home" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps in your home folder"
+          }
+        }
+      }
+    },
     "Aplikasi" : {
       "localizations" : {
         "en" : {
@@ -1095,6 +1115,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not scanned yet"
+          }
+        }
+      }
+    },
+    "Belum terpetakan (perkiraan)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmapped (estimate)"
           }
         }
       }
@@ -1527,6 +1557,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caches and temporary data from CoreSimulator."
+          }
+        }
+      }
+    },
+    "Cache dan log" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches and logs"
           }
         }
       }
@@ -2371,6 +2411,16 @@
         }
       }
     },
+    "Dokumen dan media" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents and media"
+          }
+        }
+      }
+    },
     "Folder ini kosong." : {
       "localizations" : {
         "en" : {
@@ -2932,6 +2982,16 @@
         }
       }
     },
+    "Item lain di %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other items in %@"
+          }
+        }
+      }
+    },
     "Item lain, kayak aplikasi yang kebuka pas login, diatur di Pengaturan Sistem." : {
       "localizations" : {
         "en" : {
@@ -3068,6 +3128,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Groups: %lld"
+          }
+        }
+      }
+    },
+    "Kapasitas volume nggak tercatat di peta ini. Pindai lagi buat memperbaruinya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This map doesn’t include volume capacity. Scan again to update it."
+          }
+        }
+      }
+    },
+    "Kategori berdasarkan lokasi, bukan jenis file. Persentase dihitung dari ukuran yang terpetakan. Buka kategori buat melihat rinciannya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categories are based on location, not file type. Percentages refer to mapped space. Expand a category to see what’s included."
           }
         }
       }
@@ -3418,12 +3498,22 @@
         }
       }
     },
-    "Lihat yang makan tempat" : {
+    "Lainnya di folder home" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See What Takes Up Space"
+            "value" : "Other items in your home folder"
+          }
+        }
+      }
+    },
+    "Lihat rincian penyimpanan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Storage Insights"
           }
         }
       }
@@ -3670,6 +3760,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Thanks"
+          }
+        }
+      }
+    },
+    "Model dan cache AI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI models and caches"
           }
         }
       }
@@ -4446,6 +4546,26 @@
         }
       }
     },
+    "Rincian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insights"
+          }
+        }
+      }
+    },
+    "Rincian folder home" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home folder breakdown"
+          }
+        }
+      }
+    },
     "Ringkasan" : {
       "localizations" : {
         "en" : {
@@ -4622,6 +4742,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Welcome to Havus"
+          }
+        }
+      }
+    },
+    "Selisihnya bisa mencakup macOS, aplikasi di luar home, akun lain, dan folder yang nggak terbaca. Ini bukan perkiraan ruang yang bisa dibersihkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The difference can include macOS, apps outside your home folder, other accounts and unreadable folders. It’s not an estimate of space you can free up."
           }
         }
       }
@@ -4956,6 +5086,26 @@
         }
       }
     },
+    "Terpetakan di folder home" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapped in your home folder"
+          }
+        }
+      }
+    },
+    "Tersedia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available"
+          }
+        }
+      }
+    },
     "Tinjau pilihan…" : {
       "localizations" : {
         "en" : {
@@ -5076,6 +5226,16 @@
         }
       }
     },
+    "Ukuran di peta melebihi pemakaian volume. File APFS bisa berbagi ruang, jadi Havus nggak menaksir selisihnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map adds up to more than the volume reports as used. APFS files can share space, so Havus won’t estimate the difference."
+          }
+        }
+      }
+    },
     "Ukuran minimal" : {
       "localizations" : {
         "en" : {
@@ -5092,6 +5252,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimum Age"
+          }
+        }
+      }
+    },
+    "Unduhan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads"
           }
         }
       }

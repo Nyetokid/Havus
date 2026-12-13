@@ -363,6 +363,38 @@ struct CleanupStateTests {
         #expect(!reopened.saveFailed)
     }
 
+    @Test func storageInsightsUseTheSavedHomeMapEvenInsideANestedFolder() async throws {
+        let home = try Fixture()
+        let storage = try Fixture()
+        let file = storage.url.appending(path: "DiskMap.plist")
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        try home.file("Library/Developer/Xcode/build")
+        try home.file("Downloads/video")
+        let root = DiskUsageScanner(detailThreshold: 0).scan(home.url)
+        let disk = DiskSpace(volumeName: "Local", totalBytes: 1_000_000, availableBytes: 300_000)
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        try DiskUsageSnapshot(root: root, date: date, hadFullDiskAccess: true, disk: disk).save(to: file)
+        let model = DiskUsageModel(savedMap: file, defaults: defaults, home: home.url)
+        model.display = .insights
+        model.showSavedMap()
+        try await waitUntil { model.phase == .results }
+        let insights = try #require(model.insights)
+        #expect(insights.disk == disk && insights.mappedBytes == root.bytes)
+        let source = try #require(insights.buckets.first { $0.id == .developer }?.sources.first)
+        try #require(source.canExplore)
+        try home.file("Library/Developer/new-file")
+        model.explore(source)
+        #expect(model.display == .size && model.current?.id == source.id)
+        #expect(model.path.suffix(2).map(\.name) == ["Library", "Developer"])
+        #expect(model.current?.bytes == source.bytes && model.openedScans.isEmpty)
+        #expect(model.insights?.mappedBytes == root.bytes && model.mapDate == date)
+        model.setKeepsPreviousMap(true)
+        await model.pendingSave?.value
+        #expect(DiskUsageSnapshot.load(from: file, of: home.url)?.disk == disk)
+    }
+
     @Test func duplicateSelectionKeepsOneCopyAndExclusionsInvalidateReview() async throws {
         let home = try Fixture()
         for name in ["a", "b", "c"] { try home.file("Files/\(name)") }

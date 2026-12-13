@@ -1,6 +1,6 @@
 import Foundation
 
-public struct DiskSpace: Sendable, Hashable {
+public struct DiskSpace: Sendable, Hashable, Codable {
     public let volumeName: String
     public let totalBytes: Int64
     /// Free space as Finder reports it, including purgeable space macOS reclaims on demand.
@@ -17,15 +17,24 @@ public struct DiskSpace: Sendable, Hashable {
 
     /// The startup disk. Blocking, but fast.
     public static func startupDisk() throws -> DiskSpace {
-        let values = try URL(filePath: "/").resourceValues(forKeys: [
+        try volume(containing: URL(filePath: "/"))
+    }
+
+    /// A home folder need not be on the startup volume. Missing capacity is not a full disk.
+    public static func volume(containing folder: URL) throws -> DiskSpace {
+        // Don't reuse cached URL resource values from an earlier scan.
+        let location = URL(filePath: folder.path(percentEncoded: false), directoryHint: .isDirectory)
+        let values = try location.resourceValues(forKeys: [
             .volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey,
             .volumeAvailableCapacityForImportantUsageKey,
         ])
+        guard let total = values.volumeTotalCapacity, total > 0,
+            let available = values.volumeAvailableCapacityForImportantUsage
+                ?? values.volumeAvailableCapacity.map(Int64.init),
+            available >= 0, available <= Int64(total)
+        else { throw CocoaError(.fileReadUnknown) }
         return DiskSpace(
-            volumeName: values.volumeLocalizedName ?? "Macintosh HD",
-            totalBytes: Int64(values.volumeTotalCapacity ?? 0),
-            availableBytes: values.volumeAvailableCapacityForImportantUsage
-                ?? Int64(values.volumeAvailableCapacity ?? 0)
-        )
+            volumeName: values.volumeLocalizedName ?? "Macintosh HD", totalBytes: Int64(total),
+            availableBytes: available)
     }
 }

@@ -23,7 +23,7 @@ The app speaks casual Indonesian and English, following your Mac's language. [Ri
 | **Uninstaller** (*Hapus Aplikasi*) | Removes an app together with its leftovers, or only the leftovers to "reset" it |
 | **Large & old files** (*File Gede & Lama*) | Finds big, rarely opened files using the Spotlight index, so it's fast. Use the arrow keys to highlight a file, Space for Quick Look, Return to select or deselect it, and ⌘Return to review your selection |
 | **Duplicate files** (*File Kembar*) | Compare file contents across local folders, preview copies with Quick Look and choose which ones to move to the Trash. At least one copy stays. File sizes are not a promise of space saved: APFS clones can share blocks |
-| **Disk map** (*Peta Disk*) | Shows which folders in your home folder take up the most space, biggest first. Click a folder to look inside. It opens with your last scan. **Changes** compares the last two scans, largest changes first. Only the latest map stays on your Mac between launches unless you opt to keep the previous one too. Nothing is removed here |
+| **Disk map** (*Peta Disk*) | Shows which folders in your home folder take up the most space, biggest first. Click a folder to look inside. It opens with your last scan. **Insights** groups your home folder by location and estimates how much of the volume’s used space the scan didn’t cover. **Changes** compares the last two scans, largest changes first. Only the latest map stays on your Mac between launches unless you opt to keep the previous one too. Nothing is removed here |
 | **Cleanup history** (*Riwayat Pembersihan*) | Optional, off by default. Keeps the last 50 cleanup summaries locally, with counts and sizes but no file names or paths. Clearing the history leaves the Trash alone |
 | **Startup items** (*Jalan Otomatis*) | Lists the launch agents in your Library with the app each belongs to. Turn one off, or move it to the Trash |
 
@@ -124,6 +124,8 @@ Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General P
 **Sisa Installer:** Cek file DMG, PKG, MPKG, dan XIP langsung di Unduhan. Awalnya yang tampil cuma file berumur minimal 30 hari, tanpa ada yang dipilih. Cek dulu di Finder karena DMG bisa berisi data pribadi. DMG yang lagi dipakai atau statusnya nggak diketahui nggak bisa dipilih di sini.
 
 **File Kembar:** Pilih satu atau beberapa folder lokal untuk mencari file dengan isi yang sama. Cek lewat Lihat Sekilas, lalu centang salinan yang mau dipindah ke Tong Sampah. Minimal satu salinan tetap disimpan. Ukuran file belum tentu sama dengan ruang yang bisa dikosongkan karena file di APFS bisa berbagi ruang.
+
+**Peta Disk → Rincian:** Lihat pemakaian ruang per kategori, lalu buka kategori untuk mengecek lokasi yang dihitung. Angka **Belum terpetakan** adalah perkiraan selisih antara pemakaian volume dan hasil pindai folder home, bukan jumlah sampah yang bisa dihapus.
 
 **Peta Disk → Perubahan:** Setelah dua kali pindai, kamu bisa lihat file dan folder mana yang membesar atau mengecil. Mau lihat perbandingannya lagi setelah Havus ditutup? Nyalain **Simpan peta sebelumnya di Mac ini**. Kalau nggak, cuma peta terbaru yang disimpan.
 

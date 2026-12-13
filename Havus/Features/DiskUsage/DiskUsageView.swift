@@ -4,9 +4,8 @@ import SwiftUI
 /// "Peta Disk": the folders and files in the home folder, biggest first, each with a bar for its share of the
 /// folder on screen. Click a folder to see inside it. Read-only. Opens with the map of the last scan.
 struct DiskUsageView: View {
-    let model: DiskUsageModel
+    @Bindable var model: DiskUsageModel
     @Environment(PermissionCenter.self) private var permissions
-    @State private var showingChanges = false
 
     var body: some View {
         PhaseContent(key: stateKey) {
@@ -14,7 +13,7 @@ struct DiskUsageView: View {
         }
         .task { model.showSavedMap() }
         .toolbar {
-            if model.phase == .results {
+            if model.phase == .results && model.display != .insights {
                 ToolbarItem(placement: .navigation) {
                     Button {
                         model.goUp()
@@ -28,9 +27,10 @@ struct DiskUsageView: View {
             }
             if model.phase == .results {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Picker("Tampilan Peta Disk", selection: $showingChanges) {
-                        Text("Ukuran").tag(false)
-                        Text("Perubahan").tag(true)
+                    Picker("Tampilan Peta Disk", selection: $model.display) {
+                        Text("Ukuran").tag(DiskUsageModel.Display.size)
+                        Text("Perubahan").tag(DiskUsageModel.Display.changes)
+                        Text("Rincian").tag(DiskUsageModel.Display.insights)
                     }
                     .pickerStyle(.segmented)
                     .disabled(model.opening != nil)
@@ -88,10 +88,11 @@ struct DiskUsageView: View {
 
         case .results:
             if let folder = model.current {
-                if showingChanges {
-                    DiskChangesView(model: model).id(folder.id)
-                } else {
-                    results(folder)
+                switch model.display {
+                case .size: results(folder)
+                case .changes: DiskChangesView(model: model).id(folder.id)
+                case .insights:
+                    if let insights = model.insights { StorageInsightsView(model: model, insights: insights) }
                 }
             }
         }
