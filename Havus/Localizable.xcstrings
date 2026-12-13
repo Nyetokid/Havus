@@ -2623,6 +2623,16 @@
         }
       }
     },
+    "Hasil pembersihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cleanup results"
+          }
+        }
+      }
+    },
     "Havus" : {
       "shouldTranslate" : false
     },

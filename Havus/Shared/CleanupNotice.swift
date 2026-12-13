@@ -7,6 +7,8 @@ struct CleanupSummary: Codable, Equatable, Sendable {
     var deletedBytes: Int64 = 0
     var failedCount = 0
     var trashNeedsPermission = false
+
+    var hasWarning: Bool { failedCount > 0 || trashNeedsPermission }
 }
 
 /// Keep feedback next to the reviewed list, including when a cleanup only partly succeeded.
@@ -16,7 +18,7 @@ struct CleanupNotice: View {
     let dismiss: () -> Void
 
     var body: some View {
-        let warning = summary.failedCount > 0 || summary.trashNeedsPermission
+        let warning = summary.hasWarning
         NoticeBanner(
             tone: warning ? .warning : .success, symbol: warning ? "exclamationmark.triangle.fill" : "checkmark",
             title: summary.trashNeedsPermission ? Text("Butuh izin dulu") : nil,

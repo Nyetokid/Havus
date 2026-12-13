@@ -30,6 +30,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 - A failed uninstall leaves app data in place. If only some leftovers moved, you’ll see a warning instead of “All done!” Resetting an app is a separate choice.
 - If you add an exclusion while Old Installers or Project Cleanup is checking a file or folder, Havus skips that item. You can still move the other items you selected to the Trash.
 - System Junk and Developer Junk skip items you exclude while they’re waiting to be moved or permanently deleted. Removing the exclusion won’t put them back in the queue.
+- Retrying one skipped junk item keeps the other failures available for review. VoiceOver labels for Select Again include the path so you can tell files with the same name apart.
 
 ## [0.7.0] - 2026-12-13
 Havus lets you review browser caches separately and keep an optional history of cleanups on your Mac.

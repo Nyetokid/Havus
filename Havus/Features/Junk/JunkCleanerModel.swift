@@ -72,6 +72,9 @@ final class JunkCleanerModel: ReviewOwner {
         results.filter { !$0.items.isEmpty || !$0.isComplete }
     }
 
+    /// Dismissing a summary must not hide unresolved failures, even when the last row is gone.
+    var showsCleanState: Bool { lastCleanup == nil && issues.isEmpty && visibleResults.isEmpty }
+
     var hasItems: Bool { results.contains { !$0.items.isEmpty } }
     var isIncomplete: Bool { results.contains { !$0.isComplete } }
 
@@ -291,7 +294,9 @@ final class JunkCleanerModel: ReviewOwner {
             record?(summary)
             batchExclusions = nil
             let added = changes.withLock { $0 }
-            issues = failures.filter { url, _ in !added.contains { $0.blocks(url) } }
+            // Retrying one item must not discard the recovery actions for unrelated failures.
+            let pending = failures.filter { url, _ in !added.contains { $0.blocks(url) } }
+            issues = issues.filter { !removed.contains($0.key) }.merging(pending) { _, latest in latest }
             if !removed.isEmpty {
                 removals += 1
                 reviewLink.publish(removed)
