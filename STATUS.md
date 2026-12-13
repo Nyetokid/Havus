@@ -8,6 +8,12 @@
 - **Merged, not in that download:** the work below. See [Unreleased](CHANGELOG.md#unreleased) for user-facing details.
 - **Live state:** run `make status` for local changes, GitHub `main`, CI, releases, PRs and roadmap issues. Compare newer commits with this checkpoint before deciding what remains. If GitHub is unreachable, report remote state as unverified.
 
+### Local work — not merged or published
+
+[#20](https://github.com/Nyetokid/Havus/issues/20) · `feat/browser-privacy-20`: opt-in whole-store review for Chrome, Edge, Brave and Arc (browsing and download history, cookies, web-only IndexedDB) and Firefox cookies. See [scope and safeguards](docs/architecture.md#browser-privacy). Safari beyond cache, Firefox history and site storage, mixed stores and other site data still use browser controls. Keep #20 open.
+
+Local checks passed: lint, 170 core tests, 46 app tests (also run separately in Indonesian and English), arm64 Debug build, 537 translated strings, release-note validation and diff check. [Core fixtures](Packages/HavusCore/Tests/HavusCoreTests/BrowserProfileDataTests.swift) and app tests cover skipped stores, changed selections, exclusions during validation and narrow layouts. No real browser profiles were used. Next: on disposable profiles verify quit, rescan, review warnings, Trash restoration before reopening, and preservation of bookmarks and settings. Keyboard and VoiceOver checks remain manual.
+
 ## Completed
 
 | Merged work | What is already implemented |
@@ -36,7 +42,7 @@ Evidence for **#90 only**, not test totals for future revisions:
 ## Known limitations and decisions
 
 - Builds after v0.7.0 require macOS 26+ on Apple silicon. [Scan Junk](docs/architecture.md#navigation) covers only System Junk and Developer Junk. [Moving to Trash and permanent deletion](docs/architecture.md#removal-flow) require separate decisions.
-- [Roadmap proposals](README.md#roadmap) are not assigned work. User launch agents and browser caches already exist; system-wide management (#18) and direct history, cookie and site data removal (#20) do not. Privileged maintenance (#19) depends on Developer ID signing and notarization (#23). Homebrew Cask is also pending under #23.
+- [Roadmap proposals](README.md#roadmap) are not assigned work. User launch agents and browser caches already exist; system-wide management (#18) is pending. See the limited local scope of #20 above. Privileged maintenance (#19) depends on Developer ID signing and notarization (#23). Homebrew Cask is also pending under #23.
 
 ## Keeping this handoff useful
 

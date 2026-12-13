@@ -63,7 +63,7 @@ struct CleanupNotice: View {
                 lines.append(
                     String(
                         localized:
-                            "Ada cache yang dilewati. Keluar dari browser dan pindai ulang kalau foldernya berubah."))
+                            "Ada data yang dilewati. Keluar dari browser dan pindai ulang."))
             } else {
                 lines.append(String(localized: "Dilewati: \(summary.failedCount)"))
             }

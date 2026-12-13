@@ -58,7 +58,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .systemJunk: "Cache, log, dan sisa file yang aman dibuang"
         case .developerJunk: "Sisa build dan cache tool ngoding yang bisa dibikin ulang"
         case .projects: "Dependensi dan hasil build per proyek"
-        case .browserPrivacy: "Cache per profil dan panduan hapus data penelusuran"
+        case .browserPrivacy: "Tinjau cache dan data penelusuran per profil"
         case .installers: "Cek file DMG, PKG, MPKG, dan XIP di Unduhan"
         case .uninstaller: "Buang aplikasi sekalian sama file sisanya"
         case .largeFiles: "File yang makan tempat tapi jarang kamu buka"

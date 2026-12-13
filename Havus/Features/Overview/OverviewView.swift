@@ -189,14 +189,14 @@ struct OverviewView: View {
         case .browserPrivacy:
             let model = tools.browserPrivacy
             guard model.phase == .results else { return .idle }
-            let partial = model.rows.contains(where: \.unreadable)
+            let partial = model.rows.contains { $0.unreadable || $0.skippedData }
             if !model.selection.isEmpty {
                 return .selected(model.selection.count, model.selectedSize, partial: partial)
             }
             if model.availableSize > 0 { return .available(model.availableSize, partial: partial) }
             if partial { return .incomplete }
             if model.inUseSize > 0 { return .info(Text("Lagi dipakai")) }
-            return .info(Text("Nggak ada cache yang bisa dipilih."))
+            return .info(Text("Nggak ada data yang bisa dipilih."))
         case .projects:
             let model = tools.projects
             guard model.phase == .results else { return .idle }

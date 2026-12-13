@@ -143,6 +143,19 @@ extension CleanupStateTests {
         let navigator = Navigator()
         let exclusions = ExclusionStore(defaults: defaults)
         let permissions = PermissionCenter(hasFullDiskAccess: false)
+        let browser = BrowserPrivacyModel(
+            scanner: BrowserCacheScanner(home: home.url), locate: { _ in home.url }, runningCheck: { _ in false },
+            operation: { _, _ in Issue.record("Layout must not move browser data") })
+        for file in ["Preferences", "History", "Cookies", "IndexedDB/https_example.test_0.indexeddb.leveldb/CURRENT"] {
+            try home.file("Library/Application Support/Google/Chrome/Default/\(file)")
+        }
+        browser.scan(hasFullDiskAccess: false)
+        try await waitUntil { browser.phase == .results }
+        let data = try #require(browser.rows.first?.items)
+        try #require(data.count == 3 && browser.selection.isEmpty)
+        #expect(Set(data.map(\.reviewTitle)).count == 3)
+        for item in data { browser.toggle(item) }
+        browser.expandedGuides = [.chrome]
         for language in ["id", "en"] {
             func check<V: View>(_ page: V) {
                 let host = NSHostingController(
@@ -156,6 +169,7 @@ extension CleanupStateTests {
             check(OverviewView(tools: tools) { _ in })
             check(JunkCleanerView(model: tools.systemJunk, page: .systemJunk))
             check(JunkCleanerView(model: tools.developerJunk, page: .developerJunk))
+            check(BrowserPrivacyView(model: browser))
             check(ProjectCleanerView(model: tools.projects))
             check(InstallerView(model: tools.installers))
             check(DuplicateFilesView(model: tools.duplicates))

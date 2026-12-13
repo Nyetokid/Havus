@@ -666,6 +666,41 @@ struct CleanupStateTests {
         #expect(model.removals == 3)
     }
 
+    @Test func browserProfileReviewOnlyMovesUnchangedSelections() async throws {
+        let home = try Fixture()
+        let profile = "Library/Application Support/Google/Chrome/Default"
+        for file in ["Preferences", "History", "Cookies", "IndexedDB/https_example.test_0.indexeddb.leveldb/CURRENT"] {
+            try home.file("\(profile)/\(file)")
+        }
+        let moved = OSAllocatedUnfairLock(initialState: [URL]())
+        let model = BrowserPrivacyModel(
+            scanner: BrowserCacheScanner(home: home.url), locate: { $0 == .chrome ? home.url : nil },
+            runningCheck: { _ in false },
+            operation: { url, method in
+                #expect(method == .moveToTrash)
+                moved.withLock { $0.append(url) }
+            })
+        model.scan(hasFullDiskAccess: false)
+        try await waitUntil { model.phase == .results }
+        let items = try #require(model.rows.first?.items)
+        try #require(items.map(\.kind) == [.history, .cookies, .siteData])
+        #expect(model.selection.isEmpty)
+        model.toggle(items[0])
+        model.toggle(items[1])
+        try home.file("\(profile)/History-wal")
+        model.clean()
+        try await waitUntil { model.phase == .results }
+        #expect(moved.withLock { $0 } == [items[1].url])
+        #expect(model.issues == [items[0].id: .changed])
+        #expect(model.lastCleanup == CleanupSummary(trashedCount: 1, trashedBytes: items[1].size, failedCount: 1))
+        #expect(model.availableSize == items[2].size)
+        model.toggle(items[0])
+        #expect(model.selection.isEmpty)
+        model.toggle(items[2])
+        model.invalidate(RemovedPaths([home.url.appending(path: profile)]))
+        #expect(model.selection.isEmpty && model.issues.isEmpty && model.availableSize == 0)
+    }
+
     @Test func browserReopenedAfterReviewIsSkipped() async throws {
         let home = try Fixture()
         try home.file("Library/Caches/Google/Chrome/Default/Cache/blob")

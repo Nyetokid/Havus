@@ -217,12 +217,12 @@
         }
       }
     },
-    "%@ masih dipakai. Keluar dari browser (⌘Q) biar cache bisa dipilih." : {
+    "%@ masih dipakai. Keluar dari browser (⌘Q), lalu pindai ulang." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ in use. Quit the browser (⌘Q) to select its cache."
+            "value" : "%@ in use. Quit the browser (⌘Q), then scan again."
           }
         }
       }
@@ -575,12 +575,22 @@
         }
       }
     },
-    "Ada cache yang dilewati. Keluar dari browser dan pindai ulang kalau foldernya berubah." : {
+    "Ada data browser yang nggak bisa dibaca." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some caches were skipped. Quit the browser and rescan if the folder changed."
+            "value" : "Havus couldn't read some browser data."
+          }
+        }
+      }
+    },
+    "Ada data yang dilewati. Keluar dari browser dan pindai ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some data was skipped. Quit the browser and scan again."
           }
         }
       }
@@ -611,16 +621,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Some folders were skipped. Scan again to check for changes to the projects."
-          }
-        }
-      }
-    },
-    "Ada lokasi cache yang nggak bisa dibaca." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Havus couldn't read some cache folders."
           }
         }
       }
@@ -1071,6 +1071,16 @@
         }
       }
     },
+    "Berlaku untuk semua situs dan semua waktu di profil yang dipilih. File tetap ada di Tong Sampah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This covers all sites and all dates in the selected profiles. Files stay in the Trash."
+          }
+        }
+      }
+    },
     "Bersih kinclong!" : {
       "localizations" : {
         "en" : {
@@ -1087,16 +1097,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clean Up"
-          }
-        }
-      }
-    },
-    "Bersihin cache browser?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear browser caches?"
           }
         }
       }
@@ -1491,16 +1491,6 @@
         }
       }
     },
-    "Cache per profil dan panduan hapus data penelusuran" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear caches by profile and learn how to clear browsing data"
-          }
-        }
-      }
-    },
     "Cache pip" : {
       "localizations" : {
         "en" : {
@@ -1517,16 +1507,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pnpm cache"
-          }
-        }
-      }
-    },
-    "Cache · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache · %@"
           }
         }
       }
@@ -1861,6 +1841,16 @@
         }
       }
     },
+    "Daftar unduhan ikut hilang, tapi file unduhannya tetap ada. Sinkronisasi bisa memunculkan riwayat lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This clears your download list, not the files you downloaded. Sync may bring your history back."
+          }
+        }
+      }
+    },
     "Dari %@ jadi %@" : {
       "localizations" : {
         "en" : {
@@ -1911,6 +1901,26 @@
         }
       }
     },
+    "Data offline dan draf yang belum tersinkron bisa hilang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You may lose offline data and unsynced drafts."
+          }
+        }
+      }
+    },
+    "Data situs (IndexedDB)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Site data (IndexedDB)"
+          }
+        }
+      }
+    },
     "Dependency dan hasil build Gradle yang di-cache." : {
       "localizations" : {
         "en" : {
@@ -1937,6 +1947,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You’ll need to reinstall npm dependencies."
+          }
+        }
+      }
+    },
+    "Di Firefox, pakai panduan di bawah buat riwayat dan data situs. Riwayat disimpan bareng penanda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the guide below for Firefox history and site data. Firefox stores history and bookmarks together."
+          }
+        }
+      }
+    },
+    "Di Safari, cuma cache yang bisa dipilih. Untuk data lain, pakai panduan di bawah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the Safari cache is selectable. For other data, use the guide below."
           }
         }
       }
@@ -3136,6 +3166,16 @@
         }
       }
     },
+    "Keluar dari browser dulu, lalu pilih cache, riwayat, cookie, atau data situs per profil. Pilihan tergantung browser. Nggak ada yang dipilih otomatis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit your browser, then choose caches, history, cookies or site data by profile. Options vary by browser. Nothing starts selected."
+          }
+        }
+      }
+    },
     "Keluarkan disk image di Finder, lalu pindai ulang." : {
       "localizations" : {
         "en" : {
@@ -3286,12 +3326,12 @@
         }
       }
     },
-    "Lagi ngecek cache browser…" : {
+    "Lagi ngecek data browser…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checking browser caches…"
+            "value" : "Checking browser data…"
           }
         }
       }
@@ -3708,12 +3748,32 @@
         }
       }
     },
+    "Menghapus cookie bisa bikin kamu keluar dari akun." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clearing cookies can sign you out of websites."
+          }
+        }
+      }
+    },
     "Menghapus cookie bisa bikin kamu keluar dari akun. Data offline bisa hilang, dan riwayat bisa ikut terhapus di perangkat yang tersinkron." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clearing cookies can sign you out. You may lose offline data, and clearing history may also remove it from synced devices."
+          }
+        }
+      }
+    },
+    "Menghapus cookie bisa bikin kamu keluar dari akun. Data situs bisa berisi draf offline. Buat memilih situs atau rentang waktu, pakai pengaturan browser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clearing cookies can sign you out. Site data can include offline drafts. To choose a site or date range, use your browser settings."
           }
         }
       }
@@ -3828,12 +3888,12 @@
         }
       }
     },
-    "Nggak ada cache yang bisa dipilih." : {
+    "Nggak ada data yang bisa dipilih." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No cache available to select."
+            "value" : "No data available to select."
           }
         }
       }
@@ -4088,6 +4148,26 @@
         }
       }
     },
+    "Panduan lewat pengaturan %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to clear data in %@ settings"
+          }
+        }
+      }
+    },
+    "Panduan lewat pengaturan browser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to clear data in browser settings"
+          }
+        }
+      }
+    },
     "Pembersih Mac yang ringan, open source, dan nggak kepo." : {
       "localizations" : {
         "en" : {
@@ -4284,16 +4364,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select an app on the left to see its leftover files."
-          }
-        }
-      }
-    },
-    "Pilih cache per profil. Buat riwayat, cookie, dan data situs, Havus nunjukin caranya di masing-masing browser." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose caches by profile. For history, cookies, and site data, Havus shows you how to clear them in each browser."
           }
         }
       }
@@ -4764,22 +4834,12 @@
         }
       }
     },
-    "Riwayat, cookie, dan data situs" : {
+    "Riwayat penelusuran dan unduhan" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "History, cookies, and site data"
-          }
-        }
-      }
-    },
-    "Riwayat, cookie, dan data situs di %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "History, cookies, and site data in %@"
+            "value" : "Browsing and download history"
           }
         }
       }
@@ -4850,6 +4910,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partially completed"
+          }
+        }
+      }
+    },
+    "Sebagian data nggak bisa dipisahkan dengan aman. Keluar dari browser dan pindai ulang, atau pakai panduan di bawah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some data can't be separated safely. Quit the browser and scan again, or use the guide below."
           }
         }
       }
@@ -5320,6 +5390,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "At login"
+          }
+        }
+      }
+    },
+    "Tinjau cache dan data penelusuran per profil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review caches and browsing data by profile"
+          }
+        }
+      }
+    },
+    "Tinjau data browser?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review browser data?"
           }
         }
       }

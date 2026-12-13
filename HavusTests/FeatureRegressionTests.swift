@@ -48,8 +48,8 @@ extension CleanupStateTests {
         #expect(model.selection.isEmpty && model.issues.isEmpty && !model.hasItems)
     }
 
-    /// Hold the second attachment check or project clock read until Settings changes the exclusion list.
-    @Test(.serialized, arguments: [SidebarItem.installers, .projects])
+    /// Hold the second validation check until Settings changes the exclusion list.
+    @Test(.serialized, arguments: [SidebarItem.installers, .projects, .browserPrivacy])
     func exclusionDuringValidationStopsThePendingMove(_ page: SidebarItem) async throws {
         let home = try Fixture()
         let checks = OSAllocatedUnfairLock(initialState: 0)
@@ -69,7 +69,36 @@ extension CleanupStateTests {
             #expect(method == .moveToTrash)
             moved.withLock { $0.append(url.lastPathComponent) }
         }
-        if page == .installers {
+        if page == .browserPrivacy {
+            let profile = "Library/Application Support/Google/Chrome/Default"
+            for file in [
+                "Preferences", "History", "Cookies", "IndexedDB/https_example.test_0.indexeddb.leveldb/CURRENT",
+            ] {
+                try home.file("\(profile)/\(file)")
+            }
+            let model = BrowserPrivacyModel(
+                scanner: BrowserCacheScanner(home: home.url), locate: { $0 == .chrome ? home.url : nil },
+                runningCheck: { _ in
+                    verify(); return false
+                }, operation: operation)
+            model.scan(hasFullDiskAccess: false)
+            try await waitUntil { model.phase == .results }
+            let items = try #require(model.rows.first?.items)
+            try #require(items.map(\.kind) == [.history, .cookies, .siteData])
+            for item in items { model.toggle(item) }
+            model.clean()
+            try await waitUntil { checks.withLock { $0 == 2 } }
+            model.setExclusions(
+                ExclusionList([
+                    items[0].url, items[2].url.appending(path: "https_example.test_0.indexeddb.leveldb/CURRENT"),
+                ]))
+            model.setExclusions(ExclusionList())
+            resume.signal()
+            try await waitUntil { model.phase == .results }
+            #expect(moved.withLock { $0 } == ["Cookies"])
+            #expect(model.lastCleanup?.trashedCount == 1 && model.lastCleanup?.failedCount == 2)
+            #expect(model.selection.isEmpty && model.issues.isEmpty)
+        } else if page == .installers {
             try home.file("Downloads/Archive.dmg", bytes: 65_536)
             try home.file("Downloads/Protected.pkg")
             try home.file("Downloads/Unchanged.pkg")
