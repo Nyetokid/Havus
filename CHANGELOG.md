@@ -5,6 +5,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- In **Project Cleanup**, choose a folder to see npm dependencies, Next.js caches and build output from SwiftPM and Cargo grouped by project. Nothing starts selected, and recent work stays off limits.
 - Where did the space go? Open **Disk Map → Changes** after a second scan to see which files and folders grew or shrank. Turn on **Keep the previous map on this Mac** to revisit the comparison after quitting.
 - Old Installers helps you spot DMG, PKG, MPKG and XIP files in Downloads. Check them in Finder and choose which ones to move to the Trash. Nothing starts selected.
 - In Large & Old Files, use the arrow keys to highlight a file, Space to preview it, and Return to select or deselect it. Press ⌘Return to review your choices. Nothing moves to the Trash until you confirm.

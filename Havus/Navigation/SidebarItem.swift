@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
-    case overview, systemJunk, developerJunk, browserPrivacy, installers
+    case overview, systemJunk, developerJunk, projects, browserPrivacy, installers
     case uninstaller, largeFiles, diskUsage, startupItems, history
     /// Not a row in the list: the card at the foot of the sidebar opens it.
     case about
@@ -13,6 +13,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .overview: "Ringkasan"
         case .systemJunk: "Sampah Sistem"
         case .developerJunk: "Sampah Developer"
+        case .projects: "Sisa Proyek"
         case .browserPrivacy: "Privasi Browser"
         case .installers: "Sisa Installer"
         case .uninstaller: "Hapus Aplikasi"
@@ -30,6 +31,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .overview: "Kondisi Mac kamu sekarang"
         case .systemJunk: "Cache, log, dan sisa file yang aman dibuang"
         case .developerJunk: "Sisa build dan cache tool ngoding yang bisa dibikin ulang"
+        case .projects: "Dependensi dan hasil build per proyek"
         case .browserPrivacy: "Cache per profil dan panduan hapus data penelusuran"
         case .installers: "Cek file DMG, PKG, MPKG, dan XIP di Unduhan"
         case .uninstaller: "Buang aplikasi sekalian sama file sisanya"
@@ -46,6 +48,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
         case .overview: "gauge.with.dots.needle.33percent"
         case .systemJunk: "sparkles"
         case .developerJunk: "hammer"
+        case .projects: "folder.badge.gearshape"
         case .browserPrivacy: "globe"
         case .installers: "shippingbox"
         case .uninstaller: "xmark.app"

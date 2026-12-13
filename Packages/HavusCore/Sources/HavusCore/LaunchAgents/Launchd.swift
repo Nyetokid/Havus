@@ -205,8 +205,11 @@ public struct Launchd: Sendable {
         SMAppService.statusForLegacyPlist(at: file) == .requiresApproval
     }
 
-    static func execute(_ executable: URL, _ arguments: [String]) -> CommandResult {
+    static func execute(
+        _ executable: URL, _ arguments: [String], environment: [String: String]? = nil
+    ) -> CommandResult {
         let process = Process()
+        if let environment { process.environment = environment }
         process.executableURL = executable
         process.arguments = arguments
         process.standardInput = FileHandle.nullDevice

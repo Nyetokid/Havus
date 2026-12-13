@@ -709,6 +709,26 @@
         }
       }
     },
+    "Ada folder yang dilewati. Pindai ulang buat mengecek perubahan proyek." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some folders were skipped. Scan again to check for changes to the projects."
+          }
+        }
+      }
+    },
+    "Ada lokasi yang nggak bisa diperiksa. Pilih folder proyek lokal di dalam folder home, di luar Library dan folder tersembunyi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some locations couldn’t be checked. Choose a local project folder inside your home folder, outside Library and hidden folders."
+          }
+        }
+      }
+    },
     "Ada lokasi cache yang nggak bisa dibaca." : {
       "localizations" : {
         "en" : {
@@ -795,6 +815,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Full Disk Access is on now, but this map is from before that, so this folder's size is incomplete."
+          }
+        }
+      }
+    },
+    "Aktivitas baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent activity"
           }
         }
       }
@@ -1481,6 +1511,16 @@
         }
       }
     },
+    "Cache Next.js dibuat lagi saat build." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next.js recreates this cache on build."
+          }
+        }
+      }
+    },
     "Cache npm" : {
       "localizations" : {
         "en" : {
@@ -1671,6 +1711,16 @@
         }
       }
     },
+    "Cek dulu perubahan manual di folder pilihan. Saat proyek dipakai lagi, kamu mungkin perlu mengunduh dependensi atau build ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the selected folders for manual edits first. You may need to download dependencies or rebuild the next time you use the project."
+          }
+        }
+      }
+    },
     "Cek file DMG, PKG, MPKG, dan XIP di Unduhan" : {
       "localizations" : {
         "en" : {
@@ -1697,6 +1747,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check Manually"
+          }
+        }
+      }
+    },
+    "Cek sisa proyek lama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review old project files"
           }
         }
       }
@@ -1891,12 +1951,52 @@
         }
       }
     },
+    "Dependensi dan hasil build per proyek" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dependencies and build output by project"
+          }
+        }
+      }
+    },
+    "Dependensi npm perlu dipasang ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll need to reinstall npm dependencies."
+          }
+        }
+      }
+    },
     "Dibikin pakai Swift dan SwiftUI, tanpa library pihak ketiga." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Made with Swift and SwiftUI, with no third-party libraries."
+          }
+        }
+      }
+    },
+    "Dibuat lagi saat build dengan Cargo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargo recreates this on the next build."
+          }
+        }
+      }
+    },
+    "Dibuat lagi saat build dengan SwiftPM." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SwiftPM recreates this on the next build."
           }
         }
       }
@@ -2177,6 +2277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The file is already gone."
+          }
+        }
+      }
+    },
+    "Folder dengan aktivitas dalam 7 hari terakhir nggak bisa dipilih." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folders with activity in the last 7 days can’t be selected."
           }
         }
       }
@@ -3854,6 +3964,16 @@
         }
       }
     },
+    "Pilih Folder…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Folder…"
+          }
+        }
+      }
+    },
     "Pilih aplikasi" : {
       "localizations" : {
         "en" : {
@@ -3890,6 +4010,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose files or folders Havus must never touch."
+          }
+        }
+      }
+    },
+    "Pilih folder proyek atau kumpulan proyek di dalam folder home kamu. Havus mencari hasil build SwiftPM, Cargo, Next.js, dan dependensi npm sampai empat tingkat ke bawah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a project or a folder of projects in your home folder. Havus looks up to four levels deep for SwiftPM, Cargo and Next.js build output and npm dependencies."
+          }
+        }
+      }
+    },
+    "Pilih folder proyek lokal di dalam folder home kamu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a local project folder inside your home folder."
           }
         }
       }
@@ -3952,6 +4092,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Pindahin folder pilihan ke Tong Sampah?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the selected folders to the Trash?"
           }
         }
       }
@@ -4412,6 +4562,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Old Installers"
+          }
+        }
+      }
+    },
+    "Sisa Proyek" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project Cleanup"
           }
         }
       }

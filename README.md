@@ -17,6 +17,7 @@ The app speaks casual Indonesian and English, following your Mac's language. [Ri
 |---|---|
 | **System junk** (*Sampah Sistem*) | App caches and logs, Mail attachments you opened, iPhone/iPad update files, Trash contents |
 | **Developer junk** (*Sampah Developer*) | Xcode (DerivedData, Archives, Device Support, Previews), Simulator caches, Homebrew, npm, Yarn, pnpm, CocoaPods, SwiftPM, pip, Go, Gradle, Bun, Cargo |
+| **Project Cleanup** (*Sisa Proyek*) | Choose a local projects folder to review npm `node_modules`, Next.js `.next/cache`, SwiftPM `.build/out` and Cargo `target`. Nothing starts selected. Recent activity blocks selection for seven days. Check for manual edits before moving a folder to the Trash |
 | **Browser privacy** (*Privasi Browser*) | Review and clear caches for Safari, Chrome, Firefox, Edge, Brave and Arc. Nothing starts selected. Quit the browser first. For history, cookies and site data, Havus shows the steps and opens the browser for you |
 | **Old Installers** (*Sisa Installer*) | Review DMG, PKG, MPKG and XIP files directly in Downloads. Starts at 30 days, with nothing selected. Check the files in Finder first: a disk image can hold personal files. Mounted or unverified DMGs can't be selected here |
 | **Uninstaller** (*Hapus Aplikasi*) | Removes an app together with its leftovers, or only the leftovers to "reset" it |
@@ -116,6 +117,8 @@ Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General P
 **Havus** (plesetan dari kata *hapus*) adalah pembersih Mac yang ringan, open source, dan nggak kepo. Havus bantu kamu bersihin cache, log, sisa build developer, aplikasi beserta file sisanya, nemuin file gede yang jarang dibuka, nunjukin folder mana yang paling makan tempat, sampai matiin program yang jalan otomatis. Semuanya jalan lokal di Mac kamu, tanpa akun dan iklan, dan file kamu nggak pernah keluar dari Mac kamu. Semua yang dihapus masuk Tong Sampah dulu, jadi masih bisa dibalikin. Ada file atau folder yang nggak boleh disentuh? Masukin ke **Pengaturan → Pengecualian**, atau klik kanan item di hasil pindai.
 
 **Privasi Browser:** Keluar dari browser pakai ⌘Q, lalu pilih cache yang mau dipindah ke Tong Sampah. Cache Safari butuh Akses Disk Penuh. Buat riwayat, cookie, dan data situs, ikuti panduan di Havus dan pilih datanya langsung di browser. Menghapus cookie bisa bikin kamu keluar dari akun.
+
+**Sisa Proyek:** Pilih folder proyek lokal buat ngecek dependensi npm, cache Next.js, dan hasil build SwiftPM atau Cargo. Aktivitas dalam tujuh hari terakhir bikin folder nggak bisa dipilih. Cek perubahan manual dulu sebelum memindahkannya ke Tong Sampah. Nanti kamu mungkin perlu pasang ulang dependensi atau build ulang.
 
 **Sisa Installer:** Cek file DMG, PKG, MPKG, dan XIP langsung di Unduhan. Awalnya yang tampil cuma file berumur minimal 30 hari, tanpa ada yang dipilih. Cek dulu di Finder karena DMG bisa berisi data pribadi. DMG yang lagi dipakai atau statusnya nggak diketahui nggak bisa dipilih di sini.
 

@@ -363,6 +363,74 @@ struct CleanupStateTests {
         #expect(!reopened.saveFailed)
     }
 
+    @Test func projectReviewProtectsRecentItemsAndRestoresSelectionAfterCancel() async throws {
+        let home = try Fixture()
+        let folder = home.url.appending(path: "Projects")
+        for project in ["site", "other"] {
+            try home.file("Projects/\(project)/package.json")
+            try home.file("Projects/\(project)/.next/build-manifest.json")
+            try home.file("Projects/\(project)/.next/cache/data")
+        }
+        let recent = ProjectCleanerModel(scanner: ProjectScanner(home: home.url)) { _, _ in
+            Issue.record("Recent work should not be moved")
+        }
+        recent.scan(in: folder)
+        try await waitUntil { recent.phase == .results }
+        let active = try #require(recent.items.first)
+        recent.toggle(active)
+        recent.clean()
+        #expect(recent.selection.isEmpty && recent.availableSize == 0 && recent.lastCleanup == nil)
+
+        let later = Date(timeIntervalSinceNow: 10 * 86_400)
+        let model = ProjectCleanerModel(scanner: ProjectScanner(home: home.url, now: { later })) { _, _ in
+            Issue.record("Changing folders should not move anything")
+        }
+        model.scan(in: folder)
+        try await waitUntil { model.phase == .results }
+        #expect(model.groups.count == 2 && model.selection.isEmpty)
+        let item = try #require(model.items.first)
+        model.toggle(item)
+        model.scan(in: item.project)
+        model.cancel()
+        await Task.yield()
+        #expect(model.root == folder && model.selected == [item])
+        model.setExclusions(ExclusionList([item.url.appending(path: "data")]))
+        model.toggle(item)
+        #expect(model.selection.isEmpty && model.groups.count == 1)
+    }
+
+    @Test func projectCleanupKeepsChangesAndRecordsOnlyConfirmedWork() async throws {
+        let home = try Fixture()
+        for name in [
+            "package.json", "package-lock.json", "node_modules/a.js", "node_modules/.package-lock.json",
+            ".next/build-manifest.json", ".next/cache/file",
+        ] {
+            try home.file("site/\(name)")
+        }
+        let later = Date(timeIntervalSinceNow: 10 * 86_400)
+        let model = ProjectCleanerModel(scanner: ProjectScanner(home: home.url, now: { later })) { url, method in
+            #expect(url.lastPathComponent == "node_modules" && method == .moveToTrash)
+        }
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let history = CleanupHistory(defaults: defaults)
+        history.enabled = true
+        model.history = history
+        model.scan(in: home.url.appending(path: "site"))
+        try await waitUntil { model.phase == .results }
+        try #require(model.groups.count == 1 && model.items.count == 2)
+        #expect(history.entries.isEmpty)
+        for item in model.items { model.toggle(item) }
+        try home.file("site/.next/cache/changed")
+        model.clean()
+        try await waitUntil { model.phase == .results }
+        #expect(model.lastCleanup?.trashedCount == 1 && model.lastCleanup?.failedCount == 1)
+        #expect(model.items.map(\.kind) == [.next] && model.selection.isEmpty)
+        #expect(model.removals == 1 && model.availableSize == 0)
+        #expect(history.entries.map(\.source) == [.projects])
+    }
+
     @Test func installerReviewIsOptInAndCannotKeepHiddenSelections() async throws {
         let home = try Fixture()
         try home.file("Downloads/Tool.pkg")

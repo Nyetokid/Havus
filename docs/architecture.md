@@ -8,6 +8,7 @@
 │   ├─ Ringkasan          DiskSpace, every page model's state   │
 │   ├─ Sampah Sistem      JunkCleanerModel(group: .system)      │
 │   ├─ Sampah Developer   JunkCleanerModel(group: .developer)   │
+│   ├─ Sisa Proyek        ProjectCleanerModel                   │
 │   ├─ Privasi Browser    BrowserPrivacyModel                   │
 │   ├─ Sisa Installer     InstallerModel                        │
 │   ├─ Hapus Aplikasi     UninstallerModel                      │
@@ -22,6 +23,7 @@
 ┌───────────────▼──────── HavusCore (Swift package, no UI) ─────┐
 │  JunkScanner + JunkRule.catalog                               │
 │  BrowserCacheScanner (opt-in, per browser and profile)        │
+│  ProjectScanner (opt-in, chosen projects folder)              │
 │  InstallerScanner (opt-in, Downloads only)                    │
 │  AppCatalog + LeftoverFinder                                  │
 │  LargeFileFinder (Spotlight, folder scan fallback)            │
@@ -41,7 +43,7 @@
 Every deletion goes through this path, no exceptions:
 
 1. A scanner produces items. Each item has `removalTargets`: the URLs that will actually be removed.
-2. The user reviews and selects items in the UI, then confirms in a dialog. On the junk pages the selection bar and dialog count top-level `removalTargets`, not checkboxes or nested files. When a selection includes Trash contents, a review sheet lists the permanent deletions first, then any moves to the Trash. The post-cleanup Review Trash shortcut scans just the Trash before confirmation, refuses an incomplete scan and passes the reviewed top-level paths to cleanup without enumerating the Trash again. Browser Privacy, Old Installers and Large & Old Files also list the selected entries in a review sheet. When filters change, the old list stays visible but can't be acted on until the new search finishes. Cancelling restores the filters and selection that belong to the displayed results; a completed search retains only unchanged, still-visible selections.
+2. The user reviews and selects items in the UI, then confirms in a dialog. On the junk pages the selection bar and dialog count top-level `removalTargets`, not checkboxes or nested files. When a selection includes Trash contents, a review sheet lists the permanent deletions first, then any moves to the Trash. The post-cleanup Review Trash shortcut scans just the Trash before confirmation, refuses an incomplete scan and passes the reviewed top-level paths to cleanup without enumerating the Trash again. Browser Privacy, Project Cleanup, Old Installers and Large & Old Files also list the selected entries in a review sheet. When filters change, the old list stays visible but can't be acted on until the new search finishes. Cancelling restores the filters and selection that belong to the displayed results; a completed search retains only unchanged, still-visible selections.
 3. `FileRemover.remove(_:method:allowedRoots:)` processes each URL:
    - `PathGuard.check` **rejects** the URL if it isn't a file URL; if it's a protected location (the home folder, `~/Documents`, `~/Library`, `/System`, `/Applications` and similar); if it's inside a system folder such as `/System` or `/usr`, iCloud Drive or `~/Library/CloudStorage`; if it's on the user's [exclusion list](#exclusion-list), inside an excluded folder, or holds an excluded item; or if it isn't **strictly inside** one of the `allowedRoots`. `..` and symlinks in parent folders are resolved first, so traversal tricks can't slip through. Protected locations and areas are compared without regard to case, like on the default APFS volume, so `~/documents` is protected too.
    - If it passes, the item is moved with `trashItem` (the default) or deleted with `removeItem` (only for the contents of the Trash).
@@ -77,6 +79,19 @@ Recording is off by default. The six tools that remove items share one `CleanupH
 - **Review and remove.** Each row names an installed browser. Running browsers can't be selected, and their caches don't count toward the available size. Quit App asks the browser to quit normally; it never force-quits or selects a cache. The review sheet lists every selected browser and profile. Before moving each selected cache folder to the Trash, Havus checks the running app again, rejects links along the path and verifies the folder's volume and file number against the scan. `FileRemover` applies `PathGuard` with that browser's root and the current exclusions.
 - **Browser-managed data.** The page doesn't open or modify history, cookies or site databases. It gives instructions and can open the app without sending keystrokes or clearing anything. The browser controls the time range, sync effects and confirmation; actions there don't go through Havus's Trash or exclusions.
 
+## Project cleanup
+
+**Sisa Proyek** is a separate, manual review, not a rule in Scan Junk. The user picks a directory strictly under home. Project discovery stops after four levels, skips hidden directories, generated trees and packages, and stays on the home volume outside Library and Applications. No chosen paths are persisted. Scans and validation run off the main actor without downloading cloud placeholders.
+
+| Candidate | Evidence required | Rebuild cost |
+|---|---|---|
+| `node_modules` | `package.json`, `package-lock.json`, `node_modules/.package-lock.json`; reject regular files newer than the hidden lockfile | [npm ci](https://docs.npmjs.com/cli/v12/commands/npm-ci) replaces this directory; reinstalling can require downloads and running install scripts. |
+| `.next/cache` | `package.json` and `.next/build-manifest.json` | [Next.js build cache](https://nextjs.org/docs/app/guides/ci-build-caching) is regenerated on build. Keep the rest of `.next`. |
+| `.build/out` | `Package.swift` and `.build/workspace-state.json` | SwiftPM rebuilds its output (`swift package clean --help` describes the artifacts). Leave dependency checkouts, repositories and other layouts alone. |
+| `target` | `Cargo.toml`, `target/.rustc_info.json` and `target/CACHEDIR.TAG` | [Cargo clean](https://doc.rust-lang.org/cargo/commands/cargo-clean.html) removes this output by default; the next build must recreate it. |
+
+Havus never runs a project's tools, manifest or install scripts. It checks ancestor Git indexes with the system Git's read-only `ls-files` (no optional locks, hooks or file-system monitor). Tracked targets, unsupported Git links, nested repositories, excluded targets and unreadable trees are not offered for removal. Links inside generated folders are not followed. Activity uses visible source file, manifest and artifact modification dates, not a running-process detector. Recent activity within seven days blocks selection. A second pass rechecks the project and compares a process-local fingerprint of the reviewed tree's metadata before `FileRemover` can move it to the Trash. These checks cannot prove that every untracked file is disposable: users must review manual edits. Never select by default.
+
 ## Old installers
 
 - **Separate from junk.** A filename extension says nothing about whether the contents can be regenerated. Only an explicit scan lists regular DMG, PKG, MPKG and XIP files directly under `~/Downloads`. No subfolders, redirected Downloads, hidden files, links, aliases, cloud placeholders or empty files. Havus does not mount, launch or unpack candidates.
@@ -89,7 +104,7 @@ Recording is off by default. The six tools that remove items share one `CleanupH
 Files and folders the user protects in **Pengaturan → Pengecualian**, or with **Masukin ke Pengecualian** in a result's right-click menu.
 
 - **What it blocks.** `ExclusionList.blocks(_:)` is true for an excluded path, anything inside it, and any folder that holds it, since removing that folder would remove the excluded item too. Paths are compared in their literal and symlink-resolved forms, without regard to case or Unicode normalization, so a mismatch can only block more.
-- **Where it's checked.** `JunkScanner`, `BrowserCacheScanner`, `InstallerScanner`, `LeftoverFinder`, `LargeFileFinder` and `LaunchAgentCatalog` leave blocked items out and don't measure them. `PathGuard` checks the list again before every removal (`.excluded`), so an item that gets past a scanner still can't be removed. **Peta Disk** is the exception: it removes nothing, so it measures excluded items too, or the map would hide where space goes, and marks them *Dikecualiin*.
+- **Where it's checked.** `JunkScanner`, `BrowserCacheScanner`, `InstallerScanner`, `ProjectScanner`, `LeftoverFinder`, `LargeFileFinder` and `LaunchAgentCatalog` leave blocked items out and don't measure them. `PathGuard` checks the list again before every removal (`.excluded`), so an item that gets past a scanner still can't be removed. **Peta Disk** is the exception: it removes nothing, so it measures excluded items too, or the map would hide where space goes, and marks them *Dikecualiin*.
 - **How pages get it.** `ExclusionStore` keeps the list in UserDefaults (`Exclusions.paths`). `RootView` hands every page model the current `ExclusionList` whenever it changes, and each model drops the results it now blocks. A `.wholeContents` item goes away as a whole when any of its targets is blocked, because its size covers all of them; the next scan brings back the rest. Removing an exclusion takes effect on the next scan.
 - **Apps.** `AppCatalog` still lists excluded apps, so their bundle identifiers keep protecting their data when another app's leftovers are searched. **Hapus Aplikasi** marks them *Dikecualiin* and only offers their leftovers.
 
