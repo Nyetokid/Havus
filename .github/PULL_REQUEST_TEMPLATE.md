@@ -13,4 +13,4 @@
 - [ ] File removals go through `FileRemover` (no direct `FileManager.removeItem`/`trashItem` calls)
 - [ ] New or changed cleanup rules come with evidence that they're safe, plus tests
 - [ ] UI text is casual Indonesian ("kamu"), with English in `Localizable.xcstrings` (see the glossary in CONTRIBUTING.md)
-- [ ] User-facing changes have a line in `CHANGELOG.md` under "Unreleased"
+- [ ] `CHANGELOG.md` explains what users will notice under "Unreleased" (see "Writing the changelog" in CONTRIBUTING.md)

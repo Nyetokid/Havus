@@ -129,12 +129,28 @@ Not fluent in Indonesian? Put the English text in your PR description and a main
 | Running | Lagi jalan |
 | Unused | Nggak kepakai |
 
+## Writing the changelog
+
+Write the English entry in [`CHANGELOG.md`](CHANGELOG.md) under **Unreleased**. The Indonesian version goes in the [release draft](docs/maintainer.md#releases-signed-not-notarized-yet). Both are for someone who uses Havus, not someone who read the PR.
+
+Imagine a friend just updated and asked what changed. Tell them what they can do, what they'll see, or which annoyance is gone. Name the button or page if it helps them find it.
+
+- Stick to one idea per bullet. Use a second sentence if it helps. Split unrelated fixes even if they shipped in the same PR.
+- Use everyday words. “You” and “you'll” are fine in English. In Indonesian, use “kamu” and the words you'd say out loud. Adding “nggak” to a formal sentence won't make it sound natural.
+- Keep the details that affect a decision. Say what's off by default, what stays on the Mac, or what can't be undone. Don't call both moving files to the Trash and deleting them permanently “cleaning up”.
+
+For example, “Cancelling a rescan restores your review” leaves you guessing what comes back. “If you cancel a rescan, the files you picked stay selected” tells you exactly what to expect.
+
+In Indonesian, “Hasil pindai tetap terlihat setelah kamu bersih-bersih” describes the screen. Explain why it matters: “Habis bersih-bersih, kamu bisa langsung cek sisanya. Nggak perlu pindai lagi.”
+
+Read the whole section aloud. If every bullet starts with “Havus now…” or “Sekarang kamu bisa…”, drop the repeated lead-in. If a line just says something is faster or easier, say which wait or extra step went away.
+
 ## Commits and pull requests
 
 - One focused change per PR. PRs are squash-merged.
 - `main` is protected: changes land through pull requests, and CI (`Scan secret` and `Build & test`) must pass.
 - Fill in the PR template, and delete the checklist items that don't apply.
-- Add user-facing changes to [`CHANGELOG.md`](CHANGELOG.md) under "Unreleased", in one sentence about what a user notices.
+- If users will notice the change, [write a changelog entry](#writing-the-changelog).
 
 ### Commit messages
 
