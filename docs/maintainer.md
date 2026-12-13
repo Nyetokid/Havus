@@ -1,23 +1,8 @@
 # Maintainer Guide
 
-## Session and release status
-
-Start with [AGENTS.md](../AGENTS.md), the [development handoff](../STATUS.md) and `make status`. The command runs only read operations against the checkout and `Nyetokid/Havus` on GitHub. It needs `gh` for remote results. A failed lookup means **unknown**, not that there are no releases or tasks. Check `git status -sb` before switching branches. Do not use `git sync` as a status check: it switches branches and updates `main`.
-
-| Question | Check |
-|---|---|
-| What has shipped? | [Latest public release](https://github.com/Nyetokid/Havus/releases/latest), `gh release view`, and the tagged source. A local ZIP, an open draft, a tag alone or the value in the xcconfig is not sufficient. |
-| What's merged? | The GitHub `main` SHA and its own CI run. A successful PR run is not the post-merge run. Compare the release tag to `origin/main` after fetching. |
-| What’s still in development? | Local changes, open PRs, [Unreleased](../CHANGELOG.md#unreleased), and any versioned section prepared but not yet published. Never infer a planned release number or date. |
-| What’s still open? | [Roadmap issues](https://github.com/Nyetokid/Havus/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap) plus their latest comments, [implemented behavior](architecture.md) and the [manual validation plan](ux-audit.md#validation-plan). An issue may cover both delivered and deferred work. |
-
-For a status-only request, compare the [recorded checkpoint](../STATUS.md#current-state) with the GitHub `main` SHA from `make status`. If both commits are available locally, `git log --oneline <checkpoint>..<github-main-sha>` shows subsequent merges. Otherwise consult GitHub or report the gap as unverified. Report local edits separately. Do not rerun completed QA or treat the historical UX audit as a backlog. Test totals and benchmarks apply only to the tested revision; ignored `build/` artifacts are not current evidence.
-
-When the work changes what the next session should do, [update the handoff](../STATUS.md#keeping-this-handoff-useful) alongside it. Record manual checks separately from automated coverage. Always run the [required checks](../CONTRIBUTING.md#checks-before-a-pr) before a PR.
-
 ## Repository settings
 
-These are the intended settings for [Nyetokid/Havus](https://github.com/Nyetokid/Havus). Verify live rules with `gh api repos/Nyetokid/Havus/rules/branches/main` and repository settings with `gh api repos/Nyetokid/Havus` before relying on them:
+These are enabled on [Nyetokid/Havus](https://github.com/Nyetokid/Havus). Keep them on, and use this list to recreate them if needed:
 
 - **Secret scanning** with **push protection**
 - **Private vulnerability reporting** (used by [SECURITY.md](../SECURITY.md))
@@ -38,49 +23,42 @@ git config user.name   # Debi Kurnia
 git config user.email  # debi@elysiumx.org
 ```
 
-For the maintainer’s clone only, verify the local identity before committing. Contributors should use their own identities. Run `make setup` and `git config --local fetch.prune true`. Check `git config --show-origin --get alias.sync` before using an existing alias: replace older variants that delete branches with missing upstreams. The local shortcut used below is:
+On a new machine, set both before the first commit, run `make setup` and `git config fetch.prune true`, and add the `git sync` alias that the workflow below uses:
 
 ```sh
-git config --local alias.sync '!test -z "$(git status --porcelain)" && git fetch --prune origin && git switch main && git merge --ff-only origin/main'
+git config alias.sync '!git switch main && git pull --ff-only --prune && git branch --format="%(refname:short) %(upstream:track)" | sed -n "s/ \[gone\]$//p" | xargs -r git branch -D'
 ```
 
 GitHub signs the squash commits on `main`, so they show as **Verified**. To sign the commits on your branches too, use an SSH or GPG key registered on your account (`git config commit.gpgsign true`).
 
 ## Day-to-day workflow
 
-Use one working branch per focused change. Continue related work on it until the PR lands; do not create a new branch for each development stage. Local commits can be checkpoints. GitHub squash-merges the PR into one commit on `main`. See [Commit messages](../CONTRIBUTING.md#commit-messages).
-
-For maintainer requests to an agent, **commit** stops after the local commit. **Push** means the whole delivery flow below, including the PR, required checks, squash-merge and verified cleanup. **Commit + push** does both. Explicit requests to stop at a push or PR override that default. These are workflow conventions, not changes to what `git push` does.
+`main` only changes through pull requests, and every pull request is squash-merged. Keep yours to one commit: its message becomes the commit on `main`, so you write it once. See [Commit messages](../CONTRIBUTING.md#commit-messages).
 
 ```sh
 git sync
 git switch -c fix/short-description
-# ...work and commit locally on this branch...
-make lint test test-app build
-./scripts/check-strings.sh
-./scripts/release-notes.sh > /dev/null
-git diff --check
-branch=$(git branch --show-current)
-head=$(git rev-parse HEAD)
+# ...work, then one commit...
+make lint test build
 git push -u origin HEAD
-# Reuse an existing open PR for this head. Only create one when this list is empty.
-gh pr list --state open --base main --head "$branch"
-# gh pr create --base main --head "$branch"
-# For a push request (not a PR-only request), use the verified PR number:
-gh pr merge "${pr:?Set pr to the verified PR number}" --auto --squash \
-  --match-head-commit "$head" --author-email "$(git config user.email)"
+gh pr create --fill
+gh pr merge --auto --squash --author-email debi@elysiumx.org
 ```
 
-- `git sync` fast-forwards `main` and prunes stale remote references. It does not delete local branches. Do not switch branches over uncommitted work.
-- Auto-merge is a request, not confirmation. Monitor `gh pr checks <number> --watch`, then verify `gh pr view <number> --json state,headRefOid,mergeCommit` reports `MERGED` with the expected head. GitHub deletes the remote branch after merging.
-- Run `git sync` again. Check the merge commit is on `main` and the local branch still points to the verified PR head. For a squash, compare the branch tree to the merge commit (`git diff --quiet <head> <merge>`). If they differ, investigate before deleting anything. Preserve unpublished work, branches in other worktrees and anything you cannot verify. Never delete a branch solely because its upstream is gone.
-- Delete the verified local work branch, then check `git status -sb` and `git branch -vv`. Aim for only `main` when there is no other work in progress. Do not create a tag or release unless explicitly requested.
+- `git sync` switches to an up-to-date `main` and deletes the local branches of merged pull requests.
+- `gh pr create --fill` takes the title and description from the commit.
+- `gh pr merge --auto` lets GitHub merge once `Scan secret` and `Build & test` pass, then delete the branch, so there's no need to wait. The `--author-email` flag keeps the squash commit on the project identity.
 
-If a check fails, inspect it and push a follow-up commit to the same branch. Recheck auto-merge for the new head. Never bypass the required checks. For a multi-commit PR, use `--subject "... (#N)"` and `--body` to describe the combined change.
+If a check fails, the pull request stays open. Fix the commit and push it again:
+
+```sh
+git commit --amend
+git push --force-with-lease
+```
+
+Force-push only to a pull request branch; the ruleset blocks it on `main`. When a pull request has more than one commit, such as a contributor's, write the squash commit yourself with `--subject "... (#N)"` and `--body`.
 
 ## Releases (signed, not notarized yet)
-
-**Stop here unless the maintainer has explicitly approved a release.** A push, green CI or merge is not release approval. Confirm the version with the maintainer. For the first release after 0.7.0, run the [manual validation plan](ux-audit.md#validation-plan) on Apple silicon, including macOS 26 and a newer supported macOS. Record what was tested and what remains unverified.
 
 1. Make sure `main` is green in CI. All releases after 0.7.0 require Apple silicon and macOS 26 Tahoe or later. Before publishing the first such release, check both languages on the separate havus.web.id download, update and changelog pages. Put the requirements before the download link and point unsupported Macs to [0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0). Existing clients may still announce a newer version: the old check does not send CPU architecture, and manual checks may send no OS version either. Do not treat a notification as proof of compatibility.
 2. In a pull request, [edit the notes for readers](#editing-release-notes), then rename "Unreleased" in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`. Start a new empty "Unreleased" section above it. At the bottom, point the `[Unreleased]` link at the new tag and add a compare link for the new version. CI checks that the section and its compare link are there. Preview the new **versioned** section with `scripts/release-notes.sh X.Y.Z` (substitute the approved number). Without an argument, the script reads the first versioned section, not Unreleased.
@@ -95,11 +73,11 @@ If a check fails, inspect it and push a follow-up commit to the same branch. Rec
 4. The **Release** workflow runs in the `release` environment. It takes the version's section from `CHANGELOG.md` for the notes, imports the [release certificate](#release-signing-certificate), builds an arm64-only app signed with it, verifies the minimum macOS version in Info.plist and Mach-O with `scripts/check-platform.sh`, and creates a **draft release** with `Havus-X.Y.Z.zip`, `Havus-X.Y.Z.zip.sha256` and `Havus.app.dSYM.zip`, the debug symbols for [reading crash reports](#reading-a-crash-report). It stops if the changelog section, its compare link or the certificate is missing, or if the app doesn't match the certificate.
 5. Review the draft. State the macOS 26+ and Apple silicon requirements at the top of both languages. Before **Full Changelog**, add the update steps, known limitations and `## Bahasa Indonesia`. Preview both languages before publishing. havus.web.id shows the Indonesian section on its own, separate from the English notes.
 
-If the workflow stops before the draft, inspect the failed run. Retry a transient failure on the same revision. A code or changelog change requires a PR and a new release decision. Do not move or delete a published tag or reuse a version silently.
+If the workflow stops before the draft, fix the cause. A fix in the repository, such as a missing changelog section, needs a new tag: delete the old one with `git push --delete origin vX.Y.Z` and `git tag -d vX.Y.Z`, then tag the fixed `main` again. Otherwise, re-run the workflow.
 
-Publishing, editing, unpublishing or deleting a public release can trigger [Notify website](../.github/workflows/notify-website.yml), which requests a rebuild in the separate `debikurnia/Havusweb` repository. A merge to the app's `main` does not publish the app or update the website. Verify the website after publication. Havus reads the version from havus.web.id when a check runs; delivery depends on the site, the app being opened or activated and the user's settings. Use `vX.Y.Z` tags so changelog anchors match. The [update check](architecture.md#update-check) does not install anything.
+Publishing is what reaches users: **Notify website** rebuilds havus.web.id, whose newest version comes from GitHub's *latest* release, and Havus's daily check reads it there, so users hear about it within a day. Drafts and prereleases never show up. Keep tags in the `vX.Y.Z` form, because the app ignores any other tag and links to the release by it (`havus.web.id/changelog/#vX.Y.Z`, or `/en/changelog/#vX.Y.Z` when Havus runs in English).
 
-The release workflow takes the marketing version from the tag and the build number from the workflow run. Do not bump `MARKETING_VERSION` for routine work. For local validation use `make build` and `make test-app`; `make release VERSION=X.Y.Z` is for an approved packaging rehearsal and replaces `build/release/`. A local package is ad-hoc signed unless a signing keychain is explicitly supplied.
+The app version comes from the tag name, so there's no need to edit `MARKETING_VERSION` by hand. To try it locally first, run `make release VERSION=X.Y.Z`; the output lands in `build/release/`. A local build is ad-hoc signed unless you import the certificate, as described below.
 
 ### Editing release notes
 
@@ -207,6 +185,5 @@ open -a Console Havus-symbolicated.ips
 - Review Dependabot PRs (GitHub Actions versions).
 - Run `make scan` before every release.
 - A runner change does not change the support policy. Keep the [platform contract](stack-decision.md#platform-contract), configuration, CI, app checks and guides aligned when the maintainer changes the baseline.
-- When behavior changes, update both README languages, architecture, glossary, templates and Unreleased as applicable. Keep published changelog sections historical. Never hard-code a rolling branch count, test total or current version into session guidance.
 - Run `scripts/download-stats.sh` once a week. It appends each asset's download count to `../Havus-stats/download-stats.csv`, outside the repo. GitHub keeps only the running total, so the history exists only if it's recorded.
 - See how many Macs use Havus with `curl -s https://havus.web.id/v1/stats`. The website's `docs/stats.md` says how to read the numbers.

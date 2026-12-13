@@ -1,6 +1,6 @@
 # Havus UX audit · 13 December 2026 (historical)
 
-> **Not an open backlog.** [PR #88](https://github.com/Nyetokid/Havus/pull/88) merged the implementation follow-up for UX-01 through UX-16 into `main` ([`30d965f`](https://github.com/Nyetokid/Havus/commit/30d965f95199de844a91be58dc5a39656fc3fe42)). These changes postdate 0.7.0. For live status run `make status` and check [Unreleased](../CHANGELOG.md#unreleased). Use the [validation plan](#validation-plan) for remaining manual checks.
+> **Not an open backlog.** [PR #88](https://github.com/Nyetokid/Havus/pull/88) merged the implementation follow-up for UX-01 through UX-16 into `main` ([`30d965f`](https://github.com/Nyetokid/Havus/commit/30d965f95199de844a91be58dc5a39656fc3fe42)). These changes postdate 0.7.0. Use the [validation plan](#validation-plan) for remaining manual checks.
 
 **Original scope:** a development build based on `e22a9b5` with the exclusion and integration changes under test. It was not an audit of the published 0.7.0 binary. No user study, release or production cleanup was performed.
 

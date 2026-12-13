@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the app source on `main`. For a user's installed version, consult the corresponding [release tag](https://github.com/Nyetokid/Havus/releases). Run `make status` and read [Unreleased](../CHANGELOG.md#unreleased) to distinguish published builds from newer work. See the [platform contract](stack-decision.md#platform-contract) for OS and CPU requirements.
+This describes the app source on `main`. For a user's installed version, consult the corresponding [release tag](https://github.com/Nyetokid/Havus/releases). See the [platform contract](stack-decision.md#platform-contract) for OS and CPU requirements.
 
 ## Overview
 
