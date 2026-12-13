@@ -137,10 +137,18 @@ public struct BrowserCacheScanner: Sendable {
         _ item: Item, excluding exclusions: ExclusionList, isRunning: (WebBrowser) -> Bool,
         operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
     ) -> Bool {
-        guard (try? directoryID(item.url)) == item.identity, !isRunning(item.browser) else { return false }
+        moveResult(item, excluding: exclusions, isRunning: isRunning, operation: operation) == .moved
+    }
+
+    public func moveResult(
+        _ item: Item, excluding exclusions: ExclusionList, isRunning: (WebBrowser) -> Bool,
+        operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
+    ) -> ReviewedMove {
+        guard (try? directoryID(item.url)) == item.identity else { return .changed }
+        guard !isRunning(item.browser) else { return .running }
         let remover = FileRemover(pathGuard: PathGuard(home: home, exclusions: exclusions), operation: operation)
         let root = home.appending(path: item.browser.root, directoryHint: .isDirectory)
-        return !remover.remove([item.url], method: .moveToTrash, allowedRoots: [root]).removed.isEmpty
+        return ReviewedMove(remover.remove([item.url], method: .moveToTrash, allowedRoots: [root]))
     }
 
     /// Check every component below home without following links. A replaced profile or cache must be reviewed again.

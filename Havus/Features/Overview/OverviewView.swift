@@ -1,17 +1,6 @@
 import HavusCore
 import SwiftUI
 
-struct OverviewTools {
-    let systemJunk: JunkCleanerModel
-    let developerJunk: JunkCleanerModel
-    let browserPrivacy: BrowserPrivacyModel
-    let uninstaller: UninstallerModel
-    let largeFiles: LargeFilesModel
-    let diskUsage: DiskUsageModel
-    let startupItems: StartupItemsModel
-    let history: CleanupHistory
-}
-
 struct OverviewView: View {
     let tools: OverviewTools
     let open: (SidebarItem) -> Void
@@ -23,48 +12,57 @@ struct OverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Design.Spacing.l) {
                 UpdateBanner()
-                DiskHero(disk: disk, system: tools.systemJunk, developer: tools.developerJunk) { open(.diskUsage) }
-                    .id(SidebarItem.overview)
-                FullDiskAccessBanner()
-                VStack(alignment: .leading, spacing: Design.Spacing.s) {
-                    Text("Bersihin").font(.headline)
-                    VStack(spacing: 0) {
-                        junkRow(.systemJunk, tools.systemJunk)
-                        Divider()
-                        junkRow(.developerJunk, tools.developerJunk)
-                        Divider()
-                        cleaner(.browserPrivacy, caption: browserCaption, status: browserStatus)
-                    }
-                    .card(padding: 0)
+                DiskHero(disk: disk, tools: tools) {
+                    tools.diskUsage.display = .insights
+                    open(.diskUsage)
                 }
-                .id(SidebarItem.systemJunk)
-                VStack(alignment: .leading, spacing: Design.Spacing.s) {
-                    Text("Kelola").font(.headline)
-                    Grid(horizontalSpacing: Design.Spacing.m, verticalSpacing: Design.Spacing.m) {
-                        GridRow {
-                            management(.largeFiles, status: filesStatus)
-                            management(.diskUsage, status: diskStatus)
-                        }
-                        GridRow {
-                            management(
-                                .uninstaller,
-                                status: tools.uninstaller.apps.isEmpty
-                                    ? nil : Text("\(tools.uninstaller.apps.count) aplikasi"))
-                            management(
-                                .startupItems,
-                                status: tools.startupItems.hasLoaded
-                                    ? Text("\(tools.startupItems.agents.count) launch agent") : nil)
-                        }
-                        GridRow {
-                            management(
-                                .history,
-                                status: tools.history.enabled ? Text("Pencatatan aktif") : Text("Pencatatan nonaktif")
-                            )
-                            .gridCellColumns(2)
+                .id(SidebarItem.overview)
+                HStack(alignment: .top, spacing: Design.Spacing.s) {
+                    FullDiskAccessBanner().layoutPriority(1)
+                    Spacer(minLength: 0)
+                    Menu("Penyimpanan") {
+                        ForEach(ToolSection.storage.items) { item in
+                            Button {
+                                open(item)
+                            } label: {
+                                Label(item.title, systemImage: item.symbol)
+                            }
                         }
                     }
+                    .fixedSize()
+                    let pending = tools.pendingReviews
+                    if !pending.isEmpty {
+                        Menu("Lanjutkan tinjauan") {
+                            ForEach(pending) { item in
+                                Button {
+                                    open(item)
+                                } label: {
+                                    Label(item.title, systemImage: item.symbol)
+                                }
+                            }
+                        }
+                        .fixedSize()
+                    }
                 }
-                .id(SidebarItem.uninstaller)
+                ForEach(ToolSection.allCases) { section in
+                    VStack(alignment: .leading, spacing: Design.Spacing.s) {
+                        Text(section.title).font(.headline).accessibilityAddTraits(.isHeader)
+                        if section == .junk {
+                            VStack(spacing: 0) {
+                                ForEach(section.items) { item in
+                                    junkRow(item, item == .systemJunk ? tools.systemJunk : tools.developerJunk)
+                                    if item != section.items.last { Divider() }
+                                }
+                            }
+                            .card(padding: 0)
+                        } else {
+                            HStack(alignment: .top, spacing: Design.Spacing.m) {
+                                ForEach(section.items) { item in toolCard(item) }
+                            }
+                        }
+                    }
+                    .id(section.items.first ?? .overview)
+                }
                 Label(
                     "Semua proses jalan di Mac kamu, dan file kamu nggak pernah dikirim ke mana pun.",
                     systemImage: "lock"
@@ -78,23 +76,57 @@ struct OverviewView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollPosition(id: $navigator.overviewAnchor)
-        .task { disk = try? DiskSpace.startupDisk() }
+        .task(id: tools.removalCounts) {
+            let reading = await Background.run { try? DiskSpace.startupDisk() }
+            if !Task.isCancelled { disk = reading }
+        }
     }
 
-    private var expanded: SidebarItem? {
-        get { navigator.expandedJunk }
-        nonmutating set { navigator.expandedJunk = newValue }
-    }
-
+    /// Scan Junk covers only these two rows. Expand one for a preview, or open the page to review the whole list.
     @ViewBuilder
     private func junkRow(_ item: SidebarItem, _ model: JunkCleanerModel) -> some View {
-        let incomplete = model.phase == .results && model.isIncomplete
-        let caption =
-            incomplete
-            ? Text("Pemindaian belum lengkap. Item yang nggak bisa dibaca dilewati.")
-            : item == .systemJunk ? Text("Cache dan log aplikasi") : Text("Cache dan sisa build")
-        cleaner(item, caption: caption, status: junkStatus(model, incomplete: incomplete), expandable: true)
-        if expanded == item {
+        let expanded = navigator.expandedJunk == item
+        HStack(spacing: 0) {
+            Button {
+                open(item)
+            } label: {
+                HStack(spacing: Design.Spacing.m) {
+                    RowSymbol(symbol: item.symbol)
+                    VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
+                        Text(item.title).font(.headline)
+                        Group {
+                            if model.phase == .results && model.isIncomplete {
+                                Text("Pemindaian belum lengkap. Item yang nggak bisa dibaca dilewati.")
+                            } else {
+                                Text(item == .systemJunk ? "Cache dan log aplikasi" : "Cache dan sisa build")
+                            }
+                        }
+                        .font(Design.Typography.rowDetail).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                    }
+                    Spacer(minLength: 0)
+                    status(for: item).fixedSize()
+                }
+                .padding(.vertical, Design.Spacing.s)
+                .frame(minHeight: Design.Row.overview)
+                .contentShape(Rectangle())
+            }
+            Button {
+                navigator.expandedJunk = expanded ? nil : item
+            } label: {
+                RowChevron(direction: expanded ? .up : .down)
+                    .padding(.leading, Design.Spacing.m)
+                    .frame(minHeight: Design.Row.compact)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(expanded ? "Tutup daftarnya" : "Buka daftarnya")
+            .accessibilityValue(Text(item.title))
+            .help(expanded ? "Tutup daftarnya" : "Buka daftarnya")
+        }
+        .buttonStyle(.plain)
+        .rowHighlight()
+        .padding(.horizontal, Design.Spacing.l)
+        if expanded {
             VStack(alignment: .leading, spacing: Design.Spacing.s) {
                 if model.phase == .results && !model.visibleResults.isEmpty {
                     ForEach(model.visibleResults.prefix(4)) { result in
@@ -123,140 +155,143 @@ struct OverviewView: View {
         }
     }
 
-    /// The title goes straight to the tool. The separate disclosure previews a scan without leaving Overview.
-    private func cleaner(_ item: SidebarItem, caption: Text, status: ToolStatus, expandable: Bool = false) -> some View
-    {
-        HStack(spacing: 0) {
-            Button {
-                open(item)
-            } label: {
-                HStack(spacing: Design.Spacing.m) {
-                    RowSymbol(symbol: item.symbol)
-                    VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
-                        Text(item.title).font(.headline)
-                        caption.font(Design.Typography.rowDetail).foregroundStyle(.secondary)
-                            .multilineTextAlignment(.leading)
-                    }
-                    Spacer(minLength: 0)
-                    status.fixedSize()
-                    if !expandable { RowChevron() }
-                }
-                .padding(.vertical, Design.Spacing.s)
-                .frame(minHeight: Design.Row.overview)
-                .contentShape(Rectangle())
-            }
-            if expandable {
-                Button {
-                    expanded = expanded == item ? nil : item
-                } label: {
-                    RowChevron(direction: expanded == item ? .up : .down)
-                        .padding(.leading, Design.Spacing.m)
-                        .frame(minHeight: Design.Row.compact)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel(expanded == item ? "Tutup daftarnya" : "Buka daftarnya")
-                .accessibilityValue(Text(item.title))
-                .help(expanded == item ? "Tutup daftarnya" : "Buka daftarnya")
-            }
-        }
-        .buttonStyle(.plain)
-        .rowHighlight()
-        .padding(.horizontal, Design.Spacing.l)
-    }
-
-    private func management(_ item: SidebarItem, status: Text?) -> some View {
+    private func toolCard(_ item: SidebarItem) -> some View {
         Button {
             open(item)
         } label: {
-            HStack(spacing: Design.Spacing.s) {
-                Text(item.title).font(Design.Typography.rowTitle).lineLimit(2)
-                Spacer(minLength: 0)
-                if let status {
-                    status.font(.callout).foregroundStyle(.secondary).monospacedDigit()
-                        .multilineTextAlignment(.trailing).lineLimit(2)
+            VStack(alignment: .leading, spacing: Design.Spacing.s) {
+                HStack(spacing: Design.Spacing.s) {
+                    Image(systemName: item.symbol).foregroundStyle(.tint).accessibilityHidden(true)
+                    Text(item.title).font(Design.Typography.rowTitle).lineLimit(2)
+                    Spacer(minLength: 0)
+                    RowChevron()
                 }
-                RowChevron()
+                status(for: item).lineLimit(2)
             }
-            .frame(maxWidth: .infinity, minHeight: Design.Row.compact)
-            .padding(.horizontal, Design.Spacing.l)
-            .card(padding: 0)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: Design.Row.overview, alignment: .leading)
+            .card(padding: Design.Spacing.m)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(Text(item.subtitle))
     }
 
-    private func junkStatus(_ model: JunkCleanerModel, incomplete: Bool) -> ToolStatus {
-        switch model.phase {
-        case .idle: .info(Text("Belum dipindai"))
-        case .scanning: .busy(Text("Lagi dipindai…"))
-        case .cleaning: .busy(Text("Lagi dibersihin…"))
-        case .results:
-            if model.hasItems && model.totalSize == 0 {
-                .info(Text("Isi Tong Sampah"))
-            } else if model.totalSize > 0 {
-                .found(Text("\(Format.bytes(model.totalSize)) bisa dibersihin"))
-            } else {
-                .info(incomplete ? Text("Belum lengkap") : Text("Bersih kinclong!"))
+    private func status(for item: SidebarItem) -> ToolStatus {
+        if let activity = tools.activity(for: item) { return .busy(Text(activity.label)) }
+        switch item {
+        case .systemJunk, .developerJunk:
+            let model = item == .systemJunk ? tools.systemJunk : tools.developerJunk
+            guard model.phase == .results else { return .idle }
+            if model.hasItems && model.totalSize == 0 { return .info(Text("Isi Tong Sampah")) }
+            if model.totalSize > 0 { return .found(Text("\(Format.bytes(model.totalSize)) bisa dibersihin")) }
+            return model.isIncomplete ? .incomplete : .info(Text("Bersih kinclong!"))
+        case .browserPrivacy:
+            let model = tools.browserPrivacy
+            guard model.phase == .results else { return .idle }
+            let partial = model.rows.contains(where: \.unreadable)
+            if !model.selection.isEmpty {
+                return .selected(model.selection.count, model.selectedSize, partial: partial)
             }
-        }
-    }
-
-    private var browserCaption: Text {
-        let model = tools.browserPrivacy
-        if model.phase == .results, model.rows.contains(where: \.unreadable) {
-            return Text("Ada lokasi cache yang nggak bisa dibaca.")
-        }
-        return Text("Dipindai terpisah dari sampah sistem dan developer")
-    }
-
-    private var browserStatus: ToolStatus {
-        let model = tools.browserPrivacy
-        switch model.phase {
-        case .idle: return .info(Text("Belum dipindai"))
-        case .scanning: return .busy(Text("Lagi dipindai…"))
-        case .cleaning: return .busy(Text("Lagi dibersihin…"))
-        case .results:
-            if model.availableSize > 0 { return .found(Text("\(Format.bytes(model.availableSize)) bisa dipilih")) }
+            if model.availableSize > 0 { return .available(model.availableSize, partial: partial) }
+            if partial { return .incomplete }
             if model.inUseSize > 0 { return .info(Text("Lagi dipakai")) }
-            if model.rows.contains(where: \.unreadable) { return .info(Text("Belum lengkap")) }
             return .info(Text("Nggak ada cache yang bisa dipilih."))
+        case .projects:
+            let model = tools.projects
+            guard model.phase == .results else { return .idle }
+            if !model.selection.isEmpty {
+                return .selected(model.selection.count, model.selectedSize, partial: model.incomplete)
+            }
+            let bytes = model.availableSize
+            if bytes > 0 { return .available(bytes, partial: model.incomplete) }
+            if model.incomplete { return .incomplete }
+            return model.items.isEmpty ? .empty : .unavailable
+        case .installers:
+            let model = tools.installers
+            guard model.phase == .results else { return .idle }
+            if !model.selection.isEmpty {
+                return .selected(model.selection.count, model.selectedSize, partial: model.incomplete)
+            }
+            let visible = model.visible
+            if visible.contains(where: model.isSelectable) {
+                return .available(model.availableSize, partial: model.incomplete)
+            }
+            if model.incomplete { return .incomplete }
+            return visible.isEmpty ? .empty : .unavailable
+        case .largeFiles:
+            let model = tools.largeFiles
+            guard model.phase == .results else { return .idle }
+            let partial = model.skippedMediaLibraries
+            if !model.selection.isEmpty {
+                return .selected(model.selection.count, model.selectedSize, partial: partial)
+            }
+            if model.files.isEmpty { return partial ? .incomplete : .empty }
+            return .found(Text("\(Format.bytes(model.totalSize)) ketemu"), partial: partial)
+        case .duplicates:
+            let model = tools.duplicates
+            guard model.phase == .results else { return .idle }
+            if !model.selection.isEmpty {
+                return .selected(model.selection.count, model.selectedSize, partial: model.incomplete)
+            }
+            if model.groups.isEmpty { return model.incomplete ? .incomplete : .empty }
+            return .found(Text("Kelompok: \(model.groups.count)"), partial: model.incomplete)
+        case .diskUsage:
+            let model = tools.diskUsage
+            guard let date = model.mapDate, let root = model.root else { return .info(Text("Buka Peta Disk")) }
+            if model.predatesRemoval(root) { return .info(Text("Peta perlu diperbarui")) }
+            if !root.isComplete { return .incomplete }
+            return .info(
+                Date.now.timeIntervalSince(date) < 60
+                    ? Text("Dipindai barusan") : Text("Dipindai \(Format.relativeDate(date))"))
+        case .uninstaller:
+            return .info(
+                tools.uninstaller.apps.isEmpty ? Text(item.subtitle) : Text("\(tools.uninstaller.apps.count) aplikasi"))
+        case .startupItems:
+            return .info(
+                tools.startupItems.hasLoaded
+                    ? Text("\(tools.startupItems.agents.count) launch agent") : Text(item.subtitle))
+        case .history:
+            return .info(tools.history.enabled ? Text("Pencatatan aktif") : Text("Pencatatan nonaktif"))
+        case .about, .overview:
+            return .info(Text(item.subtitle))
         }
-    }
-
-    private var filesStatus: Text? {
-        let model = tools.largeFiles
-        switch model.phase {
-        case .idle: return nil
-        case .searching: return Text("Lagi nyari file gede…")
-        case .removing: return Text("Lagi dibersihin…")
-        case .results:
-            return model.files.isEmpty ? Text("Nggak ada yang cocok") : Text("\(Format.bytes(model.totalSize)) ketemu")
-        }
-    }
-
-    private var diskStatus: Text? {
-        let model = tools.diskUsage
-        if model.phase == .scanning { return Text("Lagi ngitung ukuran folder…") }
-        guard let date = model.mapDate else { return nil }
-        return Date.now.timeIntervalSince(date) < 60
-            ? Text("Dipindai barusan") : Text("Dipindai \(Format.relativeDate(date))")
     }
 }
 
 private enum ToolStatus: View {
-    case busy(Text), found(Text), info(Text)
+    case busy(Text), found(Text, partial: Bool = false), info(Text), incomplete
+
+    static var idle: Self { .info(Text("Belum dipindai")) }
+    static var empty: Self { .info(Text("Nggak ada yang cocok")) }
+    static var unavailable: Self { .info(Text("Belum ada yang bisa dipilih")) }
+    static func available(_ bytes: Int64, partial: Bool) -> Self {
+        .found(Text("\(Format.bytes(bytes)) bisa dipilih"), partial: partial)
+    }
+
+    static func selected(_ count: Int, _ bytes: Int64, partial: Bool) -> Self {
+        .found(Text("\(count) item dipilih · \(Format.bytes(bytes))"), partial: partial)
+    }
+
+    private var warning: some View {
+        Label("Belum lengkap", systemImage: "exclamationmark.circle").foregroundStyle(.secondary)
+    }
 
     var body: some View {
         Group {
             switch self {
             case .busy(let text):
                 HStack(spacing: Design.Spacing.s) {
-                    ProgressView().controlSize(.mini)
+                    ProgressView().controlSize(.mini).accessibilityHidden(true)
                     text.foregroundStyle(.secondary)
                 }
-            case .found(let text): text.fontWeight(.semibold).foregroundStyle(.tint)
+            case .found(let text, let partial):
+                VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
+                    text.fontWeight(.semibold).foregroundStyle(.tint)
+                    if partial { warning }
+                }
             case .info(let text): text.foregroundStyle(.secondary)
+            case .incomplete: warning
             }
         }
         .font(.callout)
@@ -266,8 +301,7 @@ private enum ToolStatus: View {
 
 private struct DiskHero: View {
     let disk: DiskSpace?
-    let system: JunkCleanerModel
-    let developer: JunkCleanerModel
+    let tools: OverviewTools
     let showDiskUsage: () -> Void
 
     var body: some View {
@@ -286,38 +320,29 @@ private struct DiskHero: View {
         .card(padding: Design.pageMargin)
     }
 
-    @ViewBuilder
     private var summary: some View {
-        if let disk {
-            HStack(spacing: Design.Spacing.l) {
-                UsageRing(fraction: disk.usedFraction)
-                VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
+        HStack(spacing: Design.Spacing.l) {
+            if let disk { UsageRing(fraction: disk.usedFraction) }
+            VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
+                if let disk {
                     Text(verbatim: disk.volumeName).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                         .truncationMode(.middle)
                     Text("\(Format.bytes(disk.availableBytes)) kosong")
                         .font(Design.Typography.hero).monospacedDigit().fixedSize()
                     Text("\(Format.bytes(disk.usedBytes)) dari \(Format.bytes(disk.totalBytes)) terpakai")
                         .font(.callout).foregroundStyle(.secondary).monospacedDigit().fixedSize()
-                    Button("Lihat yang makan tempat", action: showDiskUsage).buttonStyle(.link).font(.callout)
                 }
+                Button("Lihat rincian penyimpanan", action: showDiskUsage).buttonStyle(.link).font(.callout)
             }
         }
     }
 
     private var scan: some View {
         VStack(spacing: Design.Spacing.s) {
-            Button {
-                if scanning {
-                    system.cancel()
-                    developer.cancel()
-                } else {
-                    system.scan()
-                    developer.scan()
-                }
-            } label: {
-                if scanning {
+            Button(action: tools.toggleJunkScan) {
+                if tools.scanningJunk {
                     Label("Batalkan pemindaian", systemImage: "stop.circle")
-                } else if system.phase == .results && developer.phase == .results {
+                } else if tools.systemJunk.phase == .results && tools.developerJunk.phase == .results {
                     Label("Pindai ulang sampah", systemImage: "arrow.clockwise")
                 } else {
                     Label("Pindai Sampah", systemImage: "sparkle.magnifyingglass")
@@ -325,17 +350,10 @@ private struct DiskHero: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .disabled(!scanning && (system.isBusy || developer.isBusy))
+            .disabled(!tools.scanningJunk && !tools.canScanJunk)
             Text("Sistem dan developer saja").font(.caption).foregroundStyle(.secondary)
         }
         .fixedSize()
-    }
-
-    private var scanning: Bool {
-        [system, developer].contains {
-            if case .scanning = $0.phase { return true }
-            return false
-        }
     }
 }
 

@@ -138,10 +138,10 @@ struct StartupItemsView: View {
 
     private func removalMessage(for agent: LaunchAgent) -> Text {
         guard let job = agent.job else {
-            return Text("File ini kosong atau rusak, jadi macOS nggak pernah ngejalaninnya. Aman dibuang.")
+            return Text("Havus nggak bisa membaca pengaturan ini. Periksa dulu di Finder sebelum memindahkannya.")
         }
         if job.isProgramMissing {
-            return Text("Programnya udah nggak ada, jadi agent ini nggak bisa jalan lagi. Aman dibuang.")
+            return Text("Program nggak ditemukan. Coba matikan dulu tanpa memindahkan file.")
         }
         if let app = agent.owner?.installedApp {
             return Text(
@@ -244,8 +244,8 @@ private struct StartupItemRow<Actions: View>: View {
         if agent.job == nil {
             Tag(text: "Nggak kepakai")
         } else if agent.job?.isProgramMissing == true {
-            Tag(text: "Programnya udah nggak ada", tint: .orange)
-                .help("Program yang mau dijalanin udah dihapus, jadi agent ini cuma gagal tiap kali dicoba.")
+            Tag(text: "Program nggak ditemukan", tint: .orange)
+                .help("Program nggak ditemukan. Coba matikan dulu tanpa memindahkan file.")
         }
     }
 

@@ -12,8 +12,11 @@ struct RootView: View {
     @State private var systemJunk = JunkCleanerModel(group: .system)
     @State private var developerJunk = JunkCleanerModel(group: .developer)
     @State private var browserPrivacy = BrowserPrivacyModel()
+    @State private var installers = InstallerModel()
+    @State private var projects = ProjectCleanerModel()
     @State private var uninstaller = UninstallerModel()
     @State private var largeFiles = LargeFilesModel()
+    @State private var duplicates = DuplicateFilesModel()
     @State private var diskUsage = DiskUsageModel()
     @State private var startupItems = StartupItemsModel()
     @State private var history = CleanupHistory()
@@ -25,17 +28,10 @@ struct RootView: View {
         NavigationSplitView {
             List(selection: sidebarSelection) {
                 row(.overview)
-                Section("Bersihin") {
-                    row(.systemJunk, badge: systemJunk.badge)
-                    row(.developerJunk, badge: developerJunk.badge)
-                    row(.browserPrivacy, badge: browserPrivacy.badge)
-                }
-                Section("Kelola") {
-                    row(.uninstaller)
-                    row(.largeFiles)
-                    row(.diskUsage)
-                    row(.startupItems)
-                    row(.history)
+                ForEach(ToolSection.allCases) { section in
+                    Section(section.title) {
+                        ForEach(section.items) { item in row(item) }
+                    }
                 }
             }
             // No wider than it opens: the window's minimum width counts on it (see HavusApp), and macOS remembers the
@@ -61,10 +57,14 @@ struct RootView: View {
         // next launch.
         .onAppear {
             // The models outlive their pages. Record at completion, even after navigating away.
+            tools.connectReviews()
             systemJunk.history = history
             developerJunk.history = history
             browserPrivacy.history = history
+            installers.history = history
+            projects.history = history
             largeFiles.history = history
+            duplicates.history = history
             uninstaller.history = history
             startupItems.history = history
             isShowingOnboarding = !hasOnboarded && !updates.hasChosenAutomaticChecks
@@ -84,16 +84,16 @@ struct RootView: View {
             systemJunk.setExclusions(list)
             developerJunk.setExclusions(list)
             browserPrivacy.setExclusions(list)
+            installers.setExclusions(list)
+            projects.setExclusions(list)
             uninstaller.setExclusions(list)
             largeFiles.setExclusions(list)
+            duplicates.setExclusions(list)
             diskUsage.setExclusions(list)
             startupItems.setExclusions(list)
         }
         // A disk map from before a cleanup may still show what it removed, and Peta Disk says so.
-        .onChange(
-            of: systemJunk.removals + developerJunk.removals + largeFiles.removals + uninstaller.removals
-                + browserPrivacy.removals + startupItems.removals
-        ) {
+        .onChange(of: tools.removalCounts) {
             diskUsage.noteRemoval()
         }
         .task { updates.checkIfDue() }
@@ -125,32 +125,56 @@ struct RootView: View {
         Binding(get: { selection }, set: { if let item = $0 { selection = item } })
     }
 
-    private func row(_ item: SidebarItem, badge: String? = nil) -> some View {
-        Label(item.title, systemImage: item.symbol)
-            .badge(badge.map { Text($0) })
-            .tag(item)
+    private var tools: OverviewTools {
+        OverviewTools(
+            systemJunk: systemJunk, developerJunk: developerJunk, browserPrivacy: browserPrivacy,
+            installers: installers, projects: projects, uninstaller: uninstaller, largeFiles: largeFiles,
+            duplicates: duplicates, diskUsage: diskUsage, startupItems: startupItems, history: history)
+    }
+
+    private func row(_ item: SidebarItem) -> some View {
+        let badge: String? =
+            switch item {
+            case .systemJunk: systemJunk.badge
+            case .developerJunk: developerJunk.badge
+            case .browserPrivacy: browserPrivacy.badge
+            default: nil
+            }
+        return HStack {
+            Label(item.title, systemImage: item.symbol)
+            if let activity = tools.activity(for: item) {
+                Spacer(minLength: 0)
+                ProgressView().controlSize(.mini)
+                    .accessibilityLabel(Text(activity.label))
+                    .help(Text(activity.label))
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .badge(badge.map { Text($0) })
+        .tag(item)
     }
 
     @ViewBuilder
     private var detail: some View {
         switch selection {
         case .overview:
-            OverviewView(
-                tools: OverviewTools(
-                    systemJunk: systemJunk, developerJunk: developerJunk, browserPrivacy: browserPrivacy,
-                    uninstaller: uninstaller,
-                    largeFiles: largeFiles, diskUsage: diskUsage, startupItems: startupItems, history: history)
-            ) { selection = $0 }
+            OverviewView(tools: tools) { selection = $0 }
         case .systemJunk:
             JunkCleanerView(model: systemJunk, page: .systemJunk)
         case .developerJunk:
             JunkCleanerView(model: developerJunk, page: .developerJunk)
+        case .projects:
+            ProjectCleanerView(model: projects)
         case .browserPrivacy:
             BrowserPrivacyView(model: browserPrivacy)
+        case .installers:
+            InstallerView(model: installers)
         case .uninstaller:
             UninstallerView(model: uninstaller)
         case .largeFiles:
             LargeFilesView(model: largeFiles)
+        case .duplicates:
+            DuplicateFilesView(model: duplicates)
         case .diskUsage:
             DiskUsageView(model: diskUsage)
         case .startupItems:

@@ -23,7 +23,7 @@ struct CleanupNotice: View {
             message: Text(verbatim: message)
         ) {
             if summary.trashedCount > 0, let onEmptyTrash {
-                Button("Tinjau Tong Sampah…", action: onEmptyTrash)
+                Button("Tinjau seluruh Tong Sampah…", action: onEmptyTrash)
             }
             Button(action: dismiss) { Image(systemName: "xmark") }
                 .buttonStyle(.plain)
@@ -45,7 +45,7 @@ struct CleanupNotice: View {
                 lines.append(
                     String(
                         localized:
-                            "\(size) udah dipindah ke Tong Sampah. Kosongin Tong Sampah biar ruangnya beneran lega."))
+                            "\(size) masuk Tong Sampah. Tinjauan juga mencakup file lama."))
             } else {
                 lines.append(String(localized: "\(size) udah dipindah ke Tong Sampah."))
             }
@@ -62,14 +62,8 @@ struct CleanupNotice: View {
                     String(
                         localized:
                             "Ada cache yang dilewati. Keluar dari browser dan pindai ulang kalau foldernya berubah."))
-            } else if lines.isEmpty {
-                lines.append(
-                    String(
-                        localized:
-                            "\(summary.failedCount) item nggak bisa dibersihin karena lagi dipakai atau butuh izin."))
             } else {
-                lines.append(
-                    String(localized: "\(summary.failedCount) item dilewati karena lagi dipakai atau butuh izin."))
+                lines.append(String(localized: "Dilewati: \(summary.failedCount)"))
             }
         }
         return lines.isEmpty ? String(localized: "Nggak ada yang perlu dibersihin.") : lines.joined(separator: " ")

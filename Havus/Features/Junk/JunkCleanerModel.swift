@@ -6,7 +6,31 @@ import os
 /// State for one junk page ("Sampah Sistem" or "Sampah Developer").
 @MainActor
 @Observable
-final class JunkCleanerModel {
+final class JunkCleanerModel: ReviewOwner {
+    let reviewLink = ReviewLink()
+    private(set) var issues: [URL: ReviewedMove] = [:]
+
+    var selectedFailureIDs: Set<URL> {
+        guard !issues.isEmpty else { return [] }
+        return Set(selectedItems.flatMap(\.removalTargets)).intersection(issues.keys)
+    }
+
+    func retry(_ url: URL) {
+        guard phase == .results, issues[url]?.canRetry == true,
+            let item = results.flatMap(\.items).first(where: { $0.removalTargets.contains(url) })
+        else { return }
+        selection.insert(item.id)
+    }
+
+    func invalidate(_ paths: RemovedPaths) {
+        issues = issues.filter { !paths.overlaps($0.key) }
+        let affected = results.flatMap(\.items).flatMap(\.removalTargets).filter(paths.overlaps)
+        guard !affected.isEmpty else { return }
+        let stale = Set(affected)
+        for item in selectedItems where !stale.isDisjoint(with: item.removalTargets) { selection.remove(item.id) }
+        results = results.map { $0.removing(stale) }
+    }
+
     enum Phase: Equatable {
         case idle
         case scanning(finished: Int, total: Int)
@@ -59,6 +83,9 @@ final class JunkCleanerModel {
         var count = 0
         var permanentCount = 0
         var bytes: Int64 = 0
+        var permanentBytes: Int64 = 0
+        var moveCount: Int { count - permanentCount }
+        var moveBytes: Int64 { bytes - permanentBytes }
 
         var onlyPermanent: Bool { count > 0 && count == permanentCount }
     }
@@ -73,7 +100,10 @@ final class JunkCleanerModel {
             for item in result.items where selected.contains(item.id) {
                 let count = item.removalTargets.count
                 summary.count += count
-                if result.rule.removal == .deletePermanently { summary.permanentCount += count }
+                if result.rule.removal == .deletePermanently {
+                    summary.permanentCount += count
+                    summary.permanentBytes += item.size
+                }
                 summary.bytes += item.size
             }
         }
@@ -123,6 +153,7 @@ final class JunkCleanerModel {
     func setExclusions(_ list: ExclusionList) {
         guard list != exclusions else { return }
         exclusions = list
+        issues = issues.filter { !list.blocks($0.key) }
         results = results.map { $0.excluding(list) }
         selection.formIntersection(results.flatMap(\.items).map(\.id))
     }
@@ -131,6 +162,7 @@ final class JunkCleanerModel {
 
     func scan() {
         guard !isBusy else { return }
+        reviewLink.beginScan()
         let rules = self.rules
         let scanner = self.scanner
         let exclusions = self.exclusions
@@ -161,6 +193,8 @@ final class JunkCleanerModel {
                 results.filter { $0.rule.safety == .safe && ($0.isComplete || $0.rule.strategy == .eachChild) }
                     .flatMap(\.items).filter { !$0.isInUse }.map(\.id))
             lastCleanup = nil
+            issues = [:]
+            reviewLink.finishScan()
             phase = .results
             logScan(since: start)
         }
@@ -178,6 +212,7 @@ final class JunkCleanerModel {
         guard case .scanning = phase else { return }
         task?.cancel()
         task = nil
+        reviewLink.cancelScan()
         phase = results.isEmpty ? .idle : .results
     }
 
@@ -212,8 +247,17 @@ final class JunkCleanerModel {
         clean(reviewed.excluding(exclusions).items, reviewedTrash: reviewed)
     }
 
+    /// Ordinary cleanup never empties the Trash, even for a mixed selection.
     func clean() {
-        clean(selectedItems)
+        let movable = Set(rules.filter { $0.removal == .moveToTrash }.map(\.id))
+        clean(selectedItems.filter { movable.contains($0.ruleID) })
+    }
+
+    func deleteSelectedTrash() {
+        guard let trash = results.first(where: { $0.id == .trash && $0.rule.removal == .deletePermanently }),
+            !trash.items.isEmpty, trash.items.allSatisfy({ selection.contains($0.id) })
+        else { return }
+        clean(trash.items, reviewedTrash: trash)
     }
 
     private func clean(_ items: [JunkItem], reviewedTrash: JunkScanResult? = nil) {
@@ -227,14 +271,18 @@ final class JunkCleanerModel {
         phase = .cleaning
 
         task = Task {
-            let (summary, removed) = await Background.run {
+            let (summary, removed, failures) = await Background.run {
                 JunkCleanerModel.remove(items, rules: rules, home: home, exclusions: exclusions, operation: operation)
             }
             Log.removal.notice(
                 "\(source.rawValue, privacy: .public) junk: cleaned \(items.count) items, \(Log.megabytes(summary.trashedBytes), format: .fixed(precision: 1)) MB to the Trash, \(Log.megabytes(summary.deletedBytes), format: .fixed(precision: 1)) MB deleted, \(summary.failedCount) removals failed"
             )
             record?(summary)
-            if !removed.isEmpty { removals += 1 }
+            issues = failures.filter { !self.exclusions.blocks($0.key) }
+            if !removed.isEmpty {
+                removals += 1
+                reviewLink.publish(removed)
+            }
             if let reviewedTrash {
                 updateTrashRow(reviewedTrash.removing(removed))
             } else {
@@ -250,16 +298,31 @@ final class JunkCleanerModel {
     nonisolated private static func remove(
         _ items: [JunkItem], rules: [JunkRule.ID: JunkRule], home: URL, exclusions: ExclusionList,
         operation: @escaping FileRemover.Operation
-    ) -> (CleanupSummary, Set<URL>) {
+    ) -> (CleanupSummary, Set<URL>, [URL: ReviewedMove]) {
         var removed: Set<URL> = []
-        let remover = FileRemover(pathGuard: PathGuard(home: home, exclusions: exclusions), operation: operation)
+        var failures: [URL: ReviewedMove] = [:]
+        let guardrails = PathGuard(home: home, exclusions: exclusions)
         var summary = CleanupSummary()
         for item in items {
             guard let rule = rules[item.ruleID] else { continue }
+            let remover = FileRemover(pathGuard: guardrails) { url, method in
+                guard item.matchesReview(url) else { throw CocoaError(.fileReadCorruptFile) }
+                try operation(url, method)
+            }
             let report = remover.remove(
                 item.removalTargets, method: rule.removal, allowedRoots: [rule.location(in: home)])
             removed.formUnion(report.removed)
             summary.failedCount += report.failures.count
+            for failure in report.failures {
+                if !item.matchesReview(failure.url) {
+                    failures[failure.url] = .changed
+                } else if item.ruleID == .trash || report.failures.count > 1 {
+                    // Never select an entire failed batch or a permanent deletion as a single-item retry.
+                    failures[failure.url] = .needsReview
+                } else {
+                    failures[failure.url] = ReviewedMove(report)
+                }
+            }
             // One item can stand for many files, such as the Trash's. Those that went count even when others didn't.
             let bytes = item.size(of: report.removed)
             switch rule.removal {
@@ -271,6 +334,6 @@ final class JunkCleanerModel {
                 summary.deletedBytes += bytes
             }
         }
-        return (summary, removed)
+        return (summary, removed, failures)
     }
 }

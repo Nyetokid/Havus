@@ -15,7 +15,7 @@ public enum MacInfo {
         return text
     }
 
-    /// Whether the Mac has Apple silicon, even when Havus runs under Rosetta.
+    /// Whether the Mac has Apple silicon, even when a tool runs under Rosetta.
     public static var isAppleSilicon: Bool {
         var value: Int32 = 0
         var size = MemoryLayout<Int32>.size

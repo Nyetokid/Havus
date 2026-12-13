@@ -6,6 +6,7 @@ body:
     attributes:
       value: |
         Thanks for reporting! English is preferred, but Bahasa Indonesia is welcome too.
+        Builds after 0.7.0 require macOS 26 Tahoe or later on Apple silicon.
         **Please don't report security vulnerabilities here**; follow [SECURITY.md](../blob/main/SECURITY.md) instead.
         Before submitting, redact personal data such as your username in paths (`/Users/...`) and private file names.
   - type: textarea
@@ -40,16 +41,7 @@ body:
     id: macos
     attributes:
       label: macOS version
-      placeholder: "macOS 15.4"
-    validations:
-      required: true
-  - type: dropdown
-    id: chip
-    attributes:
-      label: Mac type
-      options:
-        - Apple silicon
-        - Intel
+      placeholder: "macOS 26.0"
     validations:
       required: true
   - type: dropdown

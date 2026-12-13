@@ -5,7 +5,23 @@ import os
 
 @MainActor
 @Observable
-final class BrowserPrivacyModel {
+final class BrowserPrivacyModel: ReviewOwner {
+    let reviewLink = ReviewLink()
+    private(set) var issues: [URL: ReviewedMove] = [:]
+
+    func retry(_ url: URL) {
+        guard issues[url]?.canRetry == true, !selection.contains(url),
+            let item = remaining.first(where: { $0.id == url })
+        else { return }
+        toggle(item)
+    }
+
+    func invalidate(_ paths: RemovedPaths) {
+        issues = issues.filter { !paths.overlaps($0.key) }
+        for index in rows.indices { rows[index].items.removeAll { paths.overlaps($0.url) } }
+        selection.formIntersection(rows.flatMap(\.items).map(\.id))
+    }
+
     enum Phase: Equatable {
         case idle, scanning, results, cleaning
     }
@@ -61,7 +77,9 @@ final class BrowserPrivacyModel {
     var selectedSize: Int64 { selectedItems.reduce(0) { $0 + $1.size } }
 
     func toggle(_ item: BrowserCacheScanner.Item) {
-        guard phase == .results, !running.contains(item.browser), !cleared.contains(item.id) else { return }
+        guard phase == .results, !running.contains(item.browser), !cleared.contains(item.id),
+            rows.contains(where: { $0.items.contains { $0.id == item.id } })
+        else { return }
         if !selection.insert(item.id).inserted { selection.remove(item.id) }
     }
 
@@ -87,6 +105,7 @@ final class BrowserPrivacyModel {
     func setExclusions(_ list: ExclusionList) {
         guard exclusions != list else { return }
         exclusions = list
+        issues = issues.filter { !list.blocks($0.key) }
         for index in rows.indices {
             rows[index].items.removeAll { list.blocks($0.url) }
         }
@@ -96,6 +115,7 @@ final class BrowserPrivacyModel {
     func scan(hasFullDiskAccess: Bool) {
         guard phase != .cleaning, phase != .scanning else { return }
         phase = .scanning
+        reviewLink.beginScan()
         let apps = WebBrowser.allCases.compactMap { browser in
             locate(browser).map { (browser, $0) }
         }
@@ -114,6 +134,8 @@ final class BrowserPrivacyModel {
             }
             guard !Task.isCancelled else { return }
             rows = scanned
+            issues = [:]
+            reviewLink.finishScan()
             selection = []
             cleared = []
             lastCleanup = nil
@@ -137,6 +159,7 @@ final class BrowserPrivacyModel {
     func cancelScan() {
         guard phase == .scanning else { return }
         task?.cancel()
+        reviewLink.cancelScan()
         phase = rows.isEmpty ? .idle : .results
     }
 
@@ -151,17 +174,24 @@ final class BrowserPrivacyModel {
         task = Task {
             var summary = CleanupSummary()
             for item in items {
+                guard selection.contains(item.id) else {
+                    summary.failedCount += 1
+                    continue
+                }
                 let list = exclusions
-                let moved = await Background.run {
-                    scanner.moveToTrash(
+                let outcome = await Background.run {
+                    scanner.moveResult(
                         item, excluding: list, isRunning: runningCheck, operation: operation)
                 }
-                if moved {
+                if outcome == .moved {
+                    issues.removeValue(forKey: item.id)
+                    reviewLink.publish([item.url])
                     cleared.insert(item.id)
                     selection.remove(item.id)
                     summary.trashedCount += 1
                     summary.trashedBytes += item.size
                 } else {
+                    if !exclusions.blocks(item.url) { issues[item.id] = outcome }
                     summary.failedCount += 1
                 }
             }

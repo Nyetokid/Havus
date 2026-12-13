@@ -35,6 +35,7 @@ struct LargeFilesView: View {
             }
         }
         .onChange(of: model.filters) { model.filtersChanged() }
+        .onChange(of: model.selection) { isConfirming = false }
         .sheet(isPresented: $isConfirming) {
             SelectionReview(
                 title: Text("Pindahin \(model.selection.count) file ke Tong Sampah?"),
@@ -44,7 +45,7 @@ struct LargeFilesView: View {
                         detail: Format.path(file.url.deletingLastPathComponent()), bytes: file.size)
                 },
                 note: Text("File masih bisa dibalikin dari Tong Sampah sampai kamu ngosonginnya."),
-                confirm: Text("Pindahin \(Format.bytes(model.selectedSize))"), remove: model.moveSelectionToTrash)
+                confirm: Text("Pindahin ke Tong Sampah"), remove: model.moveSelectionToTrash)
         }
     }
 
@@ -74,10 +75,10 @@ struct LargeFilesView: View {
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
                 } else {
-                    Button("Cari Aja") { model.search() }
-                    Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
+                    Button("Cari tanpa akses penuh") { model.search() }
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
+                    Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
                 }
             }
 
@@ -133,7 +134,7 @@ struct LargeFilesView: View {
                     Button("Batal") { model.cancel() }.keyboardShortcut(.cancelAction)
                 } else {
                     ReviewActions(
-                        count: model.selection.count, busy: model.phase != .results,
+                        count: model.selection.count, busy: model.phase != .results || isConfirming,
                         clear: model.clearSelection
                     ) {
                         isConfirming = true
@@ -166,6 +167,11 @@ private struct LargeFileList: View {
                     if let removal = model.lastRemoval {
                         RemovalNotice(removal: removal)
                     }
+                    if model.files.contains(where: { $0.availability != .available }) {
+                        ImageAvailabilityNote(
+                            attached: model.files.contains { $0.availability == .attached },
+                            unknown: model.files.contains { $0.availability == .unknown }, rescan: model.search)
+                    }
                     if model.skippedMediaLibraries, !permissions.hasFullDiskAccess {
                         NoticeBanner(
                             tone: .warning, symbol: "lock.fill",
@@ -183,37 +189,43 @@ private struct LargeFileList: View {
                     .foregroundStyle(.secondary)
                 }
             } content: {
+                SkippedItems(issues: model.issues, selected: model.selection, retry: model.retry)
                 ForEach(model.files) { file in
-                    LargeFileRow(file: file, isSelected: model.selection.contains(file.id)) { model.toggle(file) }
-                        .overlay(alignment: .top) {
-                            if file.id != model.files.first?.id {
-                                RowDivider(inset: Design.Column.checkbox + Design.Column.icon + 2 * Design.Spacing.m)
-                            }
+                    LargeFileRow(
+                        file: file, isSelected: model.selection.contains(file.id),
+                        skipped: model.skipped.contains(file.id)
+                    ) {
+                        model.toggle(file)
+                    }
+                    .overlay(alignment: .top) {
+                        if file.id != model.files.first?.id {
+                            RowDivider(inset: Design.Column.checkbox + Design.Column.icon + 2 * Design.Spacing.m)
                         }
-                        .rowHighlight(model.highlightedFile?.id == file.id)
-                        .overlay {
-                            if isFocused && model.highlightedFile?.id == file.id {
-                                RoundedRectangle(cornerRadius: Design.Radius.row, style: .continuous)
-                                    .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: 2)
-                                    .padding(.horizontal, -Design.Spacing.s)
-                                    .allowsHitTesting(false)
-                                    .accessibilityHidden(true)
-                            }
+                    }
+                    .rowHighlight(model.highlightedFile?.id == file.id)
+                    .overlay {
+                        if isFocused && model.highlightedFile?.id == file.id {
+                            RoundedRectangle(cornerRadius: Design.Radius.row, style: .continuous)
+                                .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: 2)
+                                .padding(.horizontal, -Design.Spacing.s)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
                         }
-                        .onTapGesture {
-                            model.highlight(file)
-                            isFocused = true
-                        }
-                        .accessibilityAction(named: "Lihat Sekilas") { preview(file) }
-                        .accessibilityAction(named: "Tampilkan di Finder") { model.reveal(file) }
-                        .contextMenu {
-                            Button("Lihat Sekilas") { preview(file) }
-                            Button("Tampilkan di Finder") { model.reveal(file) }
-                            Button("Buka") { model.open(file) }
-                            Divider()
-                            Button("Masukin ke Pengecualian") { exclusions.add([file.url]) }
-                        }
-                        .id(file.id)
+                    }
+                    .onTapGesture {
+                        model.highlight(file)
+                        isFocused = true
+                    }
+                    .accessibilityAction(named: "Lihat Sekilas") { preview(file) }
+                    .accessibilityAction(named: "Tampilkan di Finder") { model.reveal(file) }
+                    .contextMenu {
+                        Button("Lihat Sekilas") { preview(file) }
+                        Button("Tampilkan di Finder") { model.reveal(file) }
+                        Button("Buka") { model.open(file) }
+                        Divider()
+                        Button("Masukin ke Pengecualian") { exclusions.add([file.url]) }
+                    }
+                    .id(file.id)
                 }
             }
             .scrollPosition(id: $model.topFile, anchor: .top)
@@ -273,22 +285,11 @@ private struct RemovalNotice: View {
     let removal: RemovalSummary
 
     var body: some View {
-        if removal.failedCount == 0 {
-            NoticeBanner(
-                tone: .success, symbol: "checkmark",
-                message: Text("\(removal.count) file (\(Format.bytes(removal.bytes))) udah dipindah ke Tong Sampah."))
-        } else if removal.count == 0 {
-            NoticeBanner(
-                tone: .warning, symbol: "exclamationmark.triangle.fill",
-                message: Text(
-                    "\(removal.failedCount) file nggak bisa dipindah ke Tong Sampah karena lagi dipakai atau butuh izin."
-                ))
-        } else {
-            NoticeBanner(
-                tone: .warning, symbol: "exclamationmark.triangle.fill",
-                message: Text(
-                    "\(removal.count) file (\(Format.bytes(removal.bytes))) dipindah ke Tong Sampah. \(removal.failedCount) file dilewati karena lagi dipakai atau butuh izin."
-                ))
+        if removal.count > 0 {
+            Text("Masuk Tong Sampah: \(removal.count) (\(Format.bytes(removal.bytes)))")
+        }
+        if removal.failedCount > 0 {
+            Label("Dilewati: \(removal.failedCount)", systemImage: "exclamationmark.triangle")
         }
     }
 }
@@ -296,11 +297,24 @@ private struct RemovalNotice: View {
 private struct LargeFileRow: View {
     let file: LargeFile
     let isSelected: Bool
+    let skipped: Bool
     let toggle: () -> Void
 
     var body: some View {
+        if skipped || file.availability != .available {
+            row.accessibilityElement(children: .combine)
+        } else {
+            row.selectableRow(isSelected ? .on : .off, toggle: toggle)
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: Design.Spacing.m) {
-            SelectionBox(state: isSelected ? .on : .off, action: toggle)
+            if skipped || file.availability != .available {
+                Image(systemName: "lock").frame(width: Design.Column.checkbox).accessibilityHidden(true)
+            } else {
+                SelectionBox(state: isSelected ? .on : .off, action: toggle)
+            }
             FileIcon(url: file.url)
             VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                 Text(file.url.lastPathComponent)
@@ -314,16 +328,25 @@ private struct LargeFileRow: View {
                     .truncationMode(.middle)
             }
             Spacer(minLength: Design.Spacing.m)
-            lastUsed
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            Group {
+                if skipped {
+                    Text("Pindai Lagi")
+                } else if file.availability == .attached {
+                    Text("Lagi dipakai")
+                } else if file.availability == .unknown {
+                    Text("Status nggak diketahui")
+                } else {
+                    lastUsed
+                }
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
             Text(Format.bytes(file.size))
                 .font(Design.Typography.amount)
                 .frame(minWidth: Design.Column.size, alignment: .trailing)
         }
         .frame(minHeight: Design.Row.standard)
-        .selectableRow(isSelected ? .on : .off, toggle: toggle)
     }
 
     private var lastUsed: Text {

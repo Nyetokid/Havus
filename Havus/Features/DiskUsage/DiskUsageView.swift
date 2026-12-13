@@ -4,7 +4,8 @@ import SwiftUI
 /// "Peta Disk": the folders and files in the home folder, biggest first, each with a bar for its share of the
 /// folder on screen. Click a folder to see inside it. Read-only. Opens with the map of the last scan.
 struct DiskUsageView: View {
-    let model: DiskUsageModel
+    @Bindable var model: DiskUsageModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PermissionCenter.self) private var permissions
 
     var body: some View {
@@ -13,7 +14,7 @@ struct DiskUsageView: View {
         }
         .task { model.showSavedMap() }
         .toolbar {
-            if model.phase == .results {
+            if model.phase == .results && model.display != .insights {
                 ToolbarItem(placement: .navigation) {
                     Button {
                         model.goUp()
@@ -25,10 +26,16 @@ struct DiskUsageView: View {
                     .disabled(model.path.count < 2)
                 }
             }
-            if model.phase != .idle {
-                ToolbarItem(placement: .primaryAction) {
-                    RescanButton { model.scan() }
-                        .disabled(model.phase == .scanning)
+            if model.phase == .results {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Picker("Tampilan Peta Disk", selection: $model.display) {
+                        Text("Ukuran").tag(DiskUsageModel.Display.size)
+                        Text("Perubahan").tag(DiskUsageModel.Display.changes)
+                        Text("Rincian").tag(DiskUsageModel.Display.insights)
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(model.opening != nil)
+                    RescanButton(showsTitle: false) { model.scan() }
                 }
             }
         }
@@ -60,10 +67,10 @@ struct DiskUsageView: View {
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
                 } else {
-                    Button("Pindai Aja") { model.scan() }
-                    Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
+                    Button("Pindai tanpa akses penuh") { model.scan() }
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
+                    Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
                 }
             }
 
@@ -82,7 +89,12 @@ struct DiskUsageView: View {
 
         case .results:
             if let folder = model.current {
-                results(folder)
+                switch model.display {
+                case .size: results(folder)
+                case .changes: DiskChangesView(model: model).id(folder.id)
+                case .insights:
+                    if let insights = model.insights { StorageInsightsView(model: model, insights: insights) }
+                }
             }
         }
     }
@@ -113,7 +125,7 @@ struct DiskUsageView: View {
             .id(folder.id)
             .transition(.opacity)
         }
-        .animation(Design.Motion.quick, value: folder.id)
+        .animation(reduceMotion ? nil : Design.Motion.quick, value: folder.id)
     }
 
     @ViewBuilder
@@ -200,7 +212,7 @@ private struct FolderSummary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Spacing.s) {
-            Breadcrumb(path: model.path) { model.goBack(to: $0) }
+            DiskBreadcrumb(path: model.path) { model.goBack(to: $0) }
             HStack(alignment: .firstTextBaseline, spacing: Design.Spacing.s) {
                 RollingSize(bytes: folder.bytes, isComplete: folder.isComplete)
                     .font(Design.Typography.metric)
@@ -230,7 +242,7 @@ private struct FolderSummary: View {
             NoticeBanner(
                 tone: .warning, symbol: "lock.fill",
                 message: Text(
-                    "Sebagian isi folder ini nggak bisa dibaca Havus, jadi ukurannya belum lengkap. Nyalain Akses Disk Penuh, terus pindai ulang."
+                    "Sebagian isi folder ini nggak terbaca. Akses Disk Penuh bisa membantu Havus memeriksa lebih banyak lokasi."
                 )
             ) {
                 Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
@@ -276,7 +288,7 @@ private struct ScanAge: View {
 }
 
 /// The folders from the home folder down to the one on screen. Leaves out the middle ones when they don't fit.
-private struct Breadcrumb: View {
+struct DiskBreadcrumb: View {
     let path: [DiskUsageItem]
     let goTo: (Int) -> Void
 

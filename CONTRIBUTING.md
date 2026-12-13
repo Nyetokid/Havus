@@ -6,12 +6,13 @@ Issues and pull requests in English are preferred. Bahasa Indonesia is welcome t
 
 ## Setup
 
-Requirements: Xcode 26+ (Swift 6.2+), which runs on macOS 15.6 or later. Havus itself supports macOS 14+. Optional but recommended: `gitleaks` (`brew install gitleaks`).
+Requirements: an Apple silicon Mac running macOS 26 Tahoe or later, a native arm64 terminal and Xcode 26+ (Swift 6.2+). These are the supported development and test platforms for builds after 0.7.0. Optional but recommended: `gitleaks` (`brew install gitleaks`).
 
 ```sh
 git clone https://github.com/Nyetokid/Havus.git
 cd Havus
 make setup   # installs git hooks: blocks sensitive files and scans for secrets before each commit
+make build   # builds the app and verifies arm64-only and macOS 26.0 minimum
 make test    # runs the HavusCore unit tests
 make test-app # runs the app state tests in the Debug host
 make run     # builds and launches the app (or open Havus.xcodeproj and press ⌘R)
@@ -147,7 +148,7 @@ Read the whole section aloud. If every bullet starts with “Havus now…” or 
 
 ## Commits and pull requests
 
-- One focused change per PR. PRs are squash-merged.
+- One working branch and one PR per focused change. Keep related follow-ups on that branch. PRs are squash-merged. See the [maintainer workflow](docs/maintainer.md#day-to-day-workflow).
 - `main` is protected: changes land through pull requests, and CI (`Scan secret` and `Build & test`) must pass.
 - Fill in the PR template, and delete the checklist items that don't apply.
 - If users will notice the change, [write a changelog entry](#writing-the-changelog).

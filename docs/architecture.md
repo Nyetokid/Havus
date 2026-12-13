@@ -8,9 +8,12 @@
 │   ├─ Ringkasan          DiskSpace, every page model's state   │
 │   ├─ Sampah Sistem      JunkCleanerModel(group: .system)      │
 │   ├─ Sampah Developer   JunkCleanerModel(group: .developer)   │
+│   ├─ Sisa Proyek        ProjectCleanerModel                   │
 │   ├─ Privasi Browser    BrowserPrivacyModel                   │
+│   ├─ Sisa Installer     InstallerModel                        │
 │   ├─ Hapus Aplikasi     UninstallerModel                      │
 │   ├─ File Gede & Lama   LargeFilesModel                       │
+│   ├─ File Kembar        DuplicateFilesModel                   │
 │   ├─ Peta Disk          DiskUsageModel (read-only)            │
 │   ├─ Jalan Otomatis     StartupItemsModel                     │
 │   ├─ Riwayat Pembersihan  CleanupHistory (opt-in)             │
@@ -21,8 +24,11 @@
 ┌───────────────▼──────── HavusCore (Swift package, no UI) ─────┐
 │  JunkScanner + JunkRule.catalog                               │
 │  BrowserCacheScanner (opt-in, per browser and profile)        │
+│  ProjectScanner (opt-in, chosen projects folder)              │
+│  InstallerScanner (opt-in, Downloads only)                    │
 │  AppCatalog + LeftoverFinder                                  │
 │  LargeFileFinder (Spotlight, folder scan fallback)            │
+│  DuplicateScanner (size, prefix and full SHA-256)             │
 │  DiskUsageScanner (sizes per folder, removes nothing)         │
 │  LaunchAgentCatalog + Launchd (launchctl, Login Items)        │
 │  ExclusionList (checked by every scanner and by PathGuard)    │
@@ -34,18 +40,32 @@
 
 **The app** (`Havus/`) contains only views, state and the UI copy (the page names above are the Indonesian ones users see; see [Languages](#languages)). **HavusCore** (`Packages/HavusCore/`) contains all logic that touches the disk, and all of it is testable without the UI.
 
+## Navigation
+
+`ToolSection` defines the group and order of every tool in the sidebar, Overview and Go menu. `Navigator` remembers up to 50 previous page identifiers in memory, not file paths or copies of the page models. A different destination after Back clears the forward trail. Overview and About stay outside the tool groups. Go commands use the focused main scene and ignore modal windows and attached sheets.
+
+`OverviewTools` reads the same models the sidebar uses. Only the two junk models respond to Scan Junk and its cancel button. Completion counters refresh the live volume capacity on Overview and flag a saved map as out of date; sizes from different tools are never added together.
+
 ## Removal flow
 
 Every deletion goes through this path, no exceptions:
 
 1. A scanner produces items. Each item has `removalTargets`: the URLs that will actually be removed.
-2. The user reviews and selects items in the UI, then confirms in a dialog. On the junk pages the selection bar and dialog count top-level `removalTargets`, not checkboxes or nested files. When a selection includes Trash contents, a review sheet lists the permanent deletions first, then any moves to the Trash. The post-cleanup Review Trash shortcut scans just the Trash before confirmation, refuses an incomplete scan and passes the reviewed top-level paths to cleanup without enumerating the Trash again. Browser Privacy and Large & Old Files also list the selected entries in a review sheet. When filters change, the old list stays visible but can't be acted on until the new search finishes. Cancelling restores the filters and selection that belong to the displayed results; a completed search retains only unchanged, still-visible selections.
+2. The user reviews and selects items in the UI, then confirms in a dialog. On the junk pages the selection bar and dialog count top-level `removalTargets`, not checkboxes or nested files. A mixed selection has two independent actions: move ordinary targets only, or open a second review for permanent deletion only. Both totals are named. `JunkCleanerModel.clean()` cannot empty the Trash. Junk targets are checked against their reviewed top-level identity immediately before the operation. The post-cleanup Review Entire Trash shortcut scans just the Trash before confirmation, refuses an incomplete scan and passes the reviewed top-level paths to cleanup without enumerating the Trash again. Browser Privacy, Project Cleanup, Old Installers, Duplicate Files and Large & Old Files also list the selected entries in a review sheet. When filters change, the old list stays visible but can't be acted on until the new search finishes. Cancelling restores the filters and selection that belong to the displayed results; a completed search retains only unchanged, still-visible selections.
 3. `FileRemover.remove(_:method:allowedRoots:)` processes each URL:
    - `PathGuard.check` **rejects** the URL if it isn't a file URL; if it's a protected location (the home folder, `~/Documents`, `~/Library`, `/System`, `/Applications` and similar); if it's inside a system folder such as `/System` or `/usr`, iCloud Drive or `~/Library/CloudStorage`; if it's on the user's [exclusion list](#exclusion-list), inside an excluded folder, or holds an excluded item; or if it isn't **strictly inside** one of the `allowedRoots`. `..` and symlinks in parent folders are resolved first, so traversal tricks can't slip through. Protected locations and areas are compared without regard to case, like on the default APFS volume, so `~/documents` is protected too.
    - If it passes, the item is moved with `trashItem` (the default) or deleted with `removeItem` (only for the contents of the Trash).
 4. The result lists what succeeded and what failed, with reasons, and is shown to the user.
 
 Symlinks are always judged as the link itself, never as its destination. Removing a symlink only removes the link.
+
+### Synchronization and recovery
+
+`OverviewTools.connectReviews()` wires the window’s models through weak `ReviewLink` endpoints. Only successful paths are published. Peers drop affected results and revoke selection when a group loses a retained copy or a containing folder changes. Events received during a scan are reapplied before showing its results; cancellation discards the queue, and future scans start fresh. This is not a persistent path history. Changes outside Havus are not watched continuously.
+
+Large & Old Files checks the device, inode, length and change time, plus the same disk image attachment policy as Old Installers, before moving a selected file. Uninstaller must successfully move the app before it attempts selected leftovers; an explicitly confirmed reset leaves the app installed. A partial uninstall shows the paths that could not be moved in the current session.
+
+Project and duplicate scans report phase and item counts. `ReviewedMove` separates invalidated reviews from move failures. `SkippedItems` describes the result locally; **Select Again** only marks a retryable row, never starts another move. Changed or uncertain targets need a rescan. Cleanup History still stores counts and sizes only.
 
 ## Cleanup rules
 
@@ -75,12 +95,33 @@ Recording is off by default. The six tools that remove items share one `CleanupH
 - **Review and remove.** Each row names an installed browser. Running browsers can't be selected, and their caches don't count toward the available size. Quit App asks the browser to quit normally; it never force-quits or selects a cache. The review sheet lists every selected browser and profile. Before moving each selected cache folder to the Trash, Havus checks the running app again, rejects links along the path and verifies the folder's volume and file number against the scan. `FileRemover` applies `PathGuard` with that browser's root and the current exclusions.
 - **Browser-managed data.** The page doesn't open or modify history, cookies or site databases. It gives instructions and can open the app without sending keystrokes or clearing anything. The browser controls the time range, sync effects and confirmation; actions there don't go through Havus's Trash or exclusions.
 
+## Project cleanup
+
+**Sisa Proyek** is a separate, manual review, not a rule in Scan Junk. The user picks a directory strictly under home. Project discovery stops after four levels, skips hidden directories, generated trees and packages, and stays on the home volume outside Library and Applications. No chosen paths are persisted. Scans and validation run off the main actor without downloading cloud placeholders.
+
+| Candidate | Evidence required | Rebuild cost |
+|---|---|---|
+| `node_modules` | `package.json`, `package-lock.json`, `node_modules/.package-lock.json`; reject regular files newer than the hidden lockfile | [npm ci](https://docs.npmjs.com/cli/v12/commands/npm-ci) replaces this directory; reinstalling can require downloads and running install scripts. |
+| `.next/cache` | `package.json` and `.next/build-manifest.json` | [Next.js build cache](https://nextjs.org/docs/app/guides/ci-build-caching) is regenerated on build. Keep the rest of `.next`. |
+| `.build/out` | `Package.swift` and `.build/workspace-state.json` | SwiftPM rebuilds its output (`swift package clean --help` describes the artifacts). Leave dependency checkouts, repositories and other layouts alone. |
+| `target` | `Cargo.toml`, `target/.rustc_info.json` and `target/CACHEDIR.TAG` | [Cargo clean](https://doc.rust-lang.org/cargo/commands/cargo-clean.html) removes this output by default; the next build must recreate it. |
+
+Havus never runs a project's tools, manifest or install scripts. It checks ancestor Git indexes with the system Git's read-only `ls-files` (no optional locks, hooks or file-system monitor). Tracked targets, unsupported Git links, nested repositories, excluded targets and unreadable trees are not offered for removal. Links inside generated folders are not followed. Activity uses visible source file, manifest and artifact modification dates, not a running-process detector. Recent activity within seven days blocks selection. A second pass rechecks the project and compares a process-local fingerprint of the reviewed tree's metadata before `FileRemover` can move it to the Trash. These checks cannot prove that every untracked file is disposable: users must review manual edits. Never select by default.
+
+## Old installers
+
+- **Separate from junk.** A filename extension says nothing about whether the contents can be regenerated. Only an explicit scan lists regular DMG, PKG, MPKG and XIP files directly under `~/Downloads`. No subfolders, redirected Downloads, hidden files, links, aliases, cloud placeholders or empty files. Havus does not mount, launch or unpack candidates.
+- **Age and selection.** The filter uses the newest of creation, modification and (when available) directory addition dates at scan time. It defaults to 30 days. Hiding a row clears its selection, a fresh scan selects nothing, and cancelling restores the previous review.
+- **Disk images.** The scanner reads `/usr/bin/hdiutil info -plist` once if needed, and again before moving each selected DMG. Attached images and an unknown attachment state both block the move. No candidate name is sent to the command.
+- **Review and removal.** Recheck file identity (device, inode, length and change time), metadata and exclusions. Only `FileRemover` may move a reviewed item to the Trash, with Downloads as the sole allowed root. Changed or unverified rows stay disabled until another scan; permission and move failures can be selected again for review. The history stores only the usual summary.
+
 ## Exclusion list
 
 Files and folders the user protects in **Pengaturan → Pengecualian**, or with **Masukin ke Pengecualian** in a result's right-click menu.
 
 - **What it blocks.** `ExclusionList.blocks(_:)` is true for an excluded path, anything inside it, and any folder that holds it, since removing that folder would remove the excluded item too. Paths are compared in their literal and symlink-resolved forms, without regard to case or Unicode normalization, so a mismatch can only block more.
-- **Where it's checked.** `JunkScanner`, `BrowserCacheScanner`, `LeftoverFinder`, `LargeFileFinder` and `LaunchAgentCatalog` leave blocked items out and don't measure them. `PathGuard` checks the list again before every removal (`.excluded`), so an item that gets past a scanner still can't be removed. **Peta Disk** is the exception: it removes nothing, so it measures excluded items too, or the map would hide where space goes, and marks them *Dikecualiin*.
+- **Where it's checked.** `JunkScanner`, `BrowserCacheScanner`, `InstallerScanner`, `ProjectScanner`, `DuplicateScanner`, `LeftoverFinder`, `LargeFileFinder` and `LaunchAgentCatalog` leave blocked items out and don't measure them. `PathGuard` checks the list again before every removal (`.excluded`), so an item that gets past a scanner still can't be removed. **Peta Disk** is the exception: it removes nothing, so it measures excluded items too, or the map would hide where space goes, and marks them *Dikecualiin*.
+- **Changes during review.** Old Installers and Project Cleanup keep a separate cancellable task for the current item. An exclusion that covers that item or one of its descendants cancels its pending validation. Queued items must still be selected when their turn comes, even if the exclusion is later removed. Other items can continue. `FileRemover` checks cancellation again after path validation. Cancellation cannot undo a move already in progress.
 - **How pages get it.** `ExclusionStore` keeps the list in UserDefaults (`Exclusions.paths`). `RootView` hands every page model the current `ExclusionList` whenever it changes, and each model drops the results it now blocks. A `.wholeContents` item goes away as a whole when any of its targets is blocked, because its size covers all of them; the next scan brings back the rest. Removing an exclusion takes effect on the next scan.
 - **Apps.** `AppCatalog` still lists excluded apps, so their bundle identifiers keep protecting their data when another app's leftovers are searched. **Hapus Aplikasi** marks them *Dikecualiin* and only offers their leftovers.
 
@@ -95,13 +136,22 @@ Files and folders the user protects in **Pengaturan → Pengecualian**, or with 
 - **Removing.** The file goes to the Trash through `FileRemover`, with `~/Library/LaunchAgents` as the only allowed root. Only once it's there is the job booted out, which **Hapus Aplikasi** does too for the agents among an app's leftovers. Restoring the file brings the job back at the next login. Turning an agent off is the default the page suggests, because many apps write their agent again when it's missing; removing the app in **Hapus Aplikasi** is the lasting fix.
 - **Not yet.** The agents and daemons in `/Library/LaunchAgents` and `/Library/LaunchDaemons` need root to change, so they wait for the [root helper](#root-helper-plan-next-phase). macOS has no public API that lists every app that opens at login, or the agents apps register with `SMAppService`, so the page links to Login Items in System Settings for those.
 
+## Duplicate files
+
+- **Scope.** The user chooses one or more folders inside home. Walk only the home volume, skipping hidden items, Library, Applications, media libraries, packages, Git repositories, `node_modules`, installer images and incomplete downloads. Reject aliases, links, hard-linked files, empty files and cloud placeholders. Never request cloud materialization. A device/inode pair is counted only once even when the chosen folders overlap.
+- **Matching.** Group by logical size. For possible matches, compare SHA-256 of the first 64 KiB and then of the entire file, reading at most 1 MiB at a time. The prefix already covers small files. Read with `O_NOFOLLOW_ANY`, verify file identity and timestamps, and skip nonempty resource forks. The comparison is of data bytes, not Finder tags or other metadata. Roots, file paths and hashes stay in memory. APFS files may share blocks; sizes describe the files, not space reclaimed.
+- **Review.** Nothing starts checked. The last unchecked copy cannot be selected. Each move names an unselected file to keep. Before moving a file, check both paths, exclusions and identities again, compare bytes directly and verify the full digest against the scan. If either file changed, disappeared or became unreadable, skip the move. Only `FileRemover` moves files, only to the Trash, within the selected root. Exclusion changes clear the review. Cleanup History records summaries only.
+
 ## Disk map
 
 **Peta Disk** shows where the space in the home folder goes, biggest first, and opens a folder when it's clicked. It's read-only: nothing on the page removes anything.
 
 - **One pass.** `DiskUsageScanner` walks the home folder once, hidden items included, and adds up the space allocated to each folder, like `DirectorySize`. Symbolic links are never followed. Packages, such as apps and Photos libraries, are measured as a whole and never opened.
 - **Light on memory.** A folder is read one entry at a time, never listed all at once, because one folder can hold a hundred thousand files (a framework's view cache, say); listing those at once took over 1 GB. Each folder keeps its 50 biggest items and adds up the rest (*N item lain*), and a folder under 10 MB keeps no list at all. Opening such a folder scans it on its own, which is quick since it's small. A 46 GB home folder took about 30 seconds.
-- **Remembers the last map.** Each finished scan is saved as a `DiskUsageSnapshot` in `~/Library/Application Support/<bundle ID>/DiskMap.plist`: the names and sizes on the map, when the scan started, and whether Full Disk Access was on. The page opens with that map and says how old it is (*Dipindai 2 hari yang lalu*), so the user waits only for a scan they ask for. Havus never scans by itself, since a scan without Full Disk Access can make macOS ask for permission. A map of 8,000 items takes about 300 kB and loads in 40 ms, so it's read when the page first opens, not at launch.
+- **Remembers the last map.** Each finished scan is saved as a `DiskUsageSnapshot` in `~/Library/Application Support/<bundle ID>/DiskMap.plist`: the names and sizes on the map, when the scan started, whether Full Disk Access was on and, when available, the home volume name, capacity and available bytes measured at scan time. The page opens with that map and says how old it is (*Dipindai 2 hari yang lalu*), so the user waits only for a scan they ask for. Havus never scans by itself, since a scan without Full Disk Access can make macOS ask for permission. A map of 8,000 items takes about 300 kB and loads in 40 ms, so it's read when the page first opens, not at launch.
+- **Insights.** `StorageInsights` partitions the measured home total by known relative paths, not file extensions or cleanup rules. A child contributes once; unlisted bytes stay with their parent category or Other. Percentages use the mapped total, not volume capacity. A category can open a folder whose details the map retained without hitting the disk. The estimated unmapped amount is volume usage minus mapped bytes, including anything the scan couldn’t read. This is not recoverable space: APFS shared blocks, purgeable space and mounted volumes can make these numbers differ. Suppress the estimate if the map exceeds volume usage or capacity data is missing or invalid. Old maps still load and never mix with a live capacity reading.
+- **Changes.** `DiskUsageComparison` compares the direct children of the same folder in the two latest completed home scans. Opening a small folder or cancelling a scan never advances the baseline. Different Full Disk Access settings prevent a comparison. Net changes come from complete folder totals, not the sum of listed rows. Matching readable children can still be compared under a partial parent. An item counts as newly present or absent only if the opposite listing is complete and untruncated. Missing detail is never reconstructed by rescanning. Sizes describe allocated bytes by path, not space freed on the volume.
+- **Optional retention.** The previous map stays in memory by default. `DiskMap.keepsPrevious` opts into keeping just one compatible earlier map (names, sizes and scan date) alongside the latest in the same atomic plist. Saving is serialized; switching it off rewrites the file with just the latest map. This is separate from Cleanup History. Single-map files remain valid baselines.
 - **Keeps your place.** After a rescan, the breadcrumb is rebuilt only from folders in the fresh map, stopping at the closest listed parent if a folder disappeared or changed type. Small folders on that path are opened as needed. Row positions are kept in memory, not in the saved map.
 - **Says when the map is behind.** A folder that's gone by the time it's opened says so. A note asks for a new scan when Full Disk Access came on after the map was made, or when another page moved or deleted files since (`DiskMap.lastRemoval` in UserDefaults). While a new scan runs, its progress bar goes by the size of the home folder in the last map.
 - **Cloud files stay in the cloud.** The scan turns off `IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES` for its thread, so files and folders that only exist in iCloud Drive or a File Provider app (Dropbox, Google Drive, OneDrive) are never downloaded. They count as the space they take on the Mac, which is next to nothing.
@@ -170,7 +220,7 @@ The UI is in Indonesian and English.
 
 1. Logic → `Packages/HavusCore/Sources/HavusCore/<Feature>/`, with tests in `Tests/HavusCoreTests/`.
 2. UI → `Havus/Features/<Feature>/` (model + view). Use the components in `Havus/Shared/Components.swift` and the tokens in `Design.swift`. The page's name and subtitle come from `SidebarItem` and show in the toolbar, together with page-wide actions such as **Pindai Ulang** (⌘R). A results page puts its summary in the header of a `RowList` and lays its rows out on the `Design.Column` widths, so the summary, the rows and the `ActionBar` all start on `Design.pageMargin`, under the name in the toolbar. Outside a `List` or `ScrollView`, never use `.fixedSize(horizontal: false, vertical: true)` on text, such as in an `ActionBar`: the window measures the page's minimum height with the text squeezed narrow, where it grows hundreds of points tall, and the whole page, sidebar included, then overflows the window and gets cut off.
-3. Need a new page? Add a case to `SidebarItem`. In `RootView`, the compiler then asks for the page's view in `detail`, but not for its row in the sidebar or the `setExclusions(_:)` call that hands its model the exclusion list.
+3. Need a new page? Add a case to `SidebarItem` and place the tool in one `ToolSection`. Add its view to `RootView.detail`, its activity and status to Overview, and wire up `setExclusions(_:)`, history and the removal counter when applicable.
 4. Write UI text as Indonesian literals in SwiftUI, then add the English in `Localizable.xcstrings`. See [Languages](#languages) and the glossary in [CONTRIBUTING.md](../CONTRIBUTING.md).
 5. Offering files for removal? Take the page's `ExclusionList` (see `setExclusions(_:)` in the existing models) and pass it to the scanner and to `PathGuard`.
 

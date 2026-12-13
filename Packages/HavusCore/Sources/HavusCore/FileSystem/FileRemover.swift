@@ -52,6 +52,8 @@ public struct FileRemover: Sendable {
                 report.failures.append(Failure(url: url, reason: .blocked(reason)))
                 continue
             }
+            // A pending review can be cancelled while PathGuard is resolving the target and roots.
+            if Task.isCancelled { break }
             do {
                 try operation(url, method)
                 report.removed.append(url)

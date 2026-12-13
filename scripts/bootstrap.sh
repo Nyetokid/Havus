@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+./scripts/check-platform.sh
+
 git config core.hooksPath .githooks
 echo "✓ Git hooks enabled (.githooks): sensitive files and secrets are checked before each commit"
 

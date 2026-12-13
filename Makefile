@@ -22,7 +22,8 @@ open: ## Open the project in Xcode
 
 build: ## Build the app (Debug) into ./build
 	xcodebuild build -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
-		-destination 'platform=macOS' -derivedDataPath $(DERIVED) -quiet
+		-destination 'platform=macOS,arch=arm64' -derivedDataPath $(DERIVED) -quiet
+	./scripts/check-platform.sh "$(APP)"
 
 run: build ## Build and launch the app
 	open $(APP)
@@ -33,7 +34,7 @@ test: ## Run the HavusCore unit tests
 # An ad-hoc signed test host needs to load XCTest's bundle. Keep it separate from the normal hardened builds.
 test-app: ## Run the app state tests in the Debug host
 	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
-		-destination 'platform=macOS' -derivedDataPath build/AppTests -only-testing:HavusTests \
+		-destination 'platform=macOS,arch=arm64' -derivedDataPath build/AppTests -only-testing:HavusTests \
 		ENABLE_HARDENED_RUNTIME=NO -quiet
 
 strings: build ## Add new UI strings to the string catalog and check that each has English

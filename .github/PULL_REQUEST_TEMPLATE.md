@@ -8,7 +8,7 @@
 
 <!-- Delete the items that don't apply. -->
 
-- [ ] `make test` passes, and the app builds and runs on macOS <!-- version -->
+- [ ] `make test`, `make test-app` and `make build` pass on Apple silicon with macOS 26 or later <!-- version -->
 - [ ] No secrets, certificates, Team IDs or personal data
 - [ ] File removals go through `FileRemover` (no direct `FileManager.removeItem`/`trashItem` calls)
 - [ ] New or changed cleanup rules come with evidence that they're safe, plus tests

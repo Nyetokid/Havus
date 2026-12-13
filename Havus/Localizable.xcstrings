@@ -39,32 +39,22 @@
         }
       }
     },
-    "%@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        }
-      }
-    },
-    "%@ · %@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@ · %@"
-          }
-        }
-      }
-    },
     "%@ bakal dipindah ke Tong Sampah" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ will be moved to the Trash"
+          }
+        }
+      }
+    },
+    "%@ belum dipindahkan. Data dan pengaturannya tetap ada. Cek izin Manajemen App, lalu pilih ulang item yang ingin dipindahkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t move %@. Its data and settings are untouched. Check App Management permissions, then choose the items to move again."
           }
         }
       }
@@ -237,6 +227,26 @@
         }
       }
     },
+    "%@ masuk Tong Sampah. Tinjauan juga mencakup file lama." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ moved to the Trash. The review includes older files too."
+          }
+        }
+      }
+    },
+    "%@ per file" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per file"
+          }
+        }
+      }
+    },
     "%@ udah dihitung" : {
       "localizations" : {
         "en" : {
@@ -257,12 +267,22 @@
         }
       }
     },
-    "%@ udah dipindah ke Tong Sampah. Kosongin Tong Sampah biar ruangnya beneran lega." : {
+    "%@ · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ moved to the Trash. Empty the Trash to actually free up the space."
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ · %@"
           }
         }
       }
@@ -307,64 +327,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "%lld file (%@) dipindah ke Tong Sampah. %lld file dilewati karena lagi dipakai atau butuh izin." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@files@ (%2$@) moved to the Trash. %#@skipped@"
-          },
-          "substitutions" : {
-            "files" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg file"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg files"
-                    }
-                  }
-                }
-              }
-            },
-            "skipped" : {
-              "argNum" : 3,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg file was skipped because it's in use or needs permission."
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg files were skipped because they're in use or need permission."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld file (%2$@) dipindah ke Tong Sampah. %3$lld file dilewati karena lagi dipakai atau butuh izin."
           }
         }
       }
@@ -445,28 +407,6 @@
         }
       }
     },
-    "%lld file nggak bisa dipindah ke Tong Sampah karena lagi dipakai atau butuh izin." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld file couldn't be moved to the Trash because it's in use or needs permission."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld files couldn't be moved to the Trash because they're in use or need permission."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld file sisa %@ nggak bisa dipindah ke Tong Sampah karena lagi dipakai atau butuh izin." : {
       "localizations" : {
         "en" : {
@@ -543,28 +483,6 @@
         }
       }
     },
-    "%lld item dilewati karena lagi dipakai atau butuh izin." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld item was skipped because it's in use or needs permission."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld items were skipped because they're in use or need permission."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld item dipilih · %@" : {
       "localizations" : {
         "en" : {
@@ -625,28 +543,6 @@
         }
       }
     },
-    "%lld item nggak bisa dibersihin karena lagi dipakai atau butuh izin." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld item couldn't be cleaned up because it's in use or needs permission."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld items couldn't be cleaned up because they're in use or need permission."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld launch agent" : {
       "localizations" : {
         "en" : {
@@ -689,6 +585,16 @@
         }
       }
     },
+    "Ada file atau folder yang nggak bisa dibandingkan. Pilih folder lokal di dalam folder home, di luar Library dan Aplikasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some files or folders couldn’t be compared. Choose local folders inside your home folder, outside Library and Applications."
+          }
+        }
+      }
+    },
     "Ada file sisa yang nggak bisa dibaca Havus, jadi ukurannya belum lengkap. Nyalain Akses Disk Penuh biar kebaca semua." : {
       "localizations" : {
         "en" : {
@@ -699,12 +605,58 @@
         }
       }
     },
+    "Ada file yang dilewati. Pindai ulang kalau file berubah atau masih dipakai." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some files were skipped. Scan again if files have changed or are still in use."
+          }
+        }
+      }
+    },
+    "Ada folder yang dilewati. Pindai ulang buat mengecek perubahan proyek." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some folders were skipped. Scan again to check for changes to the projects."
+          }
+        }
+      }
+    },
     "Ada lokasi cache yang nggak bisa dibaca." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Havus couldn't read some cache folders."
+          }
+        }
+      }
+    },
+    "Ada lokasi yang nggak bisa diperiksa. Pilih folder proyek lokal di dalam folder home, di luar Library dan folder tersembunyi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some locations couldn’t be checked. Choose a local project folder inside your home folder, outside Library and hidden folders."
+          }
+        }
+      }
+    },
+    "Akan masuk Tong Sampah: %lld (%@)" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Akan masuk Tong Sampah: %1$lld (%2$@)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will move to the Trash: %1$lld (%2$@)"
           }
         }
       }
@@ -729,12 +681,22 @@
         }
       }
     },
-    "Akses Disk Penuh belum nyala. macOS bakal nanya izin buat Desktop, Dokumen, dan Unduhan, sedangkan pustaka Foto dan Musik dilewati dulu." : {
+    "Akses Disk Penuh berubah. Pindai lagi dengan izin yang sama buat membandingkan ukuran." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Full Disk Access is off. macOS will ask about your Desktop, Documents and Downloads, and the Photos and Music libraries are left out for now."
+            "value" : "Full Disk Access changed. Scan again with the same permissions to compare sizes."
+          }
+        }
+      }
+    },
+    "Akses Disk Penuh itu opsional" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Disk Access is optional"
           }
         }
       }
@@ -779,12 +741,42 @@
         }
       }
     },
+    "Akses ditolak. Cek izin file sebelum memilih lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access denied. Check file permissions before selecting again."
+          }
+        }
+      }
+    },
     "Aktif" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "On"
+          }
+        }
+      }
+    },
+    "Aktivitas baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent activity"
+          }
+        }
+      }
+    },
+    "Alat developer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Developer tools"
           }
         }
       }
@@ -819,6 +811,26 @@
         }
       }
     },
+    "Aplikasi di folder home" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps in your home folder"
+          }
+        }
+      }
+    },
+    "Aplikasi tetap terpasang. Data dan pengaturan yang kamu pilih akan dipindahkan ke Tong Sampah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app stays installed. Selected app data and settings will move to the Trash."
+          }
+        }
+      }
+    },
     "Arsip Xcode" : {
       "localizations" : {
         "en" : {
@@ -835,6 +847,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Language"
+          }
+        }
+      }
+    },
+    "Bakal dihapus permanen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will be permanently deleted"
+          }
+        }
+      }
+    },
+    "Bakal dipindah ke Tong Sampah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will move to the Trash"
           }
         }
       }
@@ -879,22 +911,12 @@
         }
       }
     },
-    "Bakal dihapus permanen" : {
+    "Baru di folder ini" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Will be permanently deleted"
-          }
-        }
-      }
-    },
-    "Bakal dipindah ke Tong Sampah" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Will move to the Trash"
+            "value" : "New in this folder"
           }
         }
       }
@@ -939,6 +961,16 @@
         }
       }
     },
+    "Beberapa file dilewati. Pindai ulang untuk memeriksa salinannya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some files were skipped. Scan again to check their copies."
+          }
+        }
+      }
+    },
     "Beberapa lokasi, termasuk Tong Sampah dan lampiran Mail, dilewati." : {
       "localizations" : {
         "en" : {
@@ -959,12 +991,12 @@
         }
       }
     },
-    "Belum ada riwayat pembersihan." : {
+    "Belum ada yang bisa dipilih" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No cleanup history yet."
+            "value" : "Nothing selectable yet"
           }
         }
       }
@@ -1019,12 +1051,32 @@
         }
       }
     },
+    "Belum terpetakan (perkiraan)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmapped (estimate)"
+          }
+        }
+      }
+    },
     "Beres!" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "All done!"
+          }
+        }
+      }
+    },
+    "Berkurang %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Down %@"
           }
         }
       }
@@ -1049,38 +1101,6 @@
         }
       }
     },
-    "Bersihin %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clean Up %@"
-          }
-        }
-      }
-    },
-    "Bersihin %lld item?" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Clean up %lld item?"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Clean up %lld items?"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Bersihin cache browser?" : {
       "localizations" : {
         "en" : {
@@ -1101,12 +1121,12 @@
         }
       }
     },
-    "Biar Havus bisa ngecek semua lokasi, termasuk Tong Sampah, lampiran Mail, dan data app lain." : {
+    "Bertambah %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "So Havus can check every location, including the Trash, Mail attachments and other apps' data."
+            "value" : "Up %@"
           }
         }
       }
@@ -1117,6 +1137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can also do this from scan results: right-click an item, then choose **Add to Exclusions**."
+          }
+        }
+      }
+    },
+    "Browser masih berjalan. Tutup dulu, lalu pindai ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The browser is still running. Quit it, then scan again."
           }
         }
       }
@@ -1227,6 +1257,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "Buka Peta Disk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Disk Map"
           }
         }
       }
@@ -1411,6 +1451,16 @@
         }
       }
     },
+    "Cache dan log" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches and logs"
+          }
+        }
+      }
+    },
     "Cache dan log aplikasi" : {
       "localizations" : {
         "en" : {
@@ -1491,16 +1541,6 @@
         }
       }
     },
-    "Cari Aja" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search Anyway"
-          }
-        }
-      }
-    },
     "Cari Sekarang" : {
       "localizations" : {
         "en" : {
@@ -1531,12 +1571,42 @@
         }
       }
     },
+    "Cari file dengan isi yang sama meski namanya beda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find identical files even when their names differ"
+          }
+        }
+      }
+    },
+    "Cari file kembar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find duplicate files"
+          }
+        }
+      }
+    },
     "Cari file yang makan tempat" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Find files that take up space"
+          }
+        }
+      }
+    },
+    "Cari tanpa akses penuh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Without Full Access"
           }
         }
       }
@@ -1611,6 +1681,36 @@
         }
       }
     },
+    "Cek dulu isinya, terutama file DMG yang bisa berisi data pribadi. Cuma file yang kamu pilih yang masuk Tong Sampah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the contents first, especially disk images that might hold personal data. Only the files you selected will move to the Trash."
+          }
+        }
+      }
+    },
+    "Cek dulu perubahan manual di folder pilihan. Saat proyek dipakai lagi, kamu mungkin perlu mengunduh dependensi atau build ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the selected folders for manual edits first. You may need to download dependencies or rebuild the next time you use the project."
+          }
+        }
+      }
+    },
+    "Cek file DMG, PKG, MPKG, dan XIP di Unduhan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review DMG, PKG, MPKG and XIP files in Downloads"
+          }
+        }
+      }
+    },
     "Cek koneksi internet kamu, lalu coba lagi nanti." : {
       "localizations" : {
         "en" : {
@@ -1627,6 +1727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check Manually"
+          }
+        }
+      }
+    },
+    "Cek sisa proyek lama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review old project files"
           }
         }
       }
@@ -1651,22 +1761,32 @@
         }
       }
     },
-    "Ceritain apa yang terjadi lewat GitHub, atau lewat email kalau kamu nggak punya akun GitHub. Havus juga nunjukin catatan aktivitasnya di Finder, biar bisa kamu lampirin." : {
+    "Centang salinan yang mau dipindahkan. Untuk mengganti yang disimpan, batalkan satu pilihan dulu. Ukuran file belum tentu sama dengan ruang yang bisa dikosongkan." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Describe what happened on GitHub, or by email if you don't have a GitHub account. Havus also shows its activity log in Finder, so you can attach it."
+            "value" : "Check copies to move to the Trash. To keep a different copy, uncheck it first. File sizes may differ from the space you’ll free up."
           }
         }
       }
     },
-    "Ceritain apa yang terjadi lewat GitHub, atau lewat email kalau kamu nggak punya akun GitHub. Havus juga nunjukin laporan crash terakhir dan catatan aktivitasnya di Finder, biar bisa kamu lampirin." : {
+    "Ceritakan masalahnya lewat GitHub atau email. Periksa catatan aktivitas di Finder sebelum melampirkannya. Laporan GitHub bisa dibaca publik." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Describe what happened on GitHub, or by email if you don't have a GitHub account. Havus also shows its latest crash report and activity log in Finder, so you can attach them."
+            "value" : "Report the problem on GitHub or by email. Review the activity log in Finder before attaching it. GitHub issues are public."
+          }
+        }
+      }
+    },
+    "Ceritakan masalahnya lewat GitHub atau email. Periksa laporan crash dan catatan aktivitas di Finder sebelum melampirkannya. Laporan GitHub bisa dibaca publik." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report the problem on GitHub or by email. Review the crash report and activity log in Finder before attaching them. GitHub issues are public."
           }
         }
       }
@@ -1711,6 +1831,26 @@
         }
       }
     },
+    "Cuma cache yang dipilih yang masuk Tong Sampah. Situs mungkin agak lambat waktu pertama kali dibuka lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the selected caches will move to the Trash. Sites may load more slowly the next time you visit."
+          }
+        }
+      }
+    },
+    "Cuma perubahan yang bisa dipastikan yang tampil. Beberapa item nggak terbaca atau rinciannya nggak tersimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only confirmed changes are shown. Some items couldn’t be read or their details weren’t saved."
+          }
+        }
+      }
+    },
     "Cuma ringkasannya yang dihapus. Isi Tong Sampah nggak berubah." : {
       "localizations" : {
         "en" : {
@@ -1721,12 +1861,22 @@
         }
       }
     },
-    "Cuma cache yang dipilih yang masuk Tong Sampah. Situs mungkin agak lambat waktu pertama kali dibuka lagi." : {
+    "Dari %@ jadi %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only the selected caches will move to the Trash. Sites may load more slowly the next time you visit."
+            "value" : "From %1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "Dari %@ sampai %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@"
           }
         }
       }
@@ -1767,6 +1917,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cached Gradle dependencies and build output."
+          }
+        }
+      }
+    },
+    "Dependensi dan hasil build per proyek" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dependencies and build output by project"
+          }
+        }
+      }
+    },
+    "Dependensi npm perlu dipasang ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll need to reinstall npm dependencies."
           }
         }
       }
@@ -1821,22 +1991,22 @@
         }
       }
     },
-    "Dihapus permanen dan nggak bisa dibalikin: %lld.\nDipindah ke Tong Sampah: %lld." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Will be permanently deleted (can’t be undone): %lld.\nWill move to the Trash: %lld."
-          }
-        }
-      }
-    },
     "Dihapus permanen, nggak bisa dibalikin. Cek dulu isinya ya." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deleted permanently, with no way to put it back. Check what's inside first."
+          }
+        }
+      }
+    },
+    "Dihitung dari tanggal terbaru saat file dibuat, ditambahkan ke Unduhan, atau diubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age is based on the most recent of three dates: created, added to Downloads or modified."
           }
         }
       }
@@ -1851,6 +2021,16 @@
         }
       }
     },
+    "Dilewati: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skipped: %lld"
+          }
+        }
+      }
+    },
     "Dimatiin di Pengaturan Sistem" : {
       "localizations" : {
         "en" : {
@@ -1861,22 +2041,38 @@
         }
       }
     },
+    "Diperiksa: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked: %lld"
+          }
+        }
+      }
+    },
+    "Diperiksa: %lld dari %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked: %1$lld of %2$lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Diperiksa: %1$lld dari %2$lld"
+          }
+        }
+      }
+    },
     "Dipilih" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selected"
-          }
-        }
-      }
-    },
-    "Dilewati: %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skipped: %lld"
           }
         }
       }
@@ -1911,12 +2107,28 @@
         }
       }
     },
-    "Dipindai terpisah dari sampah sistem dan developer" : {
+    "Ditambah atau diubah %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scanned separately from system and developer junk"
+            "value" : "Added or modified %@"
+          }
+        }
+      }
+    },
+    "Ditemukan: %lld · Bisa dipilih: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found: %1$lld · Selectable: %2$lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ditemukan: %1$lld · Bisa dipilih: %2$lld"
           }
         }
       }
@@ -1927,6 +2139,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modified %@"
+          }
+        }
+      }
+    },
+    "Dokumen dan media" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents and media"
+          }
+        }
+      }
+    },
+    "Dua tindakan terpisah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two separate actions"
           }
         }
       }
@@ -1961,22 +2193,32 @@
         }
       }
     },
+    "File Kembar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate Files"
+          }
+        }
+      }
+    },
+    "File atau salinannya berubah, hilang, atau nggak bisa diverifikasi. Pindai ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The item or its copy changed, disappeared or couldn’t be verified. Scan again."
+          }
+        }
+      }
+    },
     "File ini ada di daftar Pengecualian." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This file is on your exclusion list."
-          }
-        }
-      }
-    },
-    "File ini kosong atau rusak, jadi macOS nggak pernah ngejalaninnya. Aman dibuang." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This file is empty or broken, so macOS never runs it. It's safe to remove."
           }
         }
       }
@@ -1997,6 +2239,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temporary files that help apps open faster. Safe to remove; apps recreate them automatically."
+          }
+        }
+      }
+    },
+    "File sementara yang dibuat ulang oleh Next.js." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporary files that Next.js recreates."
           }
         }
       }
@@ -2061,12 +2313,32 @@
         }
       }
     },
+    "Folder dengan aktivitas dalam 7 hari terakhir nggak bisa dipilih." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folders with activity in the last 7 days can’t be selected."
+          }
+        }
+      }
+    },
     "Folder ini kosong." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This folder is empty."
+          }
+        }
+      }
+    },
+    "Folder ini nggak tercatat di kedua peta. Coba lihat folder di atasnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder isn’t listed in both maps. Try its parent folder."
           }
         }
       }
@@ -2091,12 +2363,42 @@
         }
       }
     },
+    "Gagal memindahkan item. Cek di Finder sebelum memilih lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t move the item. Check it in Finder before selecting again."
+          }
+        }
+      }
+    },
     "Group container" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Group container"
+          }
+        }
+      }
+    },
+    "Halaman berikutnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward"
+          }
+        }
+      }
+    },
+    "Halaman sebelumnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
           }
         }
       }
@@ -2111,12 +2413,12 @@
         }
       }
     },
-    "Hapus %@" : {
+    "Hanya daftar di atas yang dipindahkan. Isi Tong Sampah sebelumnya tetap ada." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove %@"
+            "value" : "Only the items listed above will move to the Trash. Items already in the Trash will stay there."
           }
         }
       }
@@ -2187,7 +2489,27 @@
         }
       }
     },
-    "Hapus %lld file sisa" : {
+    "Hapus Aplikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstaller"
+          }
+        }
+      }
+    },
+    "Hapus dari daftar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from list"
+          }
+        }
+      }
+    },
+    "Hapus permanen %lld item" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -2195,13 +2517,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Remove %lld Leftover File"
+                  "value" : "Permanently Delete %lld Item"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Remove %lld Leftover Files"
+                  "value" : "Permanently Delete %lld Items"
                 }
               }
             }
@@ -2209,40 +2531,24 @@
         }
       }
     },
-    "Hapus %lld file sisa %@?" : {
+    "Hapus permanen %lld item?" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove %#@leftovers@ from %2$@?"
-          },
-          "substitutions" : {
-            "leftovers" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg leftover file"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg leftover files"
-                    }
-                  }
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permanently delete %lld item?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permanently delete %lld items?"
                 }
               }
             }
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hapus %1$lld file sisa %2$@?"
           }
         }
       }
@@ -2277,58 +2583,6 @@
         }
       }
     },
-    "Hapus permanen %lld item?" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Permanently delete %lld item?"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Permanently delete %lld items?"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Hapus permanen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Permanently"
-          }
-        }
-      }
-    },
-    "Hapus Aplikasi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uninstaller"
-          }
-        }
-      }
-    },
-    "Hapus dari daftar" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove from list"
-          }
-        }
-      }
-    },
     "Hasil archive app, termasuk dSYM buat baca crash report. Hapus yang udah nggak kamu butuhin aja." : {
       "localizations" : {
         "en" : {
@@ -2355,6 +2609,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xcode build products and indexes. Rebuilt the next time you build."
+          }
+        }
+      }
+    },
+    "Hasil kompilasi yang dibuat ulang oleh Cargo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build output that Cargo recreates."
+          }
+        }
+      }
+    },
+    "Hasil kompilasi yang dibuat ulang oleh SwiftPM." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build output that SwiftPM recreates."
           }
         }
       }
@@ -2412,6 +2686,16 @@
         }
       }
     },
+    "Havus cuma ngecek file langsung di folder Unduhan, bukan di subfolder. Belum tentu semuanya installer, jadi cek dulu sebelum memilih." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus checks files in Downloads, not its subfolders. Some might not be installers, so review them before you choose."
+          }
+        }
+      }
+    },
     "Havus cuma nunjukin yang bisa dibersihin. Nggak ada yang dihapus tanpa persetujuan kamu." : {
       "localizations" : {
         "en" : {
@@ -2432,12 +2716,32 @@
         }
       }
     },
+    "Havus membandingkan ulang tiap file dengan salinan yang disimpan. Kalau salah satunya berubah atau hilang, file dilewati." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus checks each file against the copy you’re keeping. If either has changed or is missing, Havus skips the move."
+          }
+        }
+      }
+    },
     "Havus mendukung Safari, Chrome, Firefox, Edge, Brave, dan Arc." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Havus supports Safari, Chrome, Firefox, Edge, Brave, and Arc."
+          }
+        }
+      }
+    },
+    "Havus menunjukkan laporan crash dan catatan aktivitas di Finder. Periksa informasi pribadi sebelum melampirkan file. Tidak ada lampiran yang dikirim otomatis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus shows the crash report and activity log in Finder. Check for personal information before attaching files. No attachments are sent automatically."
           }
         }
       }
@@ -2452,22 +2756,22 @@
         }
       }
     },
-    "Havus nggak bakal nyentuh file dan folder di sini, termasuk semua isinya. Semuanya nggak muncul di hasil pindai, dan nggak bakal dipindah ke Tong Sampah atau dihapus." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Havus never touches the files and folders listed here, or anything inside them. They don't show up in scan results, and they're never moved to the Trash or deleted."
-          }
-        }
-      }
-    },
     "Havus nggak bisa matiin %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Havus couldn't turn off %@"
+          }
+        }
+      }
+    },
+    "Havus nggak bisa membaca pengaturan ini. Periksa dulu di Finder sebelum memindahkannya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus couldn’t read these settings. Check the file in Finder before moving it."
           }
         }
       }
@@ -2562,16 +2866,6 @@
         }
       }
     },
-    "Item yang dihapus permanen: %lld (%@)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Items deleted permanently: %lld (%@)."
-          }
-        }
-      }
-    },
     "Isi Tong Sampah" : {
       "localizations" : {
         "en" : {
@@ -2582,12 +2876,32 @@
         }
       }
     },
-    "Item yang dipilih di Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin." : {
+    "Item dilindungi atau pengecekan dibatalkan." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The selected Trash contents will be deleted permanently. This can’t be undone."
+            "value" : "The item is protected or the check was cancelled."
+          }
+        }
+      }
+    },
+    "Item gagal diproses. Pindai ulang dan tinjau pilihan sebelum mencoba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t process this item. Scan again and review your choices before retrying."
+          }
+        }
+      }
+    },
+    "Item lain di %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other items in %@"
           }
         }
       }
@@ -2598,6 +2912,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other items, like apps that open at login, are managed in System Settings."
+          }
+        }
+      }
+    },
+    "Item yang dihapus permanen: %lld (%@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Items deleted permanently: %lld (%@)."
+          }
+        }
+      }
+    },
+    "Item yang dikecualikan nggak akan dibersihkan. Peta Disk tetap menghitungnya dan bisa menyimpan nama serta ukuran di Mac ini, terpisah dari Riwayat Pembersihan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus won’t clean excluded items. Disk Map still counts them and may save names and sizes on this Mac, separately from Cleanup History."
+          }
+        }
+      }
+    },
+    "Item yang dipilih di Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected Trash contents will be deleted permanently. This can’t be undone."
           }
         }
       }
@@ -2618,6 +2962,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permissions"
+          }
+        }
+      }
+    },
+    "Izin ini opsional. Havus bisa memeriksa lebih banyak lokasi, termasuk Tong Sampah dan lampiran Mail." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This optional permission lets Havus check more locations, including the Trash and Mail attachments."
           }
         }
       }
@@ -2662,6 +3016,16 @@
         }
       }
     },
+    "Kamu bisa mulai tanpa akses penuh. Izin ini membantu Havus memeriksa Tong Sampah, lampiran Mail, dan sebagian data aplikasi. Kamu bisa memberikannya nanti." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can start without full access. This permission helps Havus check the Trash, Mail attachments and some app data. You can grant it later."
+          }
+        }
+      }
+    },
     "Kamu cuma bisa nyalain lagi di Pengaturan Sistem, lewat Umum → Item Masuk & Ekstensi." : {
       "localizations" : {
         "en" : {
@@ -2682,6 +3046,16 @@
         }
       }
     },
+    "Kamu tetap bisa memindai tanpa akses penuh. macOS mungkin meminta izin untuk folder tertentu. Pustaka Foto, Musik, dan TV dilewati." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can scan without full access. macOS may ask about certain folders. Photos, Music and TV libraries will be skipped."
+          }
+        }
+      }
+    },
     "Kamu yang milih" : {
       "localizations" : {
         "en" : {
@@ -2692,12 +3066,32 @@
         }
       }
     },
+    "Kapasitas volume nggak tercatat di peta ini. Pindai lagi buat memperbaruinya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This map doesn’t include volume capacity. Scan again to update it."
+          }
+        }
+      }
+    },
     "Kata launchctl: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "launchctl says: %@"
+          }
+        }
+      }
+    },
+    "Kategori berdasarkan lokasi, bukan jenis file. Persentase dihitung dari ukuran yang terpetakan. Buka kategori buat melihat rinciannya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categories are based on location, not file type. Percentages refer to mapped space. Expand a category to see what’s included."
           }
         }
       }
@@ -2718,6 +3112,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manage"
+          }
+        }
+      }
+    },
+    "Kelompok: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groups: %lld"
+          }
+        }
+      }
+    },
+    "Keluarkan disk image di Finder, lalu pindai ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eject the mounted disk image in Finder, then scan again."
           }
         }
       }
@@ -2782,12 +3196,32 @@
         }
       }
     },
+    "Lagi dimuat…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        }
+      }
+    },
     "Lagi dipakai" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In use"
+          }
+        }
+      }
+    },
+    "Lagi diperbarui…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating…"
           }
         }
       }
@@ -2808,6 +3242,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Running"
+          }
+        }
+      }
+    },
+    "Lagi membandingkan isi file…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparing file contents…"
+          }
+        }
+      }
+    },
+    "Lagi menelusuri folder…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking through folders…"
+          }
+        }
+      }
+    },
+    "Lagi menghitung hasil build dan dependensi…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measuring build output and dependencies…"
           }
         }
       }
@@ -2892,6 +3356,16 @@
         }
       }
     },
+    "Lainnya di folder home" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other items in your home folder"
+          }
+        }
+      }
+    },
     "Lampiran Mail yang pernah dibuka" : {
       "localizations" : {
         "en" : {
@@ -2928,12 +3402,22 @@
         }
       }
     },
-    "Lanjut tanpa izin" : {
+    "Lanjut tanpa akses penuh" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skip for Now"
+            "value" : "Continue Without Full Access"
+          }
+        }
+      }
+    },
+    "Lanjutkan tinjauan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Review"
           }
         }
       }
@@ -3028,22 +3512,32 @@
         }
       }
     },
+    "Lihat rincian penyimpanan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Storage Insights"
+          }
+        }
+      }
+    },
+    "Lihat sekilas %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look %@"
+          }
+        }
+      }
+    },
     "Lihat yang Baru" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "See What's New"
-          }
-        }
-      }
-    },
-    "Lihat yang makan tempat" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See What Takes Up Space"
           }
         }
       }
@@ -3104,6 +3598,16 @@
         }
       }
     },
+    "Masih butuh installer lama?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still need those old installers?"
+          }
+        }
+      }
+    },
     "Masih jalan" : {
       "localizations" : {
         "en" : {
@@ -3114,22 +3618,22 @@
         }
       }
     },
-    "Masuk Tong Sampah: %lld (%@)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moved to Trash: %lld (%@)"
-          }
-        }
-      }
-    },
     "Masuk Tong Sampah dulu" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trash first"
+          }
+        }
+      }
+    },
+    "Masuk Tong Sampah: %lld (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to Trash: %lld (%@)"
           }
         }
       }
@@ -3224,6 +3728,46 @@
         }
       }
     },
+    "Minimal 30 hari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At Least 30 Days"
+          }
+        }
+      }
+    },
+    "Minimal 7 hari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At Least 7 Days"
+          }
+        }
+      }
+    },
+    "Minimal 90 hari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At Least 90 Days"
+          }
+        }
+      }
+    },
+    "Model dan cache AI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI models and caches"
+          }
+        }
+      }
+    },
     "Mungkin punya app lain" : {
       "localizations" : {
         "en" : {
@@ -3240,6 +3784,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Later"
+          }
+        }
+      }
+    },
+    "Navigasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go"
           }
         }
       }
@@ -3274,12 +3828,32 @@
         }
       }
     },
+    "Nggak ada file kembar yang ketemu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No duplicate files found."
+          }
+        }
+      }
+    },
     "Nggak ada file sisa yang ketemu." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No leftover files found."
+          }
+        }
+      }
+    },
+    "Nggak ada lagi di folder ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer in this folder"
           }
         }
       }
@@ -3414,16 +3988,6 @@
         }
       }
     },
-    "Nyalain Akses Disk Penuh" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn On Full Disk Access"
-          }
-        }
-      }
-    },
     "Nyalain Havus di daftar Akses Disk Penuh" : {
       "localizations" : {
         "en" : {
@@ -3470,6 +4034,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open source"
+          }
+        }
+      }
+    },
+    "Pakai tombol panah buat pindah, Spasi buat lihat, dan Return buat pilih atau batal pilih. Tekan ⌘Return buat meninjau pilihan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the arrow keys to move, Space to preview, and Return to select or deselect a file. Press ⌘Return to review your selection."
           }
         }
       }
@@ -3524,16 +4098,6 @@
         }
       }
     },
-    "Pengecualian" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exclusions"
-          }
-        }
-      }
-    },
     "Pemindaian belum lengkap. Item yang nggak bisa dibaca dilewati." : {
       "localizations" : {
         "en" : {
@@ -3554,6 +4118,36 @@
         }
       }
     },
+    "Pencatatan aktif. Pembersihan berikutnya akan muncul di sini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording is on. Your next cleanup will appear here."
+          }
+        }
+      }
+    },
+    "Pencatatan mati. Aktifkan untuk menyimpan ringkasan berikutnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording is off. Turn it on to keep future summaries."
+          }
+        }
+      }
+    },
+    "Pencatatan mati. Hanya riwayat lama yang tampil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording is off. Only past cleanups are shown."
+          }
+        }
+      }
+    },
     "Pencatatan nonaktif" : {
       "localizations" : {
         "en" : {
@@ -3564,12 +4158,22 @@
         }
       }
     },
-    "Pakai tombol panah buat pindah, Spasi buat lihat, dan Return buat pilih atau batal pilih. Tekan ⌘Return buat meninjau pilihan." : {
+    "Pengecualian" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use the arrow keys to move, Space to preview, and Return to select or deselect a file. Press ⌘Return to review your selection."
+            "value" : "Exclusions"
+          }
+        }
+      }
+    },
+    "Penyimpanan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage"
           }
         }
       }
@@ -3584,12 +4188,72 @@
         }
       }
     },
+    "Perubahan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes"
+          }
+        }
+      }
+    },
     "Peta Disk" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disk Map"
+          }
+        }
+      }
+    },
+    "Peta berisi nama dan ukuran file serta folder. Kalau dimatikan, cuma peta terbaru yang disimpan setelah Havus ditutup." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maps contain file and folder names and sizes. When this is off, only the latest map is kept after you quit Havus."
+          }
+        }
+      }
+    },
+    "Peta di Mac ini gagal diperbarui. Data lama mungkin masih tersimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The saved map couldn’t be updated. Older data may still be on this Mac."
+          }
+        }
+      }
+    },
+    "Peta perlu diperbarui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map needs updating"
+          }
+        }
+      }
+    },
+    "Peta pertama sudah ada. Pindai lagi nanti buat lihat apa yang berubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have your first map. Scan again later to see what changed."
+          }
+        }
+      }
+    },
+    "Pilih Folder…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Folder…"
           }
         }
       }
@@ -3644,6 +4308,66 @@
         }
       }
     },
+    "Pilih folder proyek atau kumpulan proyek di dalam folder home kamu. Havus mencari hasil build SwiftPM, Cargo, Next.js, dan dependensi npm sampai empat tingkat ke bawah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a project or a folder of projects in your home folder. Havus looks up to four levels deep for SwiftPM, Cargo and Next.js build output and npm dependencies."
+          }
+        }
+      }
+    },
+    "Pilih folder proyek lokal di dalam folder home kamu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a local project folder inside your home folder."
+          }
+        }
+      }
+    },
+    "Pilih folder yang mau dibandingkan. Havus mengecek isi file di Mac ini dan melewati file tersembunyi, paket aplikasi, serta folder Git. Nggak ada yang dipilih otomatis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose folders to compare. Havus checks file contents on this Mac, skipping hidden files, app bundles and Git repositories. Nothing starts selected."
+          }
+        }
+      }
+    },
+    "Pilih lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Again"
+          }
+        }
+      }
+    },
+    "Pilih lagi: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select again: %@"
+          }
+        }
+      }
+    },
+    "Pilih satu atau beberapa folder lokal di dalam folder home kamu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one or more local folders inside your home folder."
+          }
+        }
+      }
+    },
     "Pilih semua" : {
       "localizations" : {
         "en" : {
@@ -3660,16 +4384,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More options for %@"
-          }
-        }
-      }
-    },
-    "Pindahin %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move %@ to Trash"
           }
         }
       }
@@ -3706,6 +4420,60 @@
         }
       }
     },
+    "Pindahin %lld item ke Tong Sampah?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld item to the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld items to the Trash?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Pindahin %lld item saja" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move Only %lld Item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move Only %lld Items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Pindahin folder pilihan ke Tong Sampah?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the selected folders to the Trash?"
+          }
+        }
+      }
+    },
     "Pindahin ke Tong Sampah" : {
       "localizations" : {
         "en" : {
@@ -3722,16 +4490,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to Trash…"
-          }
-        }
-      }
-    },
-    "Pindai Aja" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan Anyway"
           }
         }
       }
@@ -3772,6 +4530,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rescan"
+          }
+        }
+      }
+    },
+    "Pindai tanpa akses penuh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Without Full Access"
+          }
+        }
+      }
+    },
+    "Pindai terpisah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Separately"
           }
         }
       }
@@ -3826,42 +4604,32 @@
         }
       }
     },
+    "Program nggak ditemukan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program not found"
+          }
+        }
+      }
+    },
+    "Program nggak ditemukan. Coba matikan dulu tanpa memindahkan file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program not found. Try turning it off first without moving the file."
+          }
+        }
+      }
+    },
     "Program yang jalan sendiri di belakang layar" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Programs that run in the background on their own"
-          }
-        }
-      }
-    },
-    "Program yang mau dijalanin udah dihapus, jadi agent ini cuma gagal tiap kali dicoba." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The program it should run was deleted, so this agent fails every time it tries to start."
-          }
-        }
-      }
-    },
-    "Programnya udah nggak ada" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Program missing"
-          }
-        }
-      }
-    },
-    "Programnya udah nggak ada, jadi agent ini nggak bisa jalan lagi. Aman dibuang." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Its program is gone, so this agent can't run anymore. It's safe to remove."
           }
         }
       }
@@ -3882,6 +4650,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cached Swift package repositories and manifests."
+          }
+        }
+      }
+    },
+    "Reset %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset %@?"
+          }
+        }
+      }
+    },
+    "Reset aplikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset App"
+          }
+        }
+      }
+    },
+    "Reset aplikasi…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset App…"
+          }
+        }
+      }
+    },
+    "Rincian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insights"
+          }
+        }
+      }
+    },
+    "Rincian folder home" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home folder breakdown"
           }
         }
       }
@@ -3926,12 +4744,12 @@
         }
       }
     },
-    "Riwayat, cookie, dan data situs di %@" : {
+    "Riwayat nggak bisa memulihkan file. Buka Tong Sampah di Finder, klik kanan file yang masih ada, lalu pilih Kembalikan." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "History, cookies, and site data in %@"
+            "value" : "History can’t restore files. Open the Trash in Finder, right-click a file that’s still there and choose Put Back."
           }
         }
       }
@@ -3946,6 +4764,16 @@
         }
       }
     },
+    "Riwayat, cookie, dan data situs di %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History, cookies, and site data in %@"
+          }
+        }
+      }
+    },
     "Ruang terpakai" : {
       "localizations" : {
         "en" : {
@@ -3956,12 +4784,32 @@
         }
       }
     },
+    "Salinan bisa berbagi ruang (APFS)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies may share space (APFS)"
+          }
+        }
+      }
+    },
     "Salinan lampiran yang pernah kamu buka dari Mail. Lampiran aslinya tetap ada di email." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copies of attachments you opened in Mail. The originals stay in your email."
+          }
+        }
+      }
+    },
+    "Salinan: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies: %lld"
           }
         }
       }
@@ -3986,6 +4834,16 @@
         }
       }
     },
+    "Sebagian berhasil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partially completed"
+          }
+        }
+      }
+    },
     "Sebagian dipilih" : {
       "localizations" : {
         "en" : {
@@ -3996,12 +4854,12 @@
         }
       }
     },
-    "Sebagian isi folder ini nggak bisa dibaca Havus, jadi ukurannya belum lengkap. Nyalain Akses Disk Penuh, terus pindai ulang." : {
+    "Sebagian isi folder ini nggak terbaca. Akses Disk Penuh bisa membantu Havus memeriksa lebih banyak lokasi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Havus can't read part of this folder, so its size is incomplete. Turn on Full Disk Access, then scan again."
+            "value" : "Some items in this folder couldn’t be read. Full Disk Access may let Havus check more locations."
           }
         }
       }
@@ -4066,12 +4924,32 @@
         }
       }
     },
+    "Selisihnya bisa mencakup macOS, aplikasi di luar home, akun lain, dan folder yang nggak terbaca. Ini bukan perkiraan ruang yang bisa dibersihkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The difference can include macOS, apps outside your home folder, other accounts and unreadable folders. It’s not an estimate of space you can free up."
+          }
+        }
+      }
+    },
     "Semua proses jalan di Mac kamu, dan file kamu nggak pernah dikirim ke mana pun." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Everything runs on your Mac, and your files are never sent anywhere."
+          }
+        }
+      }
+    },
+    "Semua umur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any Age"
           }
         }
       }
@@ -4136,12 +5014,52 @@
         }
       }
     },
+    "Simpan peta sebelumnya di Mac ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the previous map on this Mac"
+          }
+        }
+      }
+    },
+    "Simpan riwayat pembersihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save cleanup history"
+          }
+        }
+      }
+    },
     "Simulator khusus SwiftUI Previews. Dibikin ulang otomatis." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Simulators used only for SwiftUI Previews. Recreated automatically."
+          }
+        }
+      }
+    },
+    "Sisa Installer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old Installers"
+          }
+        }
+      }
+    },
+    "Sisa Proyek" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project Cleanup"
           }
         }
       }
@@ -4166,16 +5084,6 @@
         }
       }
     },
-    "Simpan riwayat pembersihan" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save cleanup history"
-          }
-        }
-      }
-    },
     "Situs Havus" : {
       "localizations" : {
         "en" : {
@@ -4196,12 +5104,32 @@
         }
       }
     },
+    "Status DMG belum bisa diperiksa. Coba pindai ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus couldn’t check whether the DMG is mounted. Scan again."
+          }
+        }
+      }
+    },
     "Status jendela" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved window state"
+          }
+        }
+      }
+    },
+    "Status nggak diketahui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown status"
           }
         }
       }
@@ -4216,12 +5144,42 @@
         }
       }
     },
+    "Tampilan Peta Disk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk Map view"
+          }
+        }
+      }
+    },
+    "Tampilkan %@ di Finder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@ in Finder"
+          }
+        }
+      }
+    },
     "Tampilkan di Finder" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "Tampilkan semua umur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show All Ages"
           }
         }
       }
@@ -4242,6 +5200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Links"
+          }
+        }
+      }
+    },
+    "Telusuri folder lain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore other folders"
           }
         }
       }
@@ -4276,6 +5244,56 @@
         }
       }
     },
+    "Termasuk file yang sudah ada di Tong Sampah sebelum pembersihan ini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This includes files that were in the Trash before this cleanup."
+          }
+        }
+      }
+    },
+    "Terpetakan di folder home" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapped in your home folder"
+          }
+        }
+      }
+    },
+    "Tersedia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available"
+          }
+        }
+      }
+    },
+    "Tetap disimpan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this copy"
+          }
+        }
+      }
+    },
+    "Tetap disimpan: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeping: %@"
+          }
+        }
+      }
+    },
     "Tiap %@" : {
       "localizations" : {
         "en" : {
@@ -4296,6 +5314,22 @@
         }
       }
     },
+    "Tinjau penghapusan permanen: %lld (%@)…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Permanent Deletion: %1$lld (%2$@)…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tinjau penghapusan permanen: %1$lld (%2$@)…"
+          }
+        }
+      }
+    },
     "Tinjau pilihan…" : {
       "localizations" : {
         "en" : {
@@ -4306,12 +5340,12 @@
         }
       }
     },
-    "Tinjau Tong Sampah…" : {
+    "Tinjau seluruh Tong Sampah…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review Trash…"
+            "value" : "Review Entire Trash…"
           }
         }
       }
@@ -4322,6 +5356,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Trash couldn’t be read in full."
+          }
+        }
+      }
+    },
+    "Total ukuran tetap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total size unchanged"
           }
         }
       }
@@ -4386,6 +5430,36 @@
         }
       }
     },
+    "Ukuran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "Ukuran di peta melebihi pemakaian volume. File APFS bisa berbagi ruang, jadi Havus nggak menaksir selisihnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map adds up to more than the volume reports as used. APFS files can share space, so Havus won’t estimate the difference."
+          }
+        }
+      }
+    },
+    "Ukuran file dan folder di sini nggak berubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File and folder sizes at this level haven’t changed."
+          }
+        }
+      }
+    },
     "Ukuran minimal" : {
       "localizations" : {
         "en" : {
@@ -4396,12 +5470,52 @@
         }
       }
     },
+    "Ukuran pilihan: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected size: %@"
+          }
+        }
+      }
+    },
     "Umum" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "General"
+          }
+        }
+      }
+    },
+    "Umur minimal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum Age"
+          }
+        }
+      }
+    },
+    "Unduhan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads"
+          }
+        }
+      }
+    },
+    "Unduhan nggak bisa dibaca sepenuhnya. Cek akses Havus ke folder Unduhan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus couldn’t read all of Downloads. Check its access to the Downloads folder."
           }
         }
       }
@@ -4502,16 +5616,6 @@
         }
       }
     },
-    "bisa dipilih" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "available to select"
-          }
-        }
-      }
-    },
     "di %lld file" : {
       "localizations" : {
         "en" : {
@@ -4590,36 +5694,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS didn't let Havus move this file."
-          }
-        }
-      }
-    },
-    "macOS ngunci beberapa lokasi, kayak Tong Sampah, lampiran Mail, dan data app lain. Dengan izin ini Havus bisa ngecek semuanya, dan tetap cuma ngehapus yang kamu pilih." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS locks some places, like the Trash, Mail attachments and other apps' data. With this permission Havus can check all of them, and still only removes what you pick."
-          }
-        }
-      }
-    },
-    "macOS nolak mindahin %@. Coba nyalain Havus di **Privasi & Keamanan → Manajemen App**, atau hapus manual lewat Finder." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS wouldn't move %@. Try turning on Havus in **Privacy & Security → App Management**, or remove it yourself in Finder."
-          }
-        }
-      }
-    },
-    "macOS nyimpen laporan crash-nya di Mac kamu. Isinya info teknis soal Havus dan macOS, bukan isi file kamu. Kalau kamu kirim, bug-nya bisa lebih cepat dibenerin. Havus nunjukin laporan itu dan catatan aktivitasnya di Finder, kamu tinggal lampirin." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS saved a crash report on your Mac. It has technical details about Havus and macOS, not what's in your files. Sending it helps get the bug fixed sooner. Havus shows it in Finder with its activity log, so you can attach them."
           }
         }
       }

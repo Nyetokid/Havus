@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds a universal (Apple silicon + Intel) Havus.app and packs it as
+# Builds Havus.app for Apple silicon on macOS 26+ and packs it as
 # build/release/Havus-<version>.zip plus a SHA-256 checksum file, and its debug symbols as
 # build/release/Havus.app.dSYM.zip.
 #
@@ -36,6 +36,7 @@ ZIP="Havus-$VERSION.zip"
 # Not Havus-*.zip: havus.web.id offers the first release asset with such a name as the download.
 DSYM_ZIP="Havus.app.dSYM.zip"
 
+"$ROOT/scripts/check-platform.sh"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
@@ -45,6 +46,7 @@ xcodebuild archive \
   -configuration Release \
   -destination 'generic/platform=macOS' \
   -archivePath "$ARCHIVE" \
+  ARCHS=arm64 \
   MARKETING_VERSION="$VERSION" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
   CODE_SIGN_STYLE=Manual \
@@ -69,7 +71,7 @@ else
 fi
 
 codesign --verify --strict "$APP"
-echo "Architectures: $(lipo -archs "$APP/Contents/MacOS/Havus")"
+"$ROOT/scripts/check-platform.sh" "$APP"
 
 # Release builds are stripped, so a crash report shows Havus's own code only as offsets. The
 # dSYM turns them into function names and line numbers, but only for the binary it was built

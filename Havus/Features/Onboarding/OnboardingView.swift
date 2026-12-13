@@ -77,9 +77,9 @@ struct OnboardingView: View {
 
         case .fullDiskAccess:
             OnboardingStep(
-                title: Text("Nyalain Akses Disk Penuh"),
+                title: Text("Akses Disk Penuh itu opsional"),
                 message: Text(
-                    "macOS ngunci beberapa lokasi, kayak Tong Sampah, lampiran Mail, dan data app lain. Dengan izin ini Havus bisa ngecek semuanya, dan tetap cuma ngehapus yang kamu pilih."
+                    "Kamu bisa mulai tanpa akses penuh. Izin ini membantu Havus memeriksa Tong Sampah, lampiran Mail, dan sebagian data aplikasi. Kamu bisa memberikannya nanti."
                 )
             ) {
                 SymbolDisc(symbol: "lock.shield")
@@ -123,8 +123,8 @@ struct OnboardingView: View {
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
             } else {
-                Button("Lanjut tanpa izin") { go(to: .updates) }
                 Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
+                Button("Lanjut tanpa akses penuh") { go(to: .updates) }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
             }

@@ -57,8 +57,10 @@ private struct GeneralPane: View {
             } header: {
                 Text("Izin")
             } footer: {
-                Text("Biar Havus bisa ngecek semua lokasi, termasuk Tong Sampah, lampiran Mail, dan data app lain.")
-                    .settingsFootnote()
+                Text(
+                    "Izin ini opsional. Havus bisa memeriksa lebih banyak lokasi, termasuk Tong Sampah dan lampiran Mail."
+                )
+                .settingsFootnote()
             }
 
             Section {
@@ -109,7 +111,7 @@ private struct ExclusionsPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Spacing.m) {
             Text(
-                "Havus nggak bakal nyentuh file dan folder di sini, termasuk semua isinya. Semuanya nggak muncul di hasil pindai, dan nggak bakal dipindah ke Tong Sampah atau dihapus."
+                "Item yang dikecualikan nggak akan dibersihkan. Peta Disk tetap menghitungnya dan bisa menyimpan nama serta ukuran di Mac ini, terpisah dari Riwayat Pembersihan."
             )
             .fixedSize(horizontal: false, vertical: true)
 
