@@ -2742,16 +2742,6 @@
         }
       }
     },
-    "Klik sebuah file, lalu tekan Spasi buat lihat isinya." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Click a file, then press Space to see what's in it."
-          }
-        }
-      }
-    },
     "Kode sumber" : {
       "localizations" : {
         "en" : {
@@ -3570,6 +3560,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recording off"
+          }
+        }
+      }
+    },
+    "Pakai tombol panah buat pindah, Spasi buat lihat, dan Return buat pilih atau batal pilih. Tekan ⌘Return buat meninjau pilihan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the arrow keys to move, Space to preview, and Return to select or deselect a file. Press ⌘Return to review your selection."
           }
         }
       }

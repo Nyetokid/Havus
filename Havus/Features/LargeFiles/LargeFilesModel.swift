@@ -47,6 +47,8 @@ final class LargeFilesModel {
     var filters = Filters()
     private(set) var appliedFilters: Filters?
     var topFile: LargeFile.ID?
+    /// Keyboard navigation and Quick Look share a cursor, separate from the checkboxes.
+    private(set) var highlightedFile: LargeFile?
     private(set) var phase: Phase = .idle
     private(set) var results = LargeFileResults()
     private(set) var selection: Set<LargeFile.ID> = []
@@ -85,6 +87,7 @@ final class LargeFilesModel {
         }
         selectedSize = bytes
         if let topFile, next[topFile] == nil { self.topFile = nil }
+        if let highlightedFile, next[highlightedFile.id] != highlightedFile { self.highlightedFile = nil }
         results = next
     }
 
@@ -147,6 +150,20 @@ final class LargeFilesModel {
             phase = .results
         } else {
             phase = .idle
+        }
+    }
+
+    func highlight(_ file: LargeFile) {
+        guard phase == .results, results[file.id] == file else { return }
+        highlightedFile = file
+    }
+
+    func moveHighlight(by offset: Int) {
+        guard phase == .results, !files.isEmpty else { return }
+        if let highlightedFile, let index = results.index(of: highlightedFile.id) {
+            self.highlightedFile = files[min(max(index + offset, 0), files.count - 1)]
+        } else {
+            highlightedFile = topFile.flatMap { results[$0] } ?? files.first
         }
     }
 

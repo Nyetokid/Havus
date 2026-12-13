@@ -4,6 +4,9 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- In Large & Old Files, use the arrow keys to highlight a file, Space to preview it, and Return to select or deselect it. Press ⌘Return to review your choices. Nothing moves to the Trash until you confirm.
+
 ### Changed
 - Before you delete anything permanently, Havus lists the files and folders in the Trash with their sizes. If you also selected other junk, you’ll see which items will move to the Trash instead.
 - Choose Review Trash after a cleanup to see what’s there before you decide. Items you move to the Trash after the list opens stay there.

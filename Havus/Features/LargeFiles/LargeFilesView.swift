@@ -108,7 +108,7 @@ struct LargeFilesView: View {
 
     private var results: some View {
         VStack(spacing: 0) {
-            LargeFileList(model: model)
+            LargeFileList(model: model) { isConfirming = true }
                 .disabled(model.phase != .results)
             ActionBar {
                 if model.phase == .removing {
@@ -144,14 +144,12 @@ struct LargeFilesView: View {
     }
 }
 
-/// The files found, with Quick Look: a click picks a row, Space shows the file, and the arrow keys move to the next
-/// one, like in Finder. The checkbox stays the only way to pick files for the Trash.
+/// Moving the cursor and previewing a file never mark it for removal.
 private struct LargeFileList: View {
     @Bindable var model: LargeFilesModel
+    let review: () -> Void
     @Environment(ExclusionStore.self) private var exclusions
     @Environment(PermissionCenter.self) private var permissions
-    /// The row a click or the arrow keys picked, which Space shows.
-    @State private var highlighted: LargeFile.ID?
     /// The file Quick Look shows, if it's open.
     @State private var previewURL: URL?
     @FocusState private var isFocused: Bool
@@ -177,9 +175,12 @@ private struct LargeFileList: View {
                             Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }
                         }
                     }
-                    Label("Klik sebuah file, lalu tekan Spasi buat lihat isinya.", systemImage: "eye")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                    Label(
+                        "Pakai tombol panah buat pindah, Spasi buat lihat, dan Return buat pilih atau batal pilih. Tekan ⌘Return buat meninjau pilihan.",
+                        systemImage: "keyboard"
+                    )
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
                 }
             } content: {
                 ForEach(model.files) { file in
@@ -189,12 +190,22 @@ private struct LargeFileList: View {
                                 RowDivider(inset: Design.Column.checkbox + Design.Column.icon + 2 * Design.Spacing.m)
                             }
                         }
-                        .rowHighlight(highlighted == file.id)
+                        .rowHighlight(model.highlightedFile?.id == file.id)
+                        .overlay {
+                            if isFocused && model.highlightedFile?.id == file.id {
+                                RoundedRectangle(cornerRadius: Design.Radius.row, style: .continuous)
+                                    .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: 2)
+                                    .padding(.horizontal, -Design.Spacing.s)
+                                    .allowsHitTesting(false)
+                                    .accessibilityHidden(true)
+                            }
+                        }
                         .onTapGesture {
-                            highlighted = file.id
+                            model.highlight(file)
                             isFocused = true
                         }
                         .accessibilityAction(named: "Lihat Sekilas") { preview(file) }
+                        .accessibilityAction(named: "Tampilkan di Finder") { model.reveal(file) }
                         .contextMenu {
                             Button("Lihat Sekilas") { preview(file) }
                             Button("Tampilkan di Finder") { model.reveal(file) }
@@ -206,41 +217,54 @@ private struct LargeFileList: View {
                 }
             }
             .scrollPosition(id: $model.topFile, anchor: .top)
-            .focusable()
+            .focusable(true, interactions: .edit)
             .focused($isFocused)
-            .focusEffectDisabled()
-            .onKeyPress(.space) {
-                guard let file = highlightedFile ?? model.files.first else { return .ignored }
+            .onChange(of: isFocused) { _, focused in
+                if focused && model.highlightedFile == nil { model.moveHighlight(by: 0) }
+            }
+            .onKeyPress(.space, phases: .down) { press in
+                guard isFocused, model.phase == .results, press.modifiers.isEmpty, let file = model.highlightedFile
+                else { return .ignored }
                 preview(file)
                 return .handled
             }
-            .onKeyPress(.downArrow) { move(by: 1, proxy: proxy) }
-            .onKeyPress(.upArrow) { move(by: -1, proxy: proxy) }
+            .onKeyPress(.return, phases: .down) { press in
+                guard isFocused, model.phase == .results, previewURL == nil else { return .ignored }
+                if press.modifiers == .command, !model.selection.isEmpty {
+                    review()
+                } else if press.modifiers.isEmpty, let file = model.highlightedFile {
+                    model.toggle(file)
+                } else {
+                    return .ignored
+                }
+                return .handled
+            }
+            .onKeyPress(keys: [.upArrow, .downArrow], phases: [.down, .repeat]) { press in
+                // Leave modified arrows to macOS and assistive technologies such as VoiceOver.
+                guard isFocused, model.phase == .results, previewURL == nil,
+                    press.modifiers.intersection([.control, .option, .command, .shift]).isEmpty
+                else { return .ignored }
+                model.moveHighlight(by: press.key == .downArrow ? 1 : -1)
+                return .handled
+            }
+            .onChange(of: model.highlightedFile) { _, file in
+                guard let file else {
+                    previewURL = nil
+                    return
+                }
+                withAnimation(reduceMotion ? nil : Design.Motion.quick) { proxy.scrollTo(file.id) }
+            }
         }
         .quickLookPreview($previewURL, in: model.results.urls)
-        // Quick Look's own arrow keys go through the list too, and the highlight follows.
+        // Follow Quick Look's arrow keys without changing the checkboxes.
         .onChange(of: previewURL) { _, url in
-            if let url, model.results[url] != nil { highlighted = url }
+            if let url, let file = model.results[url] { model.highlight(file) }
         }
-    }
-
-    private var highlightedFile: LargeFile? {
-        highlighted.flatMap { model.results[$0] }
     }
 
     private func preview(_ file: LargeFile) {
-        highlighted = file.id
+        model.highlight(file)
         previewURL = file.url
-    }
-
-    private func move(by offset: Int, proxy: ScrollViewProxy) -> KeyPress.Result {
-        guard !model.files.isEmpty else { return .ignored }
-        let current = highlighted.flatMap { model.results.index(of: $0) }
-        let next = current.map { min(max($0 + offset, 0), model.files.count - 1) } ?? 0
-        let id = model.files[next].id
-        highlighted = id
-        withAnimation(reduceMotion ? nil : Design.Motion.quick) { proxy.scrollTo(id) }
-        return .handled
     }
 }
 
