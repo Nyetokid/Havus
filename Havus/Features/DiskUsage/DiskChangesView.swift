@@ -29,7 +29,7 @@ struct DiskChangesView: View {
                 Divider()
                 Toggle(
                     "Simpan peta sebelumnya di Mac ini",
-                    isOn: Binding(get: { model.keepsPreviousMap }, set: model.setKeepsPreviousMap)
+                    isOn: Binding(get: { model.keepsPreviousMap }, set: { model.setKeepsPreviousMap($0) })
                 )
                 .toggleStyle(.switch)
                 Text(

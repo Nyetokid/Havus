@@ -11,7 +11,7 @@ struct InstallerView: View {
         content
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Picker("Umur minimal", selection: Binding(get: { model.age }, set: model.setAge)) {
+                    Picker("Umur minimal", selection: Binding(get: { model.age }, set: { model.setAge($0) })) {
                         ForEach(InstallerModel.Age.allCases, id: \.self) { age in
                             Text(age.label).tag(age)
                         }
