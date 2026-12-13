@@ -2,7 +2,7 @@
 
 ## Session and release status
 
-Start with [AGENTS.md](../AGENTS.md) and `make status`. The latter runs only read operations against the checkout and `Nyetokid/Havus` on GitHub. It needs `gh` for remote results. A failed lookup means **unknown**, not that there are no releases or tasks. Check `git status -sb` before switching branches. Do not use `git sync` as a status check: it switches branches and updates `main`.
+Start with [AGENTS.md](../AGENTS.md), the [development handoff](../STATUS.md) and `make status`. The command runs only read operations against the checkout and `Nyetokid/Havus` on GitHub. It needs `gh` for remote results. A failed lookup means **unknown**, not that there are no releases or tasks. Check `git status -sb` before switching branches. Do not use `git sync` as a status check: it switches branches and updates `main`.
 
 | Question | Check |
 |---|---|
@@ -11,7 +11,9 @@ Start with [AGENTS.md](../AGENTS.md) and `make status`. The latter runs only rea
 | What’s still in development? | Local changes, open PRs, [Unreleased](../CHANGELOG.md#unreleased), and any versioned section prepared but not yet published. Never infer a planned release number or date. |
 | What’s still open? | [Roadmap issues](https://github.com/Nyetokid/Havus/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap) plus their latest comments, [implemented behavior](architecture.md) and the [manual validation plan](ux-audit.md#validation-plan). An issue may cover both delivered and deferred work. |
 
-[PR #88](https://github.com/Nyetokid/Havus/pull/88) landed after 0.7.0. It is not a release. The `build/` directory is ignored; its archives, old draft reports, screenshots and test bundles can describe different commits. Run current tests rather than carrying a pass count or a historical benchmark into a new session.
+For a status-only request, compare the [recorded checkpoint](../STATUS.md#current-state) with the GitHub `main` SHA from `make status`. If both commits are available locally, `git log --oneline <checkpoint>..<github-main-sha>` shows subsequent merges. Otherwise consult GitHub or report the gap as unverified. Report local edits separately. Do not rerun completed QA or treat the historical UX audit as a backlog. Test totals and benchmarks apply only to the tested revision; ignored `build/` artifacts are not current evidence.
+
+When the work changes what the next session should do, [update the handoff](../STATUS.md#keeping-this-handoff-useful) alongside it. Record manual checks separately from automated coverage. Always run the [required checks](../CONTRIBUTING.md#checks-before-a-pr) before a PR.
 
 ## Repository settings
 
