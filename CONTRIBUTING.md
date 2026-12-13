@@ -1,6 +1,6 @@
 # Contributing to Havus
 
-This guide is for the source on `main`, not necessarily the [published app](https://github.com/Nyetokid/Havus/releases/latest). See [Unreleased](CHANGELOG.md#unreleased) for changes in development and [AGENTS.md](AGENTS.md) for the maintainer’s session workflow.
+Thanks for helping out! This guide covers setup, ground rules and the checks that matter most, because Havus is an app that **deletes files**.
 
 Issues and pull requests in English are preferred. Bahasa Indonesia is welcome too.
 
@@ -12,7 +12,6 @@ Requirements: an Apple silicon Mac running macOS 26 Tahoe or later, a native arm
 git clone https://github.com/Nyetokid/Havus.git
 cd Havus
 make setup    # checks the host and enables hooks; the secret scan needs gitleaks
-make status   # read-only local and GitHub status; needs gh for live data
 make build    # builds the app and verifies arm64-only and macOS 26.0 minimum
 make test     # runs the HavusCore unit tests
 make test-app # runs the app state tests in the Debug host
@@ -41,7 +40,7 @@ Packages/HavusCore/     Core logic: scanning, cleanup rules, PathGuard, removal 
 Config/                 Build settings (xcconfig)
 design/                 App icon source (SVG), rendered to PNGs by make icon
 docs/                   Architecture, stack decision, maintainer guide and historical UX audit
-scripts/                Session status, platform check, bootstrap, release tools, strings, icon and statistics
+scripts/                Platform check, bootstrap, release tools, strings, icon and statistics
 .githooks/              Pre-commit hook
 .github/                CI, release and website workflows, issue and PR templates
 ```
@@ -163,22 +162,9 @@ In Indonesian, “Hasil pindai tetap terlihat setelah kamu bersih-bersih” desc
 
 Read the whole section aloud. If every bullet starts with “Havus now…” or “Sekarang kamu bisa…”, drop the repeated lead-in. If a line just says something is faster or easier, say which wait or extra step went away.
 
-## Checks before a PR
-
-Run these from the repository root, in order. Avoid concurrent Xcode builds against the same build database.
-
-```sh
-make lint test test-app build
-./scripts/check-strings.sh
-./scripts/release-notes.sh > /dev/null
-git diff --check
-```
-
-The string check reads the Debug build and syncs a temporary copy. `make strings` instead updates the catalog in place. The release-notes command checks the newest **versioned** section, not the Unreleased draft. Neither command publishes anything. For UI changes test Indonesian and English at the minimum window size and check keyboard and VoiceOver behavior. Report manual checks separately from automated tests.
-
 ## Commits and pull requests
 
-- One working branch and one PR per focused change. Keep related follow-ups on that branch. PRs are squash-merged. See the [maintainer workflow](docs/maintainer.md#day-to-day-workflow).
+- One focused change per PR. PRs are squash-merged.
 - `main` is protected: changes land through pull requests, and CI (`Scan secret` and `Build & test`) must pass.
 - Fill in the PR template, and delete the checklist items that don't apply.
 - If users will notice the change, [write a changelog entry](#writing-the-changelog).

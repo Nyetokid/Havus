@@ -7,7 +7,7 @@
 PRODUCT_NAME = Havus
 PRODUCT_BUNDLE_IDENTIFIER = id.nyetok.havus
 // Local placeholders, not the published version. The release workflow passes the tag and run number
-// to scripts/build-release.sh. Check GitHub Releases or `make status` for the public version.
+// to scripts/build-release.sh. Check GitHub Releases for the public version.
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1
 
