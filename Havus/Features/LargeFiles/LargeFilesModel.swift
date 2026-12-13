@@ -48,8 +48,9 @@ final class LargeFilesModel {
     private(set) var appliedFilters: Filters?
     var topFile: LargeFile.ID?
     private(set) var phase: Phase = .idle
-    private(set) var files: [LargeFile] = []
-    var selection: Set<LargeFile.ID> = []
+    private(set) var results = LargeFileResults()
+    private(set) var selection: Set<LargeFile.ID> = []
+    private(set) var selectedSize: Int64 = 0
     private(set) var lastRemoval: RemovalSummary?
     /// Goes up after each move to the Trash that moved something, so Peta Disk can tell when its map is older.
     private(set) var removals = 0
@@ -67,23 +68,32 @@ final class LargeFilesModel {
         self.usesSpotlight = usesSpotlight
     }
 
+    var files: [LargeFile] { results.files }
+    var totalSize: Int64 { results.totalSize }
     var selectedFiles: [LargeFile] {
         let selected = selection
         return files.filter { selected.contains($0.id) }
     }
-    var selectedSize: Int64 {
-        let selected = selection
-        guard !selected.isEmpty else { return 0 }
-        return files.reduce(0) { selected.contains($1.id) ? $0 + $1.size : $0 }
+
+    /// Check only the selected rows, not the entire list. A changed file needs fresh consent.
+    private func replaceResults(_ next: LargeFileResults) {
+        var bytes: Int64 = 0
+        selection = selection.filter { id in
+            guard let file = next[id], file == results[id] else { return false }
+            bytes += file.size
+            return true
+        }
+        selectedSize = bytes
+        if let topFile, next[topFile] == nil { self.topFile = nil }
+        results = next
     }
-    var totalSize: Int64 { files.reduce(0) { $0 + $1.size } }
 
     /// Searches and removals use `list` from now on, and files it blocks go away right away.
     func setExclusions(_ list: ExclusionList) {
         guard list != exclusions else { return }
         exclusions = list
-        files.removeAll { list.blocks($0.url) }
-        selection.formIntersection(files.map(\.id))
+        let visible = files.filter { !list.blocks($0.url) }
+        if visible.count != files.count { replaceResults(LargeFileResults(visible)) }
     }
 
     func search() {
@@ -101,23 +111,19 @@ final class LargeFilesModel {
         let start = Date.now
 
         task = Task {
-            var found = await Background.run { finder.find(criteria, excluding: exclusions) }
+            var found = await Background.run { LargeFileResults(finder.find(criteria, excluding: exclusions)) }
             guard !Task.isCancelled else { return }
             // The list may have changed during the search.
             if self.exclusions != exclusions {
-                found.removeAll { self.exclusions.blocks($0.url) }
+                found = LargeFileResults(found.files.filter { !self.exclusions.blocks($0.url) })
             }
-            // Don't transfer consent to a changed file, or to a result hidden by the new filters.
-            let reviewed = Set(selectedFiles)
-            selection = Set(found.filter(reviewed.contains).map(\.id))
-            if let topFile, !found.contains(where: { $0.id == topFile }) { self.topFile = nil }
-            files = found
+            replaceResults(found)
             skippedMediaLibraries = skipped != nil
             lastRemoval = nil
             appliedFilters = requested
             phase = .results
             Log.scan.notice(
-                "Large files: \(found.count) of \(Log.megabytes(criteria.minimumSize), format: .fixed(precision: 0)) MB or more, in \(Date.now.timeIntervalSince(start), format: .fixed(precision: 1)) s. Media libraries left out: \(skipped != nil ? "yes" : "no", privacy: .public)"
+                "Large files: \(found.files.count) of \(Log.megabytes(criteria.minimumSize), format: .fixed(precision: 0)) MB or more, in \(Date.now.timeIntervalSince(start), format: .fixed(precision: 1)) s. Media libraries left out: \(skipped != nil ? "yes" : "no", privacy: .public)"
             )
         }
     }
@@ -145,12 +151,18 @@ final class LargeFilesModel {
     }
 
     func toggle(_ file: LargeFile) {
-        guard phase == .results else { return }
-        if selection.contains(file.id) {
-            selection.remove(file.id)
+        guard phase == .results, results[file.id] == file else { return }
+        if selection.remove(file.id) != nil {
+            selectedSize -= file.size
         } else {
             selection.insert(file.id)
+            selectedSize += file.size
         }
+    }
+
+    func clearSelection() {
+        selection.removeAll()
+        selectedSize = 0
     }
 
     func reveal(_ file: LargeFile) {
@@ -175,9 +187,8 @@ final class LargeFilesModel {
                     .remove(targets.map(\.url), method: .moveToTrash, allowedRoots: [home])
             }.value
             let removed = Set(report.removed)
-            files.removeAll { removed.contains($0.url) }
-            selection.subtract(removed)
             if !removed.isEmpty {
+                replaceResults(LargeFileResults(files.filter { !removed.contains($0.url) }))
                 removals += 1
             }
             let bytes = targets.filter { removed.contains($0.url) }.reduce(0) { $0 + $1.size }

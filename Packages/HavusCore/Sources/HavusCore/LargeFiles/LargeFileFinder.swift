@@ -46,7 +46,9 @@ public struct LargeFileFinder: Sendable {
 
     /// Blocking. Sorted from largest to smallest. Files that `exclusions` blocks are left out.
     public func find(_ criteria: Criteria, excluding exclusions: ExclusionList = ExclusionList()) -> [LargeFile] {
+        guard !Task.isCancelled else { return [] }
         var candidates = usesSpotlight ? spotlightCandidates(minimumSize: criteria.minimumSize) : []
+        guard !Task.isCancelled else { return [] }
         if candidates.isEmpty {
             if usesSpotlight {
                 Log.scan.notice("Spotlight found no large files, so the usual folders are scanned instead")
@@ -58,7 +60,7 @@ public struct LargeFileFinder: Sendable {
         var packageCache: [[String]: Bool] = [:]
         var files: [LargeFile] = []
         for candidate in candidates {
-            if Task.isCancelled { break }
+            if Task.isCancelled { return [] }
             // Before anything looks at the file: even reading its size would make macOS ask.
             if let skipped, skipped.contain(candidate.url) { continue }
             if let file = refine(candidate, criteria, homeComponents: homeComponents, packageCache: &packageCache),
@@ -103,20 +105,27 @@ public struct LargeFileFinder: Sendable {
 
     /// Files inside packages (Photos libraries, app bundles, …) must never be removed on their own.
     static func isInsidePackage(_ url: URL, homeComponents: [String], cache: inout [[String]: Bool]) -> Bool {
+        // Cache the verdict for the whole path, not just each folder's own package flag. Sibling files
+        // then need a single lookup, even several levels inside a library or an ordinary folder.
         var folder = url.deletingLastPathComponent()
-        while folder.pathComponents.count > homeComponents.count {
-            let key = folder.pathComponents
-            let isPackage: Bool
+        var key = folder.pathComponents
+        var visited: [[String]] = []
+        var insidePackage = false
+        while key.count > homeComponents.count {
             if let cached = cache[key] {
-                isPackage = cached
-            } else {
-                isPackage = (try? folder.resourceValues(forKeys: [.isPackageKey]).isPackage) == true
-                cache[key] = isPackage
+                insidePackage = cached
+                break
             }
-            if isPackage { return true }
+            visited.append(key)
+            if (try? folder.resourceValues(forKeys: [.isPackageKey]).isPackage) == true {
+                insidePackage = true
+                break
+            }
             folder.deleteLastPathComponent()
+            key.removeLast()
         }
-        return false
+        for path in visited { cache[path] = insidePackage }
+        return insidePackage
     }
 
     private func spotlightCandidates(minimumSize: Int64) -> [Candidate] {
@@ -126,10 +135,12 @@ public struct LargeFileFinder: Sendable {
         guard MDQueryExecute(query, CFOptionFlags(kMDQuerySynchronous.rawValue)) else { return [] }
         defer { MDQueryStop(query) }
 
+        guard !Task.isCancelled else { return [] }
         let count = MDQueryGetResultCount(query)
         var candidates: [Candidate] = []
         candidates.reserveCapacity(count)
         for index in 0..<count {
+            if Task.isCancelled { return [] }
             guard let raw = MDQueryGetResultAtIndex(query, index) else { continue }
             let item = Unmanaged<MDItem>.fromOpaque(raw).takeUnretainedValue()
             guard let path = MDItemCopyAttribute(item, kMDItemPath) as? String else { continue }
@@ -143,6 +154,7 @@ public struct LargeFileFinder: Sendable {
         let keys: Set<URLResourceKey> = [.isRegularFileKey, .totalFileAllocatedSizeKey, .fileAllocatedSizeKey]
         var candidates: [Candidate] = []
         for folderName in Self.fallbackFolders {
+            if Task.isCancelled { return [] }
             let folder = home.appending(path: folderName, directoryHint: .isDirectory)
             guard
                 let enumerator = FileManager.default.enumerator(
@@ -151,7 +163,7 @@ public struct LargeFileFinder: Sendable {
             else { continue }
 
             for case let url as URL in enumerator {
-                if Task.isCancelled { return candidates }
+                if Task.isCancelled { return [] }
                 if let skipped, skipped.contain(url) {
                     enumerator.skipDescendants()
                     continue
