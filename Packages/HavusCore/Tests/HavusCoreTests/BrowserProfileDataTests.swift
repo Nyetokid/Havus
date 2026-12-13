@@ -6,6 +6,7 @@ import Testing
 struct BrowserProfileDataTests {
     private let chrome = "Library/Application Support/Google/Chrome/Default"
     private let site = "IndexedDB/https_example.test_0.indexeddb.leveldb"
+    private let firefoxProfile = "Library/Application Support/Firefox/Profiles/test.default"
 
     @Test func profileDataIsIndependentOfCachesAndLimitedToKnownStores() throws {
         let home = try TemporaryHome()
@@ -87,6 +88,81 @@ struct BrowserProfileDataTests {
         #expect(
             scanner.moveResult(item, excluding: ExclusionList(), isRunning: { _ in false }, operation: operation)
                 == .changed)
+    }
+
+    @Test func emptyCookieWALStaysInFirefoxWhenMovingTheReviewedDatabase() throws {
+        let home = try TemporaryHome()
+        let scanner = BrowserCacheScanner(home: home.url)
+        try home.makeFile("\(firefoxProfile)/prefs.js")
+        let cookies = try home.makeFile("\(firefoxProfile)/cookies.sqlite")
+        let wal = try home.makeFile("\(firefoxProfile)/cookies.sqlite-wal", bytes: 0)
+        let result = scanner.scan(.firefox, hasFullDiskAccess: false, excluding: ExclusionList())
+        #expect(!result.hasSkippedData && !result.hasUnreadableLocations)
+        #expect(result.items.map(\.kind) == [.cookies])
+        let item = try #require(result.items.first)
+        let recorder = OperationRecorder()
+        let operation: FileRemover.Operation = { url, method in
+            #expect(method == .moveToTrash)
+            recorder.record(url)
+        }
+        #expect(
+            scanner.moveResult(item, excluding: ExclusionList(), isRunning: { _ in true }, operation: operation)
+                == .running)
+        #expect(
+            scanner.moveResult(
+                item, excluding: ExclusionList([cookies]), isRunning: { _ in false }, operation: operation) == .blocked)
+        #expect(
+            scanner.moveResult(item, excluding: ExclusionList(), isRunning: { _ in false }, operation: operation)
+                == .moved)
+        #expect(recorder.urls == [cookies])
+        #expect(FileManager.default.fileExists(atPath: wal.path))
+    }
+
+    @Test(arguments: ["grow", "replace", "remove", "shm", "journal", "hardlink", "symlink"])
+    func rechecksEmptyFirefoxCookieWAL(_ change: String) throws {
+        let home = try TemporaryHome()
+        let scanner = BrowserCacheScanner(home: home.url)
+        try home.makeFile("\(firefoxProfile)/prefs.js")
+        let path = "\(firefoxProfile)/cookies.sqlite"
+        try home.makeFile(path)
+        let wal = try home.makeFile(path + "-wal", bytes: 0)
+        let item = try #require(
+            scanner.scan(.firefox, hasFullDiskAccess: false, excluding: ExclusionList()).items.first)
+        let other = home.url.appending(path: "other")
+        switch change {
+        case "grow": try home.makeFile(path + "-wal", bytes: 1)
+        case "replace", "remove", "symlink":
+            try FileManager.default.moveItem(at: wal, to: other)
+            if change == "replace" { try home.makeFile(path + "-wal", bytes: 0) }
+            if change == "symlink" { try FileManager.default.createSymbolicLink(at: wal, withDestinationURL: other) }
+        case "hardlink": try FileManager.default.linkItem(at: wal, to: other)
+        default: try home.makeFile(path + "-" + change, bytes: 0)
+        }
+        let outcome = scanner.moveResult(item, excluding: ExclusionList(), isRunning: { _ in false }) { _, _ in
+            Issue.record("Moved cookies after a change to the WAL or its companions")
+        }
+        #expect(outcome == .changed)
+        let result = scanner.scan(.firefox, hasFullDiskAccess: false, excluding: ExclusionList())
+        if change == "remove" || change == "replace" {
+            #expect(result.items.map(\.kind) == [.cookies])
+        } else {
+            #expect(result.items.isEmpty && result.hasSkippedData)
+        }
+    }
+
+    @Test func emptyWALDoesNotQualifyOtherStores() throws {
+        let home = try TemporaryHome()
+        let scanner = BrowserCacheScanner(home: home.url)
+        try home.makeFile("\(firefoxProfile)/prefs.js")
+        try home.makeFile("\(chrome)/Preferences")
+        for path in ["\(firefoxProfile)/formhistory.sqlite", "\(chrome)/Cookies", "\(chrome)/History"] {
+            try home.makeFile(path)
+            try home.makeFile(path + "-wal", bytes: 0)
+        }
+        for browser in [WebBrowser.firefox, .chrome] {
+            let result = scanner.scan(browser, hasFullDiskAccess: false, excluding: ExclusionList())
+            #expect(result.items.isEmpty && result.hasSkippedData)
+        }
     }
 
     @Test(arguments: ["-wal", "-shm", "-journal"])

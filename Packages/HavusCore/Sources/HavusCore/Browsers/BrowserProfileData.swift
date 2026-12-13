@@ -10,6 +10,7 @@ enum BrowserProfileData {
         let size: Int64
         let identity: ReviewIdentity
         var tree: Int?
+        var emptyWAL: ReviewIdentity?
     }
 
     /// The caller checks the path through the profile directory for links on both passes.
@@ -29,7 +30,8 @@ enum BrowserProfileData {
         case .cookies:
             if browser == .firefox {
                 return try database(
-                    profile.appending(component: "cookies.sqlite", directoryHint: .notDirectory), exclusions)
+                    profile.appending(component: "cookies.sqlite", directoryHint: .notDirectory), exclusions,
+                    allowEmptyWAL: true)
             }
             // Never guess which copy is active during a profile migration.
             let legacy = profile.appending(component: "Cookies", directoryHint: .notDirectory)
@@ -64,22 +66,32 @@ enum BrowserProfileData {
         return info
     }
 
-    private static func database(_ url: URL, _ exclusions: ExclusionList) throws -> Snapshot? {
+    private static func database(_ url: URL, _ exclusions: ExclusionList, allowEmptyWAL: Bool = false) throws
+        -> Snapshot?
+    {
         guard !exclusions.blocks(url), let file = try metadata(url) else { return nil }
         guard file.st_nlink == 1, let identity = ReviewIdentity(url, regularOnly: true) else { throw Skip.unsafe }
-        // A WAL or rollback journal may contain committed changes. Never split the set or open SQLite.
-        for suffix in ["-wal", "-shm", "-journal"] {
-            let sidecar = URL(filePath: url.path + suffix, directoryHint: .notDirectory)
-            if let info = try metadata(sidecar) {
-                // TRUNCATE mode leaves an empty regular file after a successful commit.
-                guard suffix == "-journal", info.st_mode & S_IFMT == S_IFREG, info.st_size == 0 else {
-                    throw Skip.unsafe
-                }
-            }
+        // Firefox can leave a zero-byte cookie WAL after quitting. It has no frames. Leave it
+        // in place and compare its identity at confirmation, even if it is still empty.
+        let wal = URL(filePath: url.path + "-wal", directoryHint: .notDirectory)
+        var emptyWAL: ReviewIdentity?
+        if let info = try metadata(wal) {
+            guard allowEmptyWAL, info.st_nlink == 1, info.st_size == 0,
+                let current = ReviewIdentity(wal, regularOnly: true), current.length == 0,
+                current.device == identity.device
+            else { throw Skip.unsafe }
+            emptyWAL = current
+        }
+        guard try metadata(URL(filePath: url.path + "-shm", directoryHint: .notDirectory)) == nil else {
+            throw Skip.unsafe
+        }
+        if let journal = try metadata(URL(filePath: url.path + "-journal", directoryHint: .notDirectory)) {
+            // TRUNCATE mode can leave an empty rollback journal, but never accept both kinds.
+            guard emptyWAL == nil, journal.st_mode & S_IFMT == S_IFREG, journal.st_size == 0 else { throw Skip.unsafe }
         }
         let size = Int64(file.st_blocks) * 512
         guard size > 0, identity.length > 0 else { return nil }
-        return Snapshot(url: url, size: size, identity: identity)
+        return Snapshot(url: url, size: size, identity: identity, emptyWAL: emptyWAL)
     }
 
     /// Only offer the whole folder when every store belongs to a web origin. In particular, never

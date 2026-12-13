@@ -709,6 +709,7 @@ struct CleanupStateTests {
                 try home.file("\(root)/\(profile)/\(file)")
             }
         }
+        try home.file("\(root)/work.default/cookies.sqlite-wal", bytes: 0)
         let expected = home.url.appending(path: "\(root)/work.default/formhistory.sqlite")
         let model = BrowserPrivacyModel(
             scanner: BrowserCacheScanner(home: home.url), locate: { $0 == .firefox ? home.url : nil },
