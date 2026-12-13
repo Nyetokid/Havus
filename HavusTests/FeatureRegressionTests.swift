@@ -6,7 +6,9 @@ import os
 @testable import Havus
 
 extension CleanupStateTests {
-    @Test(arguments: [FileRemover.Method.moveToTrash, .deletePermanently], [false, true])
+    // Each case holds a worker until the main actor updates exclusions. Don't let parallel cases
+    // occupy the entire cooperative pool on small CI runners.
+    @Test(.serialized, arguments: [FileRemover.Method.moveToTrash, .deletePermanently], [false, true])
     func junkExclusionRevokesOnlyTheQueuedTarget(_ method: FileRemover.Method, removeExclusion: Bool) async throws {
         let home = try Fixture()
         let permanent = method == .deletePermanently
@@ -47,7 +49,7 @@ extension CleanupStateTests {
     }
 
     /// Hold the second attachment check or project clock read until Settings changes the exclusion list.
-    @Test(arguments: [SidebarItem.installers, .projects])
+    @Test(.serialized, arguments: [SidebarItem.installers, .projects])
     func exclusionDuringValidationStopsThePendingMove(_ page: SidebarItem) async throws {
         let home = try Fixture()
         let checks = OSAllocatedUnfairLock(initialState: 0)
