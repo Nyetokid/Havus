@@ -26,37 +26,36 @@ git config user.email  # debi@elysiumx.org
 On a new machine, set both before the first commit, run `make setup` and `git config fetch.prune true`, and add the `git sync` alias that the workflow below uses:
 
 ```sh
-git config alias.sync '!git switch main && git pull --ff-only --prune && git branch --format="%(refname:short) %(upstream:track)" | sed -n "s/ \[gone\]$//p" | xargs -r git branch -D'
+git config --local alias.sync '!test -z "$(git status --porcelain)" && git fetch --prune origin && git switch main && git merge --ff-only origin/main'
 ```
 
 GitHub signs the squash commits on `main`, so they show as **Verified**. To sign the commits on your branches too, use an SSH or GPG key registered on your account (`git config commit.gpgsign true`).
 
 ## Day-to-day workflow
 
-`main` only changes through pull requests, and every pull request is squash-merged. Keep yours to one commit: its message becomes the commit on `main`, so you write it once. See [Commit messages](../CONTRIBUTING.md#commit-messages).
+Use one working branch per focused change. Continue related work on it until the PR lands; do not create a new branch for each development stage. Local commits can be checkpoints. GitHub squash-merges the PR into one commit on `main`. See [Commit messages](../CONTRIBUTING.md#commit-messages).
+
+For maintainer requests to an agent, **commit** stops after the local commit. **Push** means the whole delivery flow below, including the PR, required checks, squash-merge and verified cleanup. **Commit + push** does both. Explicit requests to stop at a push or PR override that default. These are workflow conventions, not changes to what `git push` does.
 
 ```sh
 git sync
 git switch -c fix/short-description
-# ...work, then one commit...
-make lint test build
+# ...work and commit locally on this branch...
+make lint test test-app build
+branch=$(git branch --show-current)
+head=$(git rev-parse HEAD)
 git push -u origin HEAD
-gh pr create --fill
-gh pr merge --auto --squash --author-email debi@elysiumx.org
+# Reuse an existing open PR for this head, or create one using the template:
+gh pr create --base main --head "$branch"
+gh pr merge "$branch" --auto --squash --match-head-commit "$head" --author-email debi@elysiumx.org
 ```
 
-- `git sync` switches to an up-to-date `main` and deletes the local branches of merged pull requests.
-- `gh pr create --fill` takes the title and description from the commit.
-- `gh pr merge --auto` lets GitHub merge once `Scan secret` and `Build & test` pass, then delete the branch, so there's no need to wait. The `--author-email` flag keeps the squash commit on the project identity.
+- `git sync` fast-forwards `main` and prunes stale remote references. It does not delete local branches. Do not switch branches over uncommitted work.
+- Auto-merge is a request, not confirmation. Monitor `gh pr checks <number> --watch`, then verify `gh pr view <number> --json state,headRefOid,mergeCommit` reports `MERGED` with the expected head. GitHub deletes the remote branch after merging.
+- Run `git sync` again. Check the merge commit is on `main` and the local branch still points to the verified PR head. For a squash, compare the branch tree to the merge commit (`git diff --quiet <head> <merge>`). If they differ, investigate before deleting anything. Preserve unpublished work, branches in other worktrees and anything you cannot verify. Never delete a branch solely because its upstream is gone.
+- Delete the verified local work branch, then check `git status -sb` and `git branch -vv`. Aim for only `main` when there is no other work in progress. Do not create a tag or release unless explicitly requested.
 
-If a check fails, the pull request stays open. Fix the commit and push it again:
-
-```sh
-git commit --amend
-git push --force-with-lease
-```
-
-Force-push only to a pull request branch; the ruleset blocks it on `main`. When a pull request has more than one commit, such as a contributor's, write the squash commit yourself with `--subject "... (#N)"` and `--body`.
+If a check fails, inspect it and push a follow-up commit to the same branch. Recheck auto-merge for the new head. Never bypass the required checks. For a multi-commit PR, use `--subject "... (#N)"` and `--body` to describe the combined change.
 
 ## Releases (signed, not notarized yet)
 

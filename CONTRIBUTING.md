@@ -148,7 +148,7 @@ Read the whole section aloud. If every bullet starts with “Havus now…” or 
 
 ## Commits and pull requests
 
-- One focused change per PR. PRs are squash-merged.
+- One working branch and one PR per focused change. Keep related follow-ups on that branch. PRs are squash-merged. See the [maintainer workflow](docs/maintainer.md#day-to-day-workflow).
 - `main` is protected: changes land through pull requests, and CI (`Scan secret` and `Build & test`) must pass.
 - Fill in the PR template, and delete the checklist items that don't apply.
 - If users will notice the change, [write a changelog entry](#writing-the-changelog).
