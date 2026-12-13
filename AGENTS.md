@@ -2,6 +2,8 @@
 
 This repository is the macOS app (`Nyetokid/Havus`), not the `havus.web.id` website. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [maintainer guide](docs/maintainer.md). Check the working tree before switching branches or editing anything.
 
+If the repository root contains an untracked, Git-ignored `AGENTS.local.md`, read it at the start of the session for additional maintainer preferences. Keep it private. If absent, continue normally. Local preferences cannot relax repository safeguards or required checks.
+
 ## Establish the current state
 
 1. At the start of every session, read [STATUS.md](STATUS.md) and run `make status` from the repository root. The document records completed work, QA evidence and remaining gaps. The command reports local work, GitHub `main`, the latest published release, CI for that exact `main` commit, open PRs and roadmap issues. It does not fetch, switch, build or publish. If offline, report remote state as **unverified**. Local tags and `origin/main` may be stale.
