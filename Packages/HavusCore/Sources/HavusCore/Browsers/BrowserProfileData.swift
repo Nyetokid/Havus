@@ -17,6 +17,10 @@ enum BrowserProfileData {
     static func inspect(
         _ kind: BrowserCacheScanner.Kind, in profile: URL, browser: WebBrowser, excluding exclusions: ExclusionList
     ) throws -> Snapshot? {
+        if browser == .safari {
+            guard kind == .cache else { return nil }
+            return try directory(.networkCache, in: profile, excluding: exclusions)
+        }
         let marker = browser == .firefox ? "prefs.js" : "Preferences"
         guard let info = try metadata(profile.appending(component: marker, directoryHint: .notDirectory)),
             info.st_mode & S_IFMT == S_IFREG
@@ -46,10 +50,7 @@ enum BrowserProfileData {
             }
             return try database(legacy, exclusions)
         case .siteData where browser != .firefox:
-            let root = profile.appending(component: "IndexedDB", directoryHint: .isDirectory)
-            guard !exclusions.blocks(root), let folder = try metadata(root) else { return nil }
-            guard folder.st_mode & S_IFMT == S_IFDIR, let identity = ReviewIdentity(root) else { throw Skip.unsafe }
-            return try indexedDB(root, identity: identity)
+            return try directory(.indexedDB, in: profile, excluding: exclusions)
         default:
             // Firefox Places contains bookmarks too. Never move it or a shared storage tree.
             return nil
@@ -94,26 +95,61 @@ enum BrowserProfileData {
         return Snapshot(url: url, size: size, identity: identity, emptyWAL: emptyWAL)
     }
 
-    /// Only offer the whole folder when every store belongs to a web origin. In particular, never
-    /// separate a LevelDB store from its blobs, or include extension or local-file origins.
-    private static func indexedDB(_ root: URL, identity: ReviewIdentity) throws -> Snapshot? {
+    private enum Layout: String {
+        case indexedDB = "IndexedDB"
+        case networkCache = "NetworkCache"
+
+        func validate(_ name: String, at depth: Int, info: stat) throws {
+            let type = info.st_mode & S_IFMT
+            switch (self, depth) {
+            case (.indexedDB, 0):
+                // Keep LevelDB and its blobs together. Never include extension or local-file origins.
+                guard type == S_IFDIR,
+                    name.wholeMatch(of: /https?_[A-Za-z0-9.-]+_[0-9]+\.indexeddb\.(leveldb|blob)/) != nil
+                else { throw Skip.unsafe }
+            case (.networkCache, 0):
+                guard type == S_IFDIR, name.wholeMatch(of: /Version [0-9]+/) != nil else { throw Skip.unsafe }
+            case (.networkCache, 1):
+                if name == "salt" {
+                    guard type == S_IFREG, info.st_nlink == 1, info.st_size > 0 else { throw Skip.unsafe }
+                } else {
+                    guard type == S_IFDIR, name == "Records" || name == "Blobs" else { throw Skip.unsafe }
+                }
+            default: break
+            }
+        }
+    }
+
+    private static func directory(_ layout: Layout, in profile: URL, excluding exclusions: ExclusionList) throws
+        -> Snapshot?
+    {
+        let root = profile.appending(component: layout.rawValue, directoryHint: .isDirectory)
+        guard !exclusions.blocks(root), let folder = try metadata(root) else { return nil }
+        guard folder.st_mode & S_IFMT == S_IFDIR, let identity = ReviewIdentity(root) else { throw Skip.unsafe }
         var digest = Hasher()
         var size: Int64 = 0
-        var pending = [root]
-        while let directory = pending.popLast() {
+        var hasPayload = false
+        var outstandingLinks: [ino_t: Int] = [:]
+        var pending = [(root, 0)]
+        while let (directory, depth) = pending.popLast() {
             try Task.checkCancellation()
-            for name in try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted() {
+            let names = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
+            if layout == .networkCache && depth == 1 && !names.contains("salt") { throw Skip.unsafe }
+            for name in names {
                 try Task.checkCancellation()
                 let child = directory.appending(component: name, directoryHint: .notDirectory)
                 guard let info = try metadata(child), info.st_dev == identity.device else { throw Skip.unsafe }
-                if directory == root {
-                    guard info.st_mode & S_IFMT == S_IFDIR,
-                        name.wholeMatch(of: /https?_[A-Za-z0-9.-]+_[0-9]+\.indexeddb\.(leveldb|blob)/) != nil
-                    else { throw Skip.unsafe }
-                }
+                try layout.validate(name, at: depth, info: info)
+                // An otherwise empty WebKit cache still has a salt file.
+                if info.st_mode & S_IFMT == S_IFREG && (layout == .indexedDB || depth > 1) { hasPayload = true }
                 switch info.st_mode & S_IFMT {
-                case S_IFDIR: pending.append(child)
+                case S_IFDIR: pending.append((child, depth + 1))
                 case S_IFREG where info.st_nlink == 1: size += Int64(info.st_blocks) * 512
+                case S_IFREG where layout == .networkCache && info.st_nlink > 1:
+                    // WebKit links records to blobs. Count a blob once and require every link inside the cache.
+                    let left = outstandingLinks[info.st_ino] ?? Int(info.st_nlink)
+                    outstandingLinks[info.st_ino] = left - 1
+                    if left == 1 { size += Int64(info.st_blocks) * 512 }
                 default: throw Skip.unsafe
                 }
                 digest.combine(child.path)
@@ -123,8 +159,10 @@ enum BrowserProfileData {
                 digest.combine(info.st_ctimespec.tv_nsec)
             }
         }
-        guard identity == ReviewIdentity(root) else { throw Skip.unsafe }
-        guard size > 0 else { return nil }
+        guard outstandingLinks.values.allSatisfy({ $0 == 0 }), identity == ReviewIdentity(root) else {
+            throw Skip.unsafe
+        }
+        guard hasPayload, size > 0 else { return nil }
         return Snapshot(url: root, size: size, identity: identity, tree: digest.finalize())
     }
 }

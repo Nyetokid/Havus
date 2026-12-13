@@ -158,7 +158,7 @@ extension CleanupStateTests {
         try #require(data.count == 5 && browser.selection.isEmpty)
         #expect(Set(data.map(\.reviewTitle)).count == 5)
         for item in data { browser.toggle(item) }
-        browser.expandedGuides = [.chrome]
+        browser.expandedGuides = [.chrome, .safari]
         for language in ["id", "en"] {
             func check<V: View>(_ page: V) {
                 let host = NSHostingController(

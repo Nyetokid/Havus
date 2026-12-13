@@ -6,6 +6,7 @@ import Testing
 struct BrowserCacheScannerTests {
     private let chrome = "Library/Caches/Google/Chrome"
     private let safari = "Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari"
+    private let stores = "Library/Containers/com.apple.Safari/Data/Library/WebKit/WebsiteDataStore"
 
     @Test func onlyListsKnownCacheFolders() throws {
         let home = try TemporaryHome()
@@ -30,6 +31,76 @@ struct BrowserCacheScannerTests {
             #expect(result.items.map(\.url) == [file.deletingLastPathComponent()])
             #expect(result.items.first?.size == DirectorySize.allocatedSize(of: file))
         }
+    }
+
+    @Test func safariOffersOnlyTheNetworkCacheInsideIdentifiedStores() throws {
+        let home = try TemporaryHome()
+        let scanner = BrowserCacheScanner(home: home.url)
+        let id = UUID().uuidString.lowercased()
+        let store = "\(stores)/\(id)"
+        let version = "\(store)/NetworkCache/Version 18"
+        let salt = try home.makeFile("\(version)/salt")
+        let blob = try home.makeFile("\(version)/Blobs/content")
+        let records = try home.makeFolder("\(version)/Records/partition/Resource")
+        try FileManager.default.linkItem(at: blob, to: records.appending(path: "body"))
+        for path in ["Cookies/file", "CacheStorage/file", "IndexedDB/file", "History.db", "MediaCache/file"] {
+            try home.makeFile("\(store)/\(path)")
+        }
+        try home.makeFile("\(stores)/unknown/NetworkCache/Version 18/salt")
+        try home.makeFile("\(stores)/unknown/NetworkCache/Version 18/Records/content")
+        let blocked = scanner.scan(.safari, hasFullDiskAccess: false, excluding: ExclusionList())
+        #expect(blocked.items.isEmpty && blocked.hasUnreadableLocations)
+        let result = scanner.scan(.safari, hasFullDiskAccess: true, excluding: ExclusionList())
+        #expect(!result.hasUnreadableLocations && !result.hasSkippedData)
+        #expect(result.items.map(\.profile) == [id])
+        let item = try #require(result.items.first)
+        #expect(item.kind == .cache)
+        #expect(item.size == DirectorySize.allocatedSize(of: salt) + DirectorySize.allocatedSize(of: blob))
+        let excluded = ExclusionList([blob])
+        #expect(scanner.scan(.safari, hasFullDiskAccess: true, excluding: excluded).items.isEmpty)
+        let recorder = OperationRecorder()
+        let operation: FileRemover.Operation = { url, method in
+            #expect(method == .moveToTrash)
+            recorder.record(url)
+        }
+        #expect(!scanner.moveToTrash(item, excluding: excluded, isRunning: { _ in false }, operation: operation))
+        #expect(
+            !scanner.moveToTrash(item, excluding: ExclusionList(), isRunning: { $0 == .safari }, operation: operation))
+        #expect(scanner.moveToTrash(item, excluding: ExclusionList(), isRunning: { _ in false }, operation: operation))
+        #expect(recorder.urls == [home.url.appending(path: "\(store)/NetworkCache", directoryHint: .isDirectory)])
+    }
+
+    @Test func safariRejectsChangedMixedAndLinkedCachesIndependently() throws {
+        let home = try TemporaryHome()
+        let scanner = BrowserCacheScanner(home: home.url)
+        let version = "\(stores)/\(UUID())/NetworkCache/Version 17"
+        try home.makeFile("\(version)/salt")
+        try home.makeFile("\(version)/Records/entry")
+        let item = try #require(scanner.scan(.safari, hasFullDiskAccess: true, excluding: ExclusionList()).items.first)
+        try home.makeFile("\(version)/Records/entry", bytes: 8192)
+        let changed = scanner.moveResult(item, excluding: ExclusionList(), isRunning: { _ in false }) { _, _ in
+            Issue.record("Moved a changed Safari cache")
+        }
+        #expect(changed == .changed)
+        try home.makeFile("\(version)/Unexpected/file")
+        let outside = try home.makeFile("outside")
+        for link in [true, false] {
+            let other = "\(stores)/\(UUID())/NetworkCache/Version 18"
+            try home.makeFile("\(other)/salt")
+            let records = try home.makeFolder("\(other)/Records")
+            if link {
+                try FileManager.default.createSymbolicLink(
+                    at: records.appending(path: "entry"), withDestinationURL: outside)
+            } else {
+                try FileManager.default.linkItem(at: outside, to: records.appending(path: "entry"))
+            }
+        }
+        try home.makeFile("\(stores)/\(UUID())/NetworkCache/Version 18/Records/no-salt")
+        try home.makeFile("\(stores)/\(UUID())/NetworkCache/Version 18/salt")
+        try home.makeFile("\(safari)/WebKitCache/image")
+        let result = scanner.scan(.safari, hasFullDiskAccess: true, excluding: ExclusionList())
+        #expect(result.hasSkippedData && !result.hasUnreadableLocations)
+        #expect(result.items.map(\.profile) == [nil])
     }
 
     @Test func skipsProtectedAndUnreadableCaches() throws {

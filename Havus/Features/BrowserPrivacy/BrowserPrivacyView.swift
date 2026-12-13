@@ -172,7 +172,7 @@ struct BrowserPrivacyView: View {
             if row.browser == .safari || row.browser == .firefox {
                 Text(
                     row.browser == .safari
-                        ? "Di Safari, cuma cache yang bisa dipilih. Untuk data lain, pakai panduan di bawah."
+                        ? "Di Safari, cuma cache yang bisa dipilih. Cache tambahan ditandai dengan ID WebKit, bukan nama profil. Kalau ragu, ikuti panduan di bawah."
                         : "Di Firefox, riwayat kunjungan disimpan bareng penanda. Buat menghapus riwayat kunjungan atau data situs, ikuti panduan di bawah."
                 )
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -282,11 +282,15 @@ struct BrowserPrivacyView: View {
         .padding(.vertical, Design.Spacing.m)
     }
 
-    private func instructions(for browser: WebBrowser) -> Text {
+    @ViewBuilder
+    private func instructions(for browser: WebBrowser) -> some View {
         switch browser {
         case .safari:
             Text(
-                "Pilih Riwayat → Bersihkan Riwayat. Buat cookie dan data situs, buka Safari → Pengaturan → Privasi → Kelola Data Situs Web."
+                "Pilih Riwayat → Bersihkan Riwayat. Cek rentang waktu dan pilih profil kalau ada. Kalau Safari tersinkron lewat iCloud, riwayat juga terhapus di perangkat lain."
+            )
+            Text(
+                "Buka Safari → Pengaturan → Privasi → Kelola Data Situs Web. Pilih situs yang kamu mau, lalu klik Hapus. Cookie dan data situs di aplikasi lain juga bisa ikut berubah."
             )
         case .arc:
             Text(
@@ -304,6 +308,7 @@ extension BrowserCacheScanner.Item {
     var reviewTitle: String {
         let label: String =
             switch kind {
+            case .cache where browser == .safari && profile != nil: String(localized: "Cache WebKit")
             case .cache: String(localized: "Cache")
             case .history: String(localized: "Riwayat penelusuran dan unduhan")
             case .formHistory: String(localized: "Riwayat formulir dan pencarian")

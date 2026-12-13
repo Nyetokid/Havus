@@ -1271,6 +1271,16 @@
         }
       }
     },
+    "Buka Safari → Pengaturan → Privasi → Kelola Data Situs Web. Pilih situs yang kamu mau, lalu klik Hapus. Cookie dan data situs di aplikasi lain juga bisa ikut berubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Safari → Settings → Privacy → Manage Website Data. Select the sites you want, then click Remove. This can also affect cookies and site data in other apps."
+          }
+        }
+      }
+    },
     "Buka Tong Sampah" : {
       "localizations" : {
         "en" : {
@@ -1407,6 +1417,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SwiftUI Previews cache"
+          }
+        }
+      }
+    },
+    "Cache WebKit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebKit cache"
           }
         }
       }
@@ -1961,12 +1981,12 @@
         }
       }
     },
-    "Di Safari, cuma cache yang bisa dipilih. Untuk data lain, pakai panduan di bawah." : {
+    "Di Safari, cuma cache yang bisa dipilih. Cache tambahan ditandai dengan ID WebKit, bukan nama profil. Kalau ragu, ikuti panduan di bawah." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only the Safari cache is selectable. For other data, use the guide below."
+            "value" : "For Safari, you can select only caches. Additional caches show WebKit IDs, not profile names. If you’re unsure, use the guide below."
           }
         }
       }
@@ -4338,12 +4358,12 @@
         }
       }
     },
-    "Pilih Riwayat → Bersihkan Riwayat. Buat cookie dan data situs, buka Safari → Pengaturan → Privasi → Kelola Data Situs Web." : {
+    "Pilih Riwayat → Bersihkan Riwayat. Cek rentang waktu dan pilih profil kalau ada. Kalau Safari tersinkron lewat iCloud, riwayat juga terhapus di perangkat lain." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose History → Clear History. For cookies and site data, go to Safari → Settings → Privacy → Manage Website Data."
+            "value" : "Choose History → Clear History. Check the time range and choose a profile if available. If Safari syncs through iCloud, this also clears history on your other devices."
           }
         }
       }
