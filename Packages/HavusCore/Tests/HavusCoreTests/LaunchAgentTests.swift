@@ -298,7 +298,7 @@ struct LaunchdTests {
         #expect(commands.arguments.isEmpty)
     }
 
-    @Test func removingStopsTheJobOnlyOnceItsFileIsInTheTrash() throws {
+    @Test func removingStopsTheJobOnlyOnceItsFileIsInTheTrash() async throws {
         let home = try TemporaryHome()
         let folder = try home.makeFolder("Library/LaunchAgents")
         let job: [String: Any] = ["Label": "com.example.agent", "Program": "/usr/bin/true"]
@@ -307,18 +307,20 @@ struct LaunchdTests {
         let found = LaunchAgentCatalog(home: home.url).agents()
         let removable = try #require(found.first { $0.url.lastPathComponent == "com.example.agent.plist" })
         let excluded = try #require(found.first { $0.url.lastPathComponent == "com.example.excluded.plist" })
-        let trashed = OperationRecorder()
-        let remover = FileRemover(pathGuard: PathGuard(home: home.url, exclusions: ExclusionList([excludedFile]))) {
-            url, _ in trashed.record(url)
-        }
         let commands = CommandRecorder()
+        let guardian = PathGuard(home: home.url, exclusions: ExclusionList([excludedFile]))
+        await confirmation("Only the unprotected agent reaches the operation") { moved in
+            let remover = FileRemover(pathGuard: guardian) { url, method in
+                #expect(url == removable.url && method == .moveToTrash)
+                #expect(commands.arguments.isEmpty)
+                moved()
+            }
+            let report = launchd(commands).remove(removable, with: remover, allowedRoot: folder)
+            let refused = launchd(commands).remove(excluded, with: remover, allowedRoot: folder)
 
-        let report = launchd(commands).remove(removable, with: remover, allowedRoot: folder)
-        let refused = launchd(commands).remove(excluded, with: remover, allowedRoot: folder)
-
-        #expect(report.removed == [removable.url])
-        #expect(refused.failures.map(\.reason) == [.blocked(.excluded)])
-        #expect(trashed.urls == [removable.url])
+            #expect(report.removed == [removable.url])
+            #expect(refused.failures.map(\.reason) == [.blocked(.excluded)])
+        }
         #expect(commands.arguments == [["bootout", "gui/501/com.example.agent"]])
     }
 

@@ -81,18 +81,21 @@ struct ExclusionEnforcementTests {
         #expect(guardian.check(other, allowedRoots: [caches]) == .allowed)
     }
 
-    @Test func excludedItemsNeverReachTheFileSystem() throws {
+    @Test func excludedItemsNeverReachTheFileSystem() async throws {
         let home = try TemporaryHome()
         let caches = try home.makeFolder("Library/Caches")
         let keep = try home.makeFile("Library/Caches/com.example.keep/cache.db")
         let other = try home.makeFile("Library/Caches/com.example.other/cache.db")
-        let recorder = OperationRecorder()
         let guardian = PathGuard(home: home.url, exclusions: ExclusionList([keep]))
-        let remover = FileRemover(pathGuard: guardian) { url, _ in recorder.record(url) }
+        let report = await confirmation("Only the unprotected file reaches the operation") { moved in
+            let remover = FileRemover(pathGuard: guardian) { url, method in
+                #expect(url == other && method == .moveToTrash)
+                moved()
+            }
+            return remover.remove([keep, other], method: .moveToTrash, allowedRoots: [caches])
+        }
 
-        let report = remover.remove([keep, other], method: .moveToTrash, allowedRoots: [caches])
-
-        #expect(recorder.urls == [other])
+        #expect(report.removed == [other])
         #expect(report.failures.map(\.reason) == [.blocked(.excluded)])
     }
 
