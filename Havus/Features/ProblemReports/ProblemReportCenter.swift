@@ -147,7 +147,6 @@ final class ProblemReportCenter {
         [
             Bundle.main.versionAndBuild.map { "Havus \($0)" },
             MacInfo.osVersion,
-            MacInfo.isAppleSilicon ? "Apple silicon" : "Intel",
             FullDiskAccess.isGranted()
                 ? String(localized: "Akses Disk Penuh nyala") : String(localized: "Akses Disk Penuh mati"),
         ].compactMap(\.self).joined(separator: " · ")

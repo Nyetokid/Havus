@@ -41,9 +41,9 @@ Trade-offs: Havus runs only on macOS (which is the goal), and contributors need 
 |---|---|---|
 | Language | Swift 6, strict concurrency | Prevents data races during parallel scans |
 | UI | SwiftUI, plus AppKit where needed | `NavigationSplitView` and native controls |
-| State | Observation (`@Observable`) | Requires macOS 14 |
-| Minimum OS | macOS 14 Sonoma | Older Intel Macs stuck on Sonoma are still supported |
-| CPU architecture | Universal (arm64 + x86_64) | Verified with `lipo -archs` |
+| State | Observation (`@Observable`) | Native SwiftUI observation |
+| Minimum OS | macOS 26.0 Tahoe | Applies to every build after 0.7.0, including HavusCore |
+| CPU architecture | Apple silicon only (`arm64`) | 0.7.0 is the last universal release. Verify the app with `scripts/check-platform.sh` |
 | Core module | Local Swift package `HavusCore` | Testable without the UI |
 | Tests | Swift Testing | `swift test`, or ⌘U in Xcode |
 | Formatting | `swift-format` from the toolchain | Nothing extra to install |
@@ -88,8 +88,8 @@ The upgrade path: Apple Developer Program → Developer ID certificate → notar
 
 ## CI
 
-- `macos-latest` currently points to macOS 26 (arm64). The macOS 14 image is deprecated.
-- The project uses the Xcode 16+ project format and `swift-tools-version: 6.0`, so it builds with the runner's default Xcode. Local development uses Xcode 27.
+- CI and packaging use `macos-26` on Apple silicon. Check the host, then verify the built app has only an arm64 slice and both Info.plist and Mach-O specify macOS 26.0.
+- The project uses the Xcode 16+ project format and `swift-tools-version: 6.2`. Use Xcode 26 or later.
 
 ## Similar projects
 

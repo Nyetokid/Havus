@@ -6,12 +6,13 @@ Issues and pull requests in English are preferred. Bahasa Indonesia is welcome t
 
 ## Setup
 
-Requirements: Xcode 26+ (Swift 6.2+), which runs on macOS 15.6 or later. Havus itself supports macOS 14+. Optional but recommended: `gitleaks` (`brew install gitleaks`).
+Requirements: an Apple silicon Mac running macOS 26 Tahoe or later, a native arm64 terminal and Xcode 26+ (Swift 6.2+). These are the supported development and test platforms for builds after 0.7.0. Optional but recommended: `gitleaks` (`brew install gitleaks`).
 
 ```sh
 git clone https://github.com/Nyetokid/Havus.git
 cd Havus
 make setup   # installs git hooks: blocks sensitive files and scans for secrets before each commit
+make build   # builds the app and verifies arm64-only and macOS 26.0 minimum
 make test    # runs the HavusCore unit tests
 make test-app # runs the app state tests in the Debug host
 make run     # builds and launches the app (or open Havus.xcodeproj and press ⌘R)

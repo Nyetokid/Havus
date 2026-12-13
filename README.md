@@ -41,7 +41,9 @@ Overview and the sidebar use the same groups. **Scan Junk** checks System Junk a
 
 ## Requirements
 
-macOS 14 Sonoma or later, on Apple silicon or Intel.
+**Starting with the next release after 0.7.0, Havus requires macOS 26 Tahoe or later and a Mac with Apple silicon (arm64).** Both requirements apply, even if an Intel Mac can run Tahoe.
+
+[Havus 0.7.0](../../releases/tag/v0.7.0) is the last universal build for Intel Macs and for Apple silicon Macs running macOS 14 Sonoma or 15 Sequoia. If your Mac doesn’t meet the new requirements, keep that version instead of installing a newer one. Only the latest release receives [security fixes](SECURITY.md).
 
 ## Language
 
@@ -70,7 +72,7 @@ Havus can't install updates by itself yet, but it tells you when there's a new v
 
 ### Build from source
 
-Requires Xcode 26 or later.
+Requires Xcode 26 or later on an Apple silicon Mac running macOS 26 or later.
 
 ```sh
 git clone https://github.com/Nyetokid/Havus.git
@@ -118,6 +120,8 @@ Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General P
 ---
 
 ## Bahasa Indonesia
+
+**Mulai rilis berikutnya setelah 0.7.0, Havus membutuhkan macOS 26 Tahoe atau lebih baru dan Mac dengan Apple silicon (arm64).** Keduanya wajib. Kalau Mac kamu memakai Intel atau masih menjalankan macOS 14 Sonoma atau 15 Sequoia, gunakan [Havus 0.7.0](../../releases/tag/v0.7.0), versi universal terakhir. Hanya rilis terbaru yang menerima [perbaikan keamanan](SECURITY.md).
 
 **Havus** (plesetan dari kata *hapus*) adalah pembersih Mac yang ringan, open source, dan nggak kepo. Havus bantu kamu bersihin cache, log, sisa build developer, aplikasi beserta file sisanya, nemuin file gede yang jarang dibuka, nunjukin folder mana yang paling makan tempat, sampai matiin program yang jalan otomatis. Semuanya jalan lokal di Mac kamu, tanpa akun dan iklan, dan file kamu nggak pernah keluar dari Mac kamu. Semua yang dihapus masuk Tong Sampah dulu, jadi masih bisa dibalikin. Ada file atau folder yang nggak boleh dibersihkan? Masukin ke **Pengaturan → Pengecualian**, atau klik kanan item di hasil pindai. Peta Disk tetap bisa menghitung dan menyimpan nama serta ukuran item tersebut.
 

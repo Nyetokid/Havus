@@ -60,7 +60,7 @@ Force-push only to a pull request branch; the ruleset blocks it on `main`. When 
 
 ## Releases (signed, not notarized yet)
 
-1. Make sure `main` is green in CI.
+1. Make sure `main` is green in CI. All releases after 0.7.0 require Apple silicon and macOS 26 Tahoe or later. Before publishing the first such release, check both languages on the separate havus.web.id download, update and changelog pages. Put the requirements before the download link and point unsupported Macs to [0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0). Existing clients may still announce a newer version: the old check does not send CPU architecture, and manual checks may send no OS version either. Do not treat a notification as proof of compatibility.
 2. In a pull request, [edit the notes for readers](#editing-release-notes), then rename "Unreleased" in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`. Start a new empty "Unreleased" section above it. At the bottom, point the `[Unreleased]` link at the new tag and add a compare link for the new version. CI checks that the section and its compare link are there. Preview the draft with `scripts/release-notes.sh`.
 3. Once it's merged, create and push a version tag on `main`:
 
@@ -70,8 +70,8 @@ Force-push only to a pull request branch; the ruleset blocks it on `main`. When 
    git push origin vX.Y.Z
    ```
 
-4. The **Release** workflow runs in the `release` environment. It takes the version's section from `CHANGELOG.md` for the notes, imports the [release certificate](#release-signing-certificate), builds a universal app signed with it, and creates a **draft release** with `Havus-X.Y.Z.zip`, `Havus-X.Y.Z.zip.sha256` and `Havus.app.dSYM.zip`, the debug symbols for [reading crash reports](#reading-a-crash-report). It stops if the changelog section, its compare link or the certificate is missing, or if the app doesn't match the certificate.
-5. Review the draft. Before **Full Changelog**, add the update steps, known limitations and `## Bahasa Indonesia`. Preview both languages before publishing. havus.web.id shows the Indonesian section on its own, separate from the English notes.
+4. The **Release** workflow runs in the `release` environment. It takes the version's section from `CHANGELOG.md` for the notes, imports the [release certificate](#release-signing-certificate), builds an arm64-only app signed with it, verifies the minimum macOS version in Info.plist and Mach-O with `scripts/check-platform.sh`, and creates a **draft release** with `Havus-X.Y.Z.zip`, `Havus-X.Y.Z.zip.sha256` and `Havus.app.dSYM.zip`, the debug symbols for [reading crash reports](#reading-a-crash-report). It stops if the changelog section, its compare link or the certificate is missing, or if the app doesn't match the certificate.
+5. Review the draft. State the macOS 26+ and Apple silicon requirements at the top of both languages. Before **Full Changelog**, add the update steps, known limitations and `## Bahasa Indonesia`. Preview both languages before publishing. havus.web.id shows the Indonesian section on its own, separate from the English notes.
 
 If the workflow stops before the draft, fix the cause. A fix in the repository, such as a missing changelog section, needs a new tag: delete the old one with `git push --delete origin vX.Y.Z` and `git tag -d vX.Y.Z`, then tag the fixed `main` again. Otherwise, re-run the workflow.
 

@@ -4,6 +4,8 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+**Compatibility:** This release requires **macOS 26 Tahoe or later on Apple silicon**. If you have an Intel Mac or run macOS 14 or 15, stay on [Havus 0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0), the last universal build.
+
 ### Added
 - The **Go** menu opens any tool with the sidebar hidden. Press ⌘[ to go back, ⌘] to go forward or ⌘1 to return to Overview.
 - Open **Disk Map → Insights** to see how much space your downloads, apps, developer tools and other folders use. Expand a category to see what’s included. The estimate outside the map isn’t a cleanup target.

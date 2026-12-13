@@ -152,10 +152,8 @@ struct MacInfoTests {
         #expect(MacInfo.osVersion.hasSuffix(")"))
     }
 
-    @Test func knowsAppleSilicon() {
-        // Under Rosetta, an Intel build runs on Apple silicon too, so only the native case is certain.
-        #if arch(arm64)
-            #expect(MacInfo.isAppleSilicon)
-        #endif
+    @Test func runsOnSupportedMac() {
+        #expect(ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26)
+        #expect(MacInfo.isAppleSilicon)
     }
 }

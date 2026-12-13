@@ -2,6 +2,11 @@ import HavusCore
 import SwiftUI
 import os
 
+// Guard the app target, not the package intermediates Xcode may build for a generic Mac destination.
+#if !arch(arm64)
+    #error("Havus requires Apple silicon (arm64).")
+#endif
+
 @main
 struct HavusApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -64,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The first line of each session in the log, with what a problem report would ask for.
     func applicationDidFinishLaunching(_ notification: Notification) {
         Log.app.notice(
-            "Havus \(Bundle.main.versionAndBuild ?? "?", privacy: .public) started on \(MacInfo.osVersion, privacy: .public), \(MacInfo.isAppleSilicon ? "Apple silicon" : "Intel", privacy: .public), Full Disk Access \(FullDiskAccess.isGranted() ? "on" : "off", privacy: .public)"
+            "Havus \(Bundle.main.versionAndBuild ?? "?", privacy: .public) started on \(MacInfo.osVersion, privacy: .public), Apple silicon (arm64), Full Disk Access \(FullDiskAccess.isGranted() ? "on" : "off", privacy: .public)"
         )
     }
 

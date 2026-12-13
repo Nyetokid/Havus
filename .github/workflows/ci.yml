@@ -43,7 +43,7 @@ jobs:
 
   build-test:
     name: Build & test
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,8 +55,9 @@ jobs:
       - name: Check the newest changelog section
         run: ./scripts/release-notes.sh > /dev/null
 
-      - name: Toolchain versions
+      - name: Verify Apple silicon host and toolchain
         run: |
+          ./scripts/check-platform.sh
           xcodebuild -version
           swift --version
 
@@ -72,10 +73,13 @@ jobs:
             -project Havus.xcodeproj \
             -scheme Havus \
             -configuration Debug \
-            -destination 'platform=macOS' \
+            -destination 'platform=macOS,arch=arm64' \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             -quiet
+
+      - name: Verify arm64-only app and minimum macOS version
+        run: ./scripts/check-platform.sh build/DerivedData/Build/Products/Debug/Havus.app
 
       # Uses the strings the compiler found during the build above.
       - name: Check that every UI string has English
