@@ -4,31 +4,37 @@ import Testing
 @testable import HavusCore
 
 struct FileRemoverTests {
-    @Test func blockedURLsNeverReachTheFileSystem() throws {
+    @Test func blockedURLsNeverReachTheFileSystem() async throws {
         let home = try TemporaryHome()
         let caches = try home.makeFolder("Library/Caches")
         let inside = try home.makeFile("Library/Caches/com.example.app/cache.db")
         let outside = try home.makeFile("Documents/important.txt")
-        let recorder = OperationRecorder()
-        let remover = FileRemover(pathGuard: PathGuard(home: home.url)) { url, _ in recorder.record(url) }
+        let report = await confirmation("Only the file inside the cache reaches the operation") { moved in
+            let remover = FileRemover(pathGuard: PathGuard(home: home.url)) { url, method in
+                #expect(url == inside && method == .moveToTrash)
+                moved()
+            }
+            return remover.remove([inside, outside], method: .moveToTrash, allowedRoots: [caches])
+        }
 
-        let report = remover.remove([inside, outside], method: .moveToTrash, allowedRoots: [caches])
-
-        #expect(recorder.urls == [inside])
         #expect(report.removed == [inside])
         #expect(report.failures.map(\.reason) == [.blocked(.outsideAllowedRoots)])
     }
 
-    @Test func passesTheRequestedMethodThrough() throws {
+    @Test func passesTheRequestedMethodThrough() async throws {
         let home = try TemporaryHome()
         let trash = try home.makeFolder(".Trash")
         let file = try home.makeFile(".Trash/old.zip")
-        let methods = MethodRecorder()
-        let remover = FileRemover(pathGuard: PathGuard(home: home.url)) { _, method in methods.record(method) }
+        let report = await confirmation("The reviewed file is passed for permanent deletion once") { deleted in
+            let remover = FileRemover(pathGuard: PathGuard(home: home.url)) { url, method in
+                #expect(url == file && method == .deletePermanently)
+                deleted()
+            }
+            return remover.remove([file], method: .deletePermanently, allowedRoots: [trash])
+        }
 
-        _ = remover.remove([file], method: .deletePermanently, allowedRoots: [trash])
-
-        #expect(methods.values == [.deletePermanently])
+        #expect(report.removed == [file])
+        #expect(report.failures.isEmpty)
     }
 
     @Test func deletesPermanentlyWithTheDefaultOperation() throws {
@@ -52,22 +58,5 @@ struct FileRemoverTests {
 
         #expect(report.removed.isEmpty)
         #expect(report.failures.map(\.reason) == [.notFound])
-    }
-}
-
-private final class MethodRecorder: @unchecked Sendable {
-    private let lock = NSLock()
-    private var storage: [FileRemover.Method] = []
-
-    var values: [FileRemover.Method] {
-        lock.lock()
-        defer { lock.unlock() }
-        return storage
-    }
-
-    func record(_ method: FileRemover.Method) {
-        lock.lock()
-        storage.append(method)
-        lock.unlock()
     }
 }
