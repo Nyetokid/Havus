@@ -66,6 +66,10 @@ struct StartupItemsView: View {
     private var content: some View {
         if !model.hasLoaded {
             ScanProgress(symbol: SidebarItem.startupItems.symbol, title: Text("Lagi ngecek yang jalan otomatis…"))
+        } else if model.agents.isEmpty, let file = model.lastRemoval {
+            EmptyState(
+                symbol: "checkmark.seal", title: Text("Beres!"),
+                message: Text("\(file) udah dipindah ke Tong Sampah."))
         } else if model.agents.isEmpty {
             EmptyState(
                 symbol: "checkmark.seal", title: Text("Nggak ada launch agent"),
@@ -101,6 +105,7 @@ struct StartupItemsView: View {
                     actions(for: agent)
                 }
                 .contextMenu { actions(for: agent) }
+                .id(agent.id)
             }
             Text(
                 "Mending dimatiin aja. Banyak aplikasi bikin lagi agent-nya kalau file-nya dihapus, sedangkan agent yang dimatiin biasanya tetap mati. Biar beres, hapus aplikasinya lewat **Hapus Aplikasi**."
@@ -110,6 +115,7 @@ struct StartupItemsView: View {
             .frame(maxWidth: Design.paragraphWidth, alignment: .leading)
             .padding(.top, Design.Spacing.l)
         }
+        .scrollPosition(id: $model.topRow, anchor: .top)
     }
 
     /// In the row's menu and in its right-click menu.
@@ -192,12 +198,13 @@ private struct StartupItemRow<Actions: View>: View {
             VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                 HStack(spacing: Design.Spacing.s) {
                     Text(verbatim: agent.name)
+                        .font(Design.Typography.rowTitle)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     tag
                 }
                 details
-                    .font(.caption)
+                    .font(Design.Typography.rowDetail)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -222,13 +229,14 @@ private struct StartupItemRow<Actions: View>: View {
                 actions
             } label: {
                 Image(systemName: "ellipsis.circle")
+                    .frame(width: Design.Column.checkbox, height: Design.Column.checkbox)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel(Text("Pilihan lain buat \(agent.name)"))
         }
-        .padding(.vertical, Design.Spacing.s)
+        .frame(minHeight: Design.Row.standard)
     }
 
     @ViewBuilder

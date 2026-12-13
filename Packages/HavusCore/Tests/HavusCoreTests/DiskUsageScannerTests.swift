@@ -46,6 +46,39 @@ struct DiskUsageScannerTests {
         #expect(scanned.bytes == small.bytes)
     }
 
+    @Test func rescanRestoresNestedSmallFoldersUsingFreshSizes() throws {
+        let home = try TemporaryHome()
+        try home.makeFolder("first/nested")
+        let scanner = DiskUsageScanner()
+        // Take the same URLs as a real breadcrumb: FileManager can list /var as /private/var.
+        let first = try #require(scanner.scan(home.url).children?.first)
+        let nested = try #require(scanner.scan(first.url).children?.first)
+        let file = try home.makeFile("first/nested/new")
+        let previous = [home.url, first.id, nested.id]
+        let path = scanner.restoredPath(in: scanner.scan(home.url), following: previous)
+        #expect(path.map(\.url) == previous)
+        #expect(path.last?.children?.map(\.name) == [file.lastPathComponent])
+        #expect(path.last?.bytes == DirectorySize.allocatedSize(of: file))
+    }
+
+    @Test func rescanStopsAtParentInsteadOfFollowingReplacedFolder() throws {
+        let home = try TemporaryHome()
+        try home.makeFolder("parent/child")
+        let scanner = DiskUsageScanner(detailThreshold: 0)
+        let parent = try #require(scanner.scan(home.url).children?.first)
+        let link = try #require(parent.children?.first?.id)
+        let other = home.url.appending(path: "other", directoryHint: .isDirectory)
+        try FileManager.default.moveItem(at: link, to: other)
+        try FileManager.default.createSymbolicLink(
+            at: parent.url.appending(path: "child", directoryHint: .notDirectory), withDestinationURL: other)
+        let root = scanner.scan(home.url)
+        for child in [link, parent.url.appending(path: "gone")] {
+            let path = scanner.restoredPath(in: root, following: [home.url, parent.id, child])
+            #expect(path.map(\.url) == [home.url, parent.id])
+        }
+        #expect(scanner.restoredPath(in: root, following: [other]).map(\.url) == [home.url])
+    }
+
     @Test func foldsTheRestIntoOtherItems() throws {
         let home = try TemporaryHome()
         for (index, size) in [50_000, 40_000, 30_000, 20_000, 10_000].enumerated() {

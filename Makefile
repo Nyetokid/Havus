@@ -5,11 +5,11 @@ SCHEME     := Havus
 DERIVED    := build/DerivedData
 APP        := $(DERIVED)/Build/Products/Debug/Havus.app
 CORE       := Packages/HavusCore
-SWIFT_SRC  := Havus $(CORE)/Sources $(CORE)/Tests $(CORE)/Package.swift scripts/render-icon.swift \
+SWIFT_SRC  := Havus HavusTests $(CORE)/Sources $(CORE)/Tests $(CORE)/Package.swift scripts/render-icon.swift \
               scripts/check-strings.swift
 
 .DEFAULT_GOAL := help
-.PHONY: help setup open build run test strings lint format scan icon release clean
+.PHONY: help setup open build run test test-app strings lint format scan icon release clean
 
 help: ## List available commands
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-8s %s\n", $$1, $$2}'
@@ -29,6 +29,12 @@ run: build ## Build and launch the app
 
 test: ## Run the HavusCore unit tests
 	swift test --package-path $(CORE)
+
+# An ad-hoc signed test host needs to load XCTest's bundle. Keep it separate from the normal hardened builds.
+test-app: ## Run the app state tests in the Debug host
+	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
+		-destination 'platform=macOS' -derivedDataPath build/AppTests -only-testing:HavusTests \
+		ENABLE_HARDENED_RUNTIME=NO -quiet
 
 strings: build ## Add new UI strings to the string catalog and check that each has English
 	./scripts/check-strings.sh --write

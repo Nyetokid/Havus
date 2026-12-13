@@ -20,6 +20,8 @@ final class UninstallerModel {
     private(set) var isLoadingApps = false
     private(set) var sizes: [InstalledApp.ID: Int64] = [:]
     var searchText = ""
+    var topApp: InstalledApp.ID?
+    var topComponent: URL?
 
     private(set) var selectedAppID: InstalledApp.ID?
     private(set) var leftovers: [Leftover] = []
@@ -137,8 +139,10 @@ final class UninstallerModel {
     }
 
     func select(_ id: InstalledApp.ID?) {
+        guard !isRemoving else { return }
         leftoverTask?.cancel()
         selectedAppID = id
+        topComponent = nil
         leftovers = []
         leftoverSelection = []
         isSelectedAppExcluded = selectedApp.map { self.exclusions.blocks($0.url) } ?? false
@@ -246,12 +250,16 @@ final class UninstallerModel {
             }
             if removedApp {
                 apps.removeAll { $0.id == app.id }
+                selectedAppID = nil
+                leftovers = []
+            } else {
+                // A reset or a failed uninstall leaves the app here. Keep its remaining files in view.
+                leftovers.removeAll { removedLeftoverURLs.contains($0.url) }
+                includesApp = false
             }
             if removedApp || !removedLeftoverURLs.isEmpty {
                 removals += 1
             }
-            selectedAppID = nil
-            leftovers = []
             leftoverSelection = []
             isRemoving = false
             outcome = UninstallOutcome(

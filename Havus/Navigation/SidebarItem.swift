@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
-    case overview, systemJunk, developerJunk, uninstaller, largeFiles, diskUsage, startupItems
+    case overview, systemJunk, developerJunk, browserPrivacy, uninstaller, largeFiles, diskUsage, startupItems
     /// Not a row in the list: the card at the foot of the sidebar opens it.
     case about
 
@@ -12,6 +12,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .overview: "Ringkasan"
         case .systemJunk: "Sampah Sistem"
         case .developerJunk: "Sampah Developer"
+        case .browserPrivacy: "Privasi Browser"
         case .uninstaller: "Hapus Aplikasi"
         case .largeFiles: "File Gede & Lama"
         case .diskUsage: "Peta Disk"
@@ -26,6 +27,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .overview: "Kondisi Mac kamu sekarang"
         case .systemJunk: "Cache, log, dan sisa file yang aman dibuang"
         case .developerJunk: "Sisa build dan cache tool ngoding yang bisa dibikin ulang"
+        case .browserPrivacy: "Cache per profil dan panduan hapus data penelusuran"
         case .uninstaller: "Buang aplikasi sekalian sama file sisanya"
         case .largeFiles: "File yang makan tempat tapi jarang kamu buka"
         case .diskUsage: "Folder mana yang paling makan tempat"
@@ -39,6 +41,7 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable {
         case .overview: "gauge.with.dots.needle.33percent"
         case .systemJunk: "sparkles"
         case .developerJunk: "hammer"
+        case .browserPrivacy: "globe"
         case .uninstaller: "xmark.app"
         case .largeFiles: "doc.text.magnifyingglass"
         case .diskUsage: "chart.pie"

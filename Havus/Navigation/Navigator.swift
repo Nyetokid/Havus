@@ -5,4 +5,6 @@ import Observation
 @Observable
 final class Navigator {
     var selection: SidebarItem = .overview
+    var overviewAnchor: SidebarItem?
+    var expandedJunk: SidebarItem?
 }

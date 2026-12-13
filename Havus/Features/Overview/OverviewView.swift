@@ -1,10 +1,10 @@
 import HavusCore
 import SwiftUI
 
-/// The models of the other pages, so Ringkasan can show where each one stands.
 struct OverviewTools {
     let systemJunk: JunkCleanerModel
     let developerJunk: JunkCleanerModel
+    let browserPrivacy: BrowserPrivacyModel
     let uninstaller: UninstallerModel
     let largeFiles: LargeFilesModel
     let diskUsage: DiskUsageModel
@@ -15,30 +15,48 @@ struct OverviewView: View {
     let tools: OverviewTools
     let open: (SidebarItem) -> Void
     @State private var disk: DiskSpace?
+    @Environment(Navigator.self) private var navigator
 
     var body: some View {
+        @Bindable var navigator = navigator
         ScrollView {
             VStack(alignment: .leading, spacing: Design.Spacing.l) {
                 UpdateBanner()
-                if let disk {
-                    DiskHero(disk: disk, systemJunk: tools.systemJunk, developerJunk: tools.developerJunk) {
-                        open(.diskUsage)
-                    }
-                }
+                DiskHero(disk: disk, system: tools.systemJunk, developer: tools.developerJunk) { open(.diskUsage) }
+                    .id(SidebarItem.overview)
                 FullDiskAccessBanner()
-                // Always 3×2, so the six tools stay balanced at any window width.
-                Grid(horizontalSpacing: Design.Spacing.m, verticalSpacing: Design.Spacing.m) {
-                    GridRow {
-                        tile(.systemJunk)
-                        tile(.developerJunk)
-                        tile(.uninstaller)
+                VStack(alignment: .leading, spacing: Design.Spacing.s) {
+                    Text("Bersihin").font(.headline)
+                    VStack(spacing: 0) {
+                        junkRow(.systemJunk, tools.systemJunk)
+                        Divider()
+                        junkRow(.developerJunk, tools.developerJunk)
+                        Divider()
+                        cleaner(.browserPrivacy, caption: browserCaption, status: browserStatus)
                     }
-                    GridRow {
-                        tile(.largeFiles)
-                        tile(.diskUsage)
-                        tile(.startupItems)
+                    .card(padding: 0)
+                }
+                .id(SidebarItem.systemJunk)
+                VStack(alignment: .leading, spacing: Design.Spacing.s) {
+                    Text("Kelola").font(.headline)
+                    Grid(horizontalSpacing: Design.Spacing.m, verticalSpacing: Design.Spacing.m) {
+                        GridRow {
+                            management(.largeFiles, status: filesStatus)
+                            management(.diskUsage, status: diskStatus)
+                        }
+                        GridRow {
+                            management(
+                                .uninstaller,
+                                status: tools.uninstaller.apps.isEmpty
+                                    ? nil : Text("\(tools.uninstaller.apps.count) aplikasi"))
+                            management(
+                                .startupItems,
+                                status: tools.startupItems.hasLoaded
+                                    ? Text("\(tools.startupItems.agents.count) launch agent") : nil)
+                        }
                     }
                 }
+                .id(SidebarItem.uninstaller)
                 Label(
                     "Semua proses jalan di Mac kamu, dan file kamu nggak pernah dikirim ke mana pun.",
                     systemImage: "lock"
@@ -46,276 +64,295 @@ struct OverviewView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             }
+            .scrollTargetLayout()
             .padding(Design.pageMargin)
             .frame(maxWidth: Design.readableWidth, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollPosition(id: $navigator.overviewAnchor)
         .task { disk = try? DiskSpace.startupDisk() }
     }
 
-    private func tile(_ item: SidebarItem) -> some View {
-        ToolTile(item: item, status: status(of: item)) { open(item) }
+    private var expanded: SidebarItem? {
+        get { navigator.expandedJunk }
+        nonmutating set { navigator.expandedJunk = newValue }
     }
 
-    /// Where a tool stands, in a few words under its tile. `nil` while there's nothing to say yet.
-    private func status(of item: SidebarItem) -> ToolStatus? {
-        switch item {
-        case .systemJunk: junkStatus(tools.systemJunk)
-        case .developerJunk: junkStatus(tools.developerJunk)
-        case .uninstaller:
-            tools.uninstaller.apps.isEmpty ? nil : .info(Text("\(tools.uninstaller.apps.count) aplikasi"))
-        case .largeFiles: largeFilesStatus
-        case .diskUsage: diskUsageStatus
-        case .startupItems:
-            tools.startupItems.hasLoaded
-                ? .info(Text("\(tools.startupItems.agents.count) launch agent")) : nil
-        case .overview, .about: nil
+    @ViewBuilder
+    private func junkRow(_ item: SidebarItem, _ model: JunkCleanerModel) -> some View {
+        let incomplete = model.phase == .results && model.isIncomplete
+        let caption =
+            incomplete
+            ? Text("Pemindaian belum lengkap. Item yang nggak bisa dibaca dilewati.")
+            : item == .systemJunk ? Text("Cache dan log aplikasi") : Text("Cache dan sisa build")
+        cleaner(item, caption: caption, status: junkStatus(model, incomplete: incomplete), expandable: true)
+        if expanded == item {
+            VStack(alignment: .leading, spacing: Design.Spacing.s) {
+                if model.phase == .results && !model.visibleResults.isEmpty {
+                    ForEach(model.visibleResults.prefix(4)) { result in
+                        HStack {
+                            Text(result.rule.id.title)
+                            Spacer()
+                            SizeText(bytes: result.totalSize, isComplete: result.isComplete)
+                                .monospacedDigit()
+                        }
+                    }
+                } else if model.phase == .results {
+                    Text("Nggak ada sampah yang ketemu di sini.")
+                } else {
+                    Text(item.subtitle)
+                }
+                Button("Buka \(Text(item.title))") { open(item) }
+                    .buttonStyle(.link)
+                    .foregroundStyle(.tint)
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, Design.Row.iconTile + Design.Spacing.m)
+            .padding(.horizontal, Design.Spacing.l)
+            .padding(.bottom, Design.Spacing.m)
         }
     }
 
-    private func junkStatus(_ model: JunkCleanerModel) -> ToolStatus {
+    /// The title goes straight to the tool. The separate disclosure previews a scan without leaving Overview.
+    private func cleaner(_ item: SidebarItem, caption: Text, status: ToolStatus, expandable: Bool = false) -> some View
+    {
+        HStack(spacing: 0) {
+            Button {
+                open(item)
+            } label: {
+                HStack(spacing: Design.Spacing.m) {
+                    RowSymbol(symbol: item.symbol)
+                    VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
+                        Text(item.title).font(.headline)
+                        caption.font(Design.Typography.rowDetail).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                    }
+                    Spacer(minLength: 0)
+                    status.fixedSize()
+                    if !expandable { RowChevron() }
+                }
+                .padding(.vertical, Design.Spacing.s)
+                .frame(minHeight: Design.Row.overview)
+                .contentShape(Rectangle())
+            }
+            if expandable {
+                Button {
+                    expanded = expanded == item ? nil : item
+                } label: {
+                    RowChevron(direction: expanded == item ? .up : .down)
+                        .padding(.leading, Design.Spacing.m)
+                        .frame(minHeight: Design.Row.compact)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(expanded == item ? "Tutup daftarnya" : "Buka daftarnya")
+                .accessibilityValue(Text(item.title))
+                .help(expanded == item ? "Tutup daftarnya" : "Buka daftarnya")
+            }
+        }
+        .buttonStyle(.plain)
+        .rowHighlight()
+        .padding(.horizontal, Design.Spacing.l)
+    }
+
+    private func management(_ item: SidebarItem, status: Text?) -> some View {
+        Button {
+            open(item)
+        } label: {
+            HStack(spacing: Design.Spacing.s) {
+                Text(item.title).font(Design.Typography.rowTitle).lineLimit(2)
+                Spacer(minLength: 0)
+                if let status {
+                    status.font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                        .multilineTextAlignment(.trailing).lineLimit(2)
+                }
+                RowChevron()
+            }
+            .frame(maxWidth: .infinity, minHeight: Design.Row.compact)
+            .padding(.horizontal, Design.Spacing.l)
+            .card(padding: 0)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(Text(item.subtitle))
+    }
+
+    private func junkStatus(_ model: JunkCleanerModel, incomplete: Bool) -> ToolStatus {
         switch model.phase {
-        case .idle: .pending(Text("Belum dipindai"))
+        case .idle: .info(Text("Belum dipindai"))
         case .scanning: .busy(Text("Lagi dipindai…"))
-        case .results:
-            model.totalSize > 0
-                ? .found(Text("\(Format.bytes(model.totalSize)) bisa dibersihin")) : .info(Text("Bersih kinclong!"))
         case .cleaning: .busy(Text("Lagi dibersihin…"))
-        case .finished: .info(Text("Beres!"))
+        case .results:
+            if model.hasItems && model.totalSize == 0 {
+                .info(Text("Isi Tong Sampah"))
+            } else if model.totalSize > 0 {
+                .found(Text("\(Format.bytes(model.totalSize)) bisa dibersihin"))
+            } else {
+                .info(incomplete ? Text("Belum lengkap") : Text("Bersih kinclong!"))
+            }
         }
     }
 
-    private var largeFilesStatus: ToolStatus? {
+    private var browserCaption: Text {
+        let model = tools.browserPrivacy
+        if model.phase == .results, model.rows.contains(where: \.unreadable) {
+            return Text("Ada lokasi cache yang nggak bisa dibaca.")
+        }
+        return Text("Dipindai terpisah dari sampah sistem dan developer")
+    }
+
+    private var browserStatus: ToolStatus {
+        let model = tools.browserPrivacy
+        switch model.phase {
+        case .idle: return .info(Text("Belum dipindai"))
+        case .scanning: return .busy(Text("Lagi dipindai…"))
+        case .cleaning: return .busy(Text("Lagi dibersihin…"))
+        case .results:
+            if model.availableSize > 0 { return .found(Text("\(Format.bytes(model.availableSize)) bisa dipilih")) }
+            if model.inUseSize > 0 { return .info(Text("Lagi dipakai")) }
+            if model.rows.contains(where: \.unreadable) { return .info(Text("Belum lengkap")) }
+            return .info(Text("Nggak ada cache yang bisa dipilih."))
+        }
+    }
+
+    private var filesStatus: Text? {
         let model = tools.largeFiles
         switch model.phase {
         case .idle: return nil
-        case .searching: return .busy(Text("Lagi nyari file gede…"))
-        case .results, .removing:
-            return model.files.isEmpty
-                ? .info(Text("Nggak ada yang cocok")) : .found(Text("\(Format.bytes(model.totalSize)) ketemu"))
-        }
-    }
-
-    private var diskUsageStatus: ToolStatus? {
-        let model = tools.diskUsage
-        switch model.phase {
-        case .idle, .loading: return nil
-        case .scanning: return .busy(Text("Lagi ngitung ukuran folder…"))
+        case .searching: return Text("Lagi nyari file gede…")
+        case .removing: return Text("Lagi dibersihin…")
         case .results:
-            guard let root = model.root else { return nil }
-            return .info(Text("\(Format.bytes(root.bytes)) di folder home"))
+            return model.files.isEmpty ? Text("Nggak ada yang cocok") : Text("\(Format.bytes(model.totalSize)) ketemu")
         }
+    }
+
+    private var diskStatus: Text? {
+        let model = tools.diskUsage
+        if model.phase == .scanning { return Text("Lagi ngitung ukuran folder…") }
+        guard let date = model.mapDate else { return nil }
+        return Date.now.timeIntervalSince(date) < 60
+            ? Text("Dipindai barusan") : Text("Dipindai \(Format.relativeDate(date))")
     }
 }
 
-/// The state line under a tool's tile.
-private enum ToolStatus {
-    /// Not run yet.
-    case pending(Text)
-    /// Working on it.
-    case busy(Text)
-    /// Found something to clean up.
-    case found(Text)
-    /// Anything else worth knowing.
-    case info(Text)
+private enum ToolStatus: View {
+    case busy(Text), found(Text), info(Text)
+
+    var body: some View {
+        Group {
+            switch self {
+            case .busy(let text):
+                HStack(spacing: Design.Spacing.s) {
+                    ProgressView().controlSize(.mini)
+                    text.foregroundStyle(.secondary)
+                }
+            case .found(let text): text.fontWeight(.semibold).foregroundStyle(.tint)
+            case .info(let text): text.foregroundStyle(.secondary)
+            }
+        }
+        .font(.callout)
+        .monospacedDigit()
+    }
 }
 
-/// The startup disk: how much room is left, a ring for how full it is, and the button that scans both junk pages.
 private struct DiskHero: View {
-    let disk: DiskSpace
-    let systemJunk: JunkCleanerModel
-    let developerJunk: JunkCleanerModel
+    let disk: DiskSpace?
+    let system: JunkCleanerModel
+    let developer: JunkCleanerModel
     let showDiskUsage: () -> Void
 
     var body: some View {
-        // The scan button sits on the right when there's room, and under the disk in a narrow window.
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: Design.Spacing.xl) {
-                diskSummary(spacing: Design.Spacing.xl)
-                Spacer(minLength: Design.Spacing.l)
-                scan(alignment: .trailing)
+            HStack(spacing: Design.Spacing.l) {
+                summary
+                Spacer(minLength: 0)
+                scan
             }
             VStack(alignment: .leading, spacing: Design.Spacing.l) {
-                diskSummary(spacing: Design.Spacing.l)
-                scan(alignment: .leading)
+                summary
+                scan
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card(padding: Design.Spacing.xl)
+        .card(padding: Design.pageMargin)
     }
 
-    private func diskSummary(spacing: CGFloat) -> some View {
-        HStack(alignment: .center, spacing: spacing) {
-            UsageRing(fraction: disk.usedFraction, tint: usageTint)
-            VStack(alignment: .leading, spacing: Design.Spacing.xs) {
-                Label(disk.volumeName, systemImage: "internaldrive")
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                Text("\(Format.bytes(disk.availableBytes)) kosong")
-                    .font(Design.Typography.hero)
-                    .monospacedDigit()
-                Text("\(Format.bytes(disk.usedBytes)) dari \(Format.bytes(disk.totalBytes)) terpakai")
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                // The accent color, like the app's other text buttons, rather than the blue of a web link.
-                Button("Lihat yang makan tempat", action: showDiskUsage)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.tint)
-                    .padding(.top, Design.Spacing.xs)
+    @ViewBuilder
+    private var summary: some View {
+        if let disk {
+            HStack(spacing: Design.Spacing.l) {
+                UsageRing(fraction: disk.usedFraction)
+                VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
+                    Text(verbatim: disk.volumeName).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                        .truncationMode(.middle)
+                    Text("\(Format.bytes(disk.availableBytes)) kosong")
+                        .font(Design.Typography.hero).monospacedDigit().fixedSize()
+                    Text("\(Format.bytes(disk.usedBytes)) dari \(Format.bytes(disk.totalBytes)) terpakai")
+                        .font(.callout).foregroundStyle(.secondary).monospacedDigit().fixedSize()
+                    Button("Lihat yang makan tempat", action: showDiskUsage).buttonStyle(.link).font(.callout)
+                }
             }
-            .lineLimit(1)
-            .fixedSize()
         }
     }
 
-    private func scan(alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: Design.Spacing.s) {
+    private var scan: some View {
+        VStack(spacing: Design.Spacing.s) {
             Button {
-                systemJunk.scan()
-                developerJunk.scan()
-            } label: {
-                if isScanning {
-                    HStack(spacing: Design.Spacing.s) {
-                        ProgressView()
-                            .controlSize(.small)
-                        Text("Lagi dipindai…")
-                    }
+                if scanning {
+                    system.cancel()
+                    developer.cancel()
                 } else {
-                    Label("Pindai Semua", systemImage: "sparkle.magnifyingglass")
+                    system.scan()
+                    developer.scan()
+                }
+            } label: {
+                if scanning {
+                    Label("Batalkan pemindaian", systemImage: "stop.circle")
+                } else if system.phase == .results && developer.phase == .results {
+                    Label("Pindai ulang sampah", systemImage: "arrow.clockwise")
+                } else {
+                    Label("Pindai Sampah", systemImage: "sparkle.magnifyingglass")
                 }
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            // Also while a page cleans up: a scan then would list what's still being removed.
-            .disabled(systemJunk.isBusy || developerJunk.isBusy)
-            Text("Sampah sistem dan developer sekaligus")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            .disabled(!scanning && (system.isBusy || developer.isBusy))
+            Text("Sistem dan developer saja").font(.caption).foregroundStyle(.secondary)
         }
         .fixedSize()
     }
 
-    private var isScanning: Bool {
-        [systemJunk, developerJunk].contains { model in
-            if case .scanning = model.phase { return true }
+    private var scanning: Bool {
+        [system, developer].contains {
+            if case .scanning = $0.phase { return true }
             return false
         }
     }
-
-    private var usageTint: Color {
-        switch disk.usedFraction {
-        case 0.95...: .red
-        case 0.85...: .orange
-        default: .accentColor
-        }
-    }
 }
 
-/// How full the disk is, as a ring that fills up when the page appears, with the share in the middle.
 private struct UsageRing: View {
     let fraction: Double
-    let tint: Color
-    @State private var shown = 0.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = 0.0
 
     var body: some View {
+        let tint: Color = fraction >= 0.95 ? .red : fraction >= 0.85 ? .orange : .accentColor
         ZStack {
-            Circle()
-                .stroke(tint.opacity(0.15), lineWidth: 10)
-            Circle()
-                .trim(from: 0, to: shown)
-                .stroke(tint, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+            Circle().stroke(tint.opacity(0.15), lineWidth: 8)
+            Circle().trim(from: 0, to: shown)
+                .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            VStack(spacing: 0) {
-                Text(Format.percent(fraction))
-                    .font(.system(.title3, design: .rounded).weight(.semibold))
-                    .monospacedDigit()
-                Text("terpakai")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text(Format.percent(fraction)).font(.system(size: 18, weight: .semibold, design: .rounded))
+                .monospacedDigit()
         }
-        .frame(width: 96, height: 96)
-        .onAppear {
-            if reduceMotion {
-                shown = fraction
-            } else {
-                withAnimation(.smooth(duration: 0.9)) { shown = fraction }
-            }
+        .frame(width: 74, height: 74)
+        .padding(4)
+        .onChange(of: fraction, initial: true) { _, value in
+            withAnimation(reduceMotion ? nil : Design.Motion.page) { shown = value }
         }
-        .onChange(of: fraction) { _, new in shown = new }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ruang terpakai")
         .accessibilityValue(Format.percent(fraction))
-    }
-}
-
-/// A tool on Ringkasan: what it does, where it stands, and a click away from its page.
-private struct ToolTile: View {
-    let item: SidebarItem
-    let status: ToolStatus?
-    let action: () -> Void
-    @State private var isHovered = false
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: Design.Spacing.s) {
-                Image(systemName: item.symbol)
-                    .font(.title3)
-                    .foregroundStyle(.tint)
-                    .frame(width: 34, height: 34)
-                    .background(
-                        Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    )
-                    .padding(.bottom, Design.Spacing.xxs)
-                Text(item.title)
-                    .font(.headline)
-                // Two lines in a wide window. A narrow one gives the tiles less than 170 points, where some take three.
-                Text(item.subtitle)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2...4)
-                Spacer(minLength: 0)
-                statusLine
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .card()
-            .overlay {
-                RoundedRectangle(cornerRadius: Design.Radius.card, style: .continuous)
-                    .strokeBorder(Color.accentColor.opacity(isHovered ? 0.5 : 0))
-            }
-            .contentShape(RoundedRectangle(cornerRadius: Design.Radius.card, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovered = $0 }
-        .animation(Design.Motion.quick, value: isHovered)
-    }
-
-    @ViewBuilder
-    private var statusLine: some View {
-        Group {
-            switch status {
-            case .pending(let text):
-                text.foregroundStyle(.tertiary)
-            case .busy(let text):
-                HStack(spacing: Design.Spacing.xs) {
-                    ProgressView()
-                        .controlSize(.mini)
-                    text.foregroundStyle(.secondary)
-                }
-            case .found(let text):
-                text.fontWeight(.semibold).foregroundStyle(.tint)
-            case .info(let text):
-                text.foregroundStyle(.secondary)
-            case nil:
-                Text(verbatim: " ")
-                    .accessibilityHidden(true)
-            }
-        }
-        .font(.callout)
-        .lineLimit(1...2)
-        .monospacedDigit()
-        .contentTransition(.opacity)
     }
 }

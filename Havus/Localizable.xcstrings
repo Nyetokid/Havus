@@ -85,6 +85,16 @@
         }
       }
     },
+    "%@ bisa dipilih" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ available to select"
+          }
+        }
+      }
+    },
     "%@ dan %lld file sisanya udah dipindah ke Tong Sampah (%@)." : {
       "localizations" : {
         "en" : {
@@ -167,16 +177,6 @@
         }
       }
     },
-    "%@ di folder home" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ in your home folder"
-          }
-        }
-      }
-    },
     "%@ ketemu" : {
       "localizations" : {
         "en" : {
@@ -207,12 +207,12 @@
         }
       }
     },
-    "%@ udah dihapus permanen." : {
+    "%@ masih dipakai. Keluar dari browser (⌘Q) biar cache bisa dipilih." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ deleted permanently."
+            "value" : "%@ in use. Quit the browser (⌘Q) to select its cache."
           }
         }
       }
@@ -649,28 +649,6 @@
         }
       }
     },
-    "%lld lokasi butuh Akses Disk Penuh buat dicek." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld location needs Full Disk Access to be checked."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld locations need Full Disk Access to be checked."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "(Lampirin file yang Havus tunjukin di Finder.)" : {
       "localizations" : {
         "en" : {
@@ -681,12 +659,32 @@
         }
       }
     },
+    "Ada cache yang dilewati. Keluar dari browser dan pindai ulang kalau foldernya berubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some caches were skipped. Quit the browser and rescan if the folder changed."
+          }
+        }
+      }
+    },
     "Ada file sisa yang nggak bisa dibaca Havus, jadi ukurannya belum lengkap. Nyalain Akses Disk Penuh biar kebaca semua." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Havus can't read some leftover files, so their sizes aren't complete. Turn on Full Disk Access so it can read them all."
+          }
+        }
+      }
+    },
+    "Ada lokasi cache yang nggak bisa dibaca." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus couldn't read some cache folders."
           }
         }
       }
@@ -881,6 +879,36 @@
         }
       }
     },
+    "Batalkan pemindaian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel Scan"
+          }
+        }
+      }
+    },
+    "Batalkan pilihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deselect All"
+          }
+        }
+      }
+    },
+    "Beberapa lokasi, termasuk Tong Sampah dan lampiran Mail, dilewati." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some locations, including the Trash and Mail attachments, are skipped."
+          }
+        }
+      }
+    },
     "Belum ada aplikasi yang masang launch agent di akun kamu." : {
       "localizations" : {
         "en" : {
@@ -901,6 +929,16 @@
         }
       }
     },
+    "Belum ada yang dipilih" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing selected"
+          }
+        }
+      }
+    },
     "Belum berhasil" : {
       "localizations" : {
         "en" : {
@@ -917,6 +955,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not scanned yet"
+          }
+        }
+      }
+    },
+    "Belum lengkap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete scan"
           }
         }
       }
@@ -983,6 +1031,16 @@
         }
       }
     },
+    "Bersihin cache browser?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear browser caches?"
+          }
+        }
+      }
+    },
     "Bersihin sisa ngoding?" : {
       "localizations" : {
         "en" : {
@@ -1009,6 +1067,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can also do this from scan results: right-click an item, then choose **Add to Exclusions**."
+          }
+        }
+      }
+    },
+    "Browser nggak bisa dibuka" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open the browser"
+          }
+        }
+      }
+    },
+    "Browser nggak ketemu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No supported browsers found"
           }
         }
       }
@@ -1043,12 +1121,32 @@
         }
       }
     },
+    "Buka %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@"
+          }
+        }
+      }
+    },
     "Buka %@ di Hapus Aplikasi" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show %@ in Uninstaller"
+          }
+        }
+      }
+    },
+    "Buka Arc → Settings → Profiles, pilih profil, lalu klik Clear Browsing Data. Pilih rentang waktu dan data yang mau dihapus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Arc → Settings → Profiles, choose a profile, then click Clear Browsing Data. Choose a time range and what to clear."
           }
         }
       }
@@ -1253,12 +1351,42 @@
         }
       }
     },
+    "Cache dan log aplikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App caches and logs"
+          }
+        }
+      }
+    },
+    "Cache dan sisa build" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches and build artifacts"
+          }
+        }
+      }
+    },
     "Cache npm" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "npm cache"
+          }
+        }
+      }
+    },
+    "Cache per profil dan panduan hapus data penelusuran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear caches by profile and learn how to clear browsing data"
           }
         }
       }
@@ -1279,6 +1407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pnpm cache"
+          }
+        }
+      }
+    },
+    "Cache · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache · %@"
           }
         }
       }
@@ -1423,6 +1561,16 @@
         }
       }
     },
+    "Cek manual aja" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Manually"
+          }
+        }
+      }
+    },
     "Cek versi baru otomatis" : {
       "localizations" : {
         "en" : {
@@ -1503,6 +1651,16 @@
         }
       }
     },
+    "Cuma cache yang dipilih yang masuk Tong Sampah. Situs mungkin agak lambat waktu pertama kali dibuka lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the selected caches will move to the Trash. Sites may load more slowly the next time you visit."
+          }
+        }
+      }
+    },
     "Data HTTP" : {
       "localizations" : {
         "en" : {
@@ -1539,6 +1697,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cached Gradle dependencies and build output."
+          }
+        }
+      }
+    },
+    "Di browser, tekan ⇧⌘Delete. Cek rentang waktu dan pilih cuma data yang mau kamu hapus sebelum mengonfirmasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the browser, press ⇧⌘Delete. Check the time range and select only the data you want to clear before confirming."
           }
         }
       }
@@ -1623,6 +1791,16 @@
         }
       }
     },
+    "Dipindah ke Tong Sampah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to the Trash"
+          }
+        }
+      }
+    },
     "Dipindai %@" : {
       "localizations" : {
         "en" : {
@@ -1639,6 +1817,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scanned just now"
+          }
+        }
+      }
+    },
+    "Dipindai terpisah dari sampah sistem dan developer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanned separately from system and developer junk"
           }
         }
       }
@@ -1959,6 +2147,16 @@
         }
       }
     },
+    "Hapus permanen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Permanently"
+          }
+        }
+      }
+    },
     "Hapus Aplikasi" : {
       "localizations" : {
         "en" : {
@@ -2082,6 +2280,16 @@
         }
       }
     },
+    "Havus mendukung Safari, Chrome, Firefox, Edge, Brave, dan Arc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus supports Safari, Chrome, Firefox, Edge, Brave, and Arc."
+          }
+        }
+      }
+    },
     "Havus ngabarin kalau ada versi baru" : {
       "localizations" : {
         "en" : {
@@ -2198,6 +2406,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPadOS installers (.ipsw) that were already used. They're downloaded again if needed."
+          }
+        }
+      }
+    },
+    "Item yang dihapus permanen: %lld (%@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Items deleted permanently: %lld (%@)."
           }
         }
       }
@@ -2482,6 +2700,16 @@
         }
       }
     },
+    "Lagi ngecek cache browser…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking browser caches…"
+          }
+        }
+      }
+    },
     "Lagi ngecek yang jalan otomatis…" : {
       "localizations" : {
         "en" : {
@@ -2518,6 +2746,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Looking for large files…"
+          }
+        }
+      }
+    },
+    "Lagi nyari file gede… Daftar ini masih hasil sebelumnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching… You're still seeing the previous results."
           }
         }
       }
@@ -2574,6 +2812,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        }
+      }
+    },
+    "Lanjut tanpa izin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip for Now"
           }
         }
       }
@@ -2824,6 +3072,16 @@
         }
       }
     },
+    "Menghapus cookie bisa bikin kamu keluar dari akun. Data offline bisa hilang, dan riwayat bisa ikut terhapus di perangkat yang tersinkron." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clearing cookies can sign you out. You may lose offline data, and clearing history may also remove it from synced devices."
+          }
+        }
+      }
+    },
     "Metadata cache pnpm. Store utamanya nggak disentuh." : {
       "localizations" : {
         "en" : {
@@ -2864,16 +3122,6 @@
         }
       }
     },
-    "Nanti Aja" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not Now"
-          }
-        }
-      }
-    },
     "Nggak Usah" : {
       "localizations" : {
         "en" : {
@@ -2890,6 +3138,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No account or ads, and your files never leave your Mac."
+          }
+        }
+      }
+    },
+    "Nggak ada cache yang bisa dipilih." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cache available to select."
           }
         }
       }
@@ -3064,6 +3322,16 @@
         }
       }
     },
+    "Nyalain cek otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Automatic Checks"
+          }
+        }
+      }
+    },
     "Oke" : {
       "localizations" : {
         "en" : {
@@ -3144,6 +3412,16 @@
         }
       }
     },
+    "Pemindaian belum lengkap. Item yang nggak bisa dibaca dilewati." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan incomplete. Items that couldn’t be read were skipped."
+          }
+        }
+      }
+    },
     "Permanen" : {
       "localizations" : {
         "en" : {
@@ -3164,6 +3442,16 @@
         }
       }
     },
+    "Pilih Riwayat → Bersihkan Riwayat. Buat cookie dan data situs, buka Safari → Pengaturan → Privasi → Kelola Data Situs Web." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose History → Clear History. For cookies and site data, go to Safari → Settings → Privacy → Manage Website Data."
+          }
+        }
+      }
+    },
     "Pilih aplikasi" : {
       "localizations" : {
         "en" : {
@@ -3180,6 +3468,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select an app on the left to see its leftover files."
+          }
+        }
+      }
+    },
+    "Pilih cache per profil. Buat riwayat, cookie, dan data situs, Havus nunjukin caranya di masing-masing browser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose caches by profile. For history, cookies, and site data, Havus shows you how to clear them in each browser."
           }
         }
       }
@@ -3296,6 +3594,16 @@
         }
       }
     },
+    "Pindai Sampah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Junk"
+          }
+        }
+      }
+    },
     "Pindai Sekarang" : {
       "localizations" : {
         "en" : {
@@ -3306,22 +3614,22 @@
         }
       }
     },
-    "Pindai Semua" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan All"
-          }
-        }
-      }
-    },
     "Pindai Ulang" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rescan"
+          }
+        }
+      }
+    },
+    "Pindai ulang sampah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rescan Junk"
           }
         }
       }
@@ -3342,6 +3650,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preferences"
+          }
+        }
+      }
+    },
+    "Privasi Browser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser Privacy"
           }
         }
       }
@@ -3436,6 +3754,16 @@
         }
       }
     },
+    "Riwayat, cookie, dan data situs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History, cookies, and site data"
+          }
+        }
+      }
+    },
     "Ruang terpakai" : {
       "localizations" : {
         "en" : {
@@ -3472,16 +3800,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System Junk"
-          }
-        }
-      }
-    },
-    "Sampah sistem dan developer sekaligus" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System and developer junk in one go"
           }
         }
       }
@@ -3666,6 +3984,16 @@
         }
       }
     },
+    "Sistem dan developer saja" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System and developer junk only"
+          }
+        }
+      }
+    },
     "Situs Havus" : {
       "localizations" : {
         "en" : {
@@ -3722,16 +4050,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No account or ads. Havus only goes online to check for a new version once a day, counted without any ID, and you can turn that off."
-          }
-        }
-      }
-    },
-    "Tanpa izin ini, beberapa lokasi (kayak Tong Sampah, lampiran Mail, dan data app lain) bakal dilewati. Buka **Privasi & Keamanan → Akses Disk Penuh**, terus nyalain Havus." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Without it, Havus skips some locations, like the Trash, Mail attachments, and other apps' data. Open **Privacy & Security → Full Disk Access**, then turn on Havus."
           }
         }
       }
@@ -3796,6 +4114,26 @@
         }
       }
     },
+    "Tinjau pilihan…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Selection…"
+          }
+        }
+      }
+    },
+    "Tutup %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit %@"
+          }
+        }
+      }
+    },
     "Tutup Aplikasi" : {
       "localizations" : {
         "en" : {
@@ -3812,6 +4150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hides its items"
+          }
+        }
+      }
+    },
+    "Tutup pemberitahuan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss notice"
           }
         }
       }
@@ -3952,6 +4300,16 @@
         }
       }
     },
+    "bisa dipilih" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "available to select"
+          }
+        }
+      }
+    },
     "di %lld file" : {
       "localizations" : {
         "en" : {
@@ -4060,16 +4418,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS saved a crash report on your Mac. It has technical details about Havus and macOS, not what's in your files. Sending it helps get the bug fixed sooner. Havus shows it in Finder with its activity log, so you can attach them."
-          }
-        }
-      }
-    },
-    "terpakai" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "used"
           }
         }
       }

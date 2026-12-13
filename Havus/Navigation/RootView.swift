@@ -11,6 +11,7 @@ struct RootView: View {
     @Environment(ProblemReportCenter.self) private var problemReports
     @State private var systemJunk = JunkCleanerModel(group: .system)
     @State private var developerJunk = JunkCleanerModel(group: .developer)
+    @State private var browserPrivacy = BrowserPrivacyModel()
     @State private var uninstaller = UninstallerModel()
     @State private var largeFiles = LargeFilesModel()
     @State private var diskUsage = DiskUsageModel()
@@ -26,6 +27,7 @@ struct RootView: View {
                 Section("Bersihin") {
                     row(.systemJunk, badge: systemJunk.badge)
                     row(.developerJunk, badge: developerJunk.badge)
+                    row(.browserPrivacy, badge: browserPrivacy.badge)
                 }
                 Section("Kelola") {
                     row(.uninstaller)
@@ -72,17 +74,32 @@ struct RootView: View {
             Log.app.notice("Exclusion list: \(list.urls.count) items")
             systemJunk.setExclusions(list)
             developerJunk.setExclusions(list)
+            browserPrivacy.setExclusions(list)
             uninstaller.setExclusions(list)
             largeFiles.setExclusions(list)
             diskUsage.setExclusions(list)
             startupItems.setExclusions(list)
         }
         // A disk map from before a cleanup may still show what it removed, and Peta Disk says so.
-        .onChange(of: systemJunk.removals + developerJunk.removals + largeFiles.removals + uninstaller.removals) {
+        .onChange(
+            of: systemJunk.removals + developerJunk.removals + largeFiles.removals + uninstaller.removals
+                + browserPrivacy.removals + startupItems.removals
+        ) {
             diskUsage.noteRemoval()
         }
         .task { updates.checkIfDue() }
+        // The available cache size also appears on Overview, even while Browser Privacy isn't on screen.
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) {
+            _ in
+            browserPrivacy.refreshRunning()
+        }
+        .onReceive(
+            NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)
+        ) { _ in
+            browserPrivacy.refreshRunning()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            browserPrivacy.refreshRunning()
             permissions.refresh()
             updates.checkIfDue()
         }
@@ -111,13 +128,16 @@ struct RootView: View {
         case .overview:
             OverviewView(
                 tools: OverviewTools(
-                    systemJunk: systemJunk, developerJunk: developerJunk, uninstaller: uninstaller,
+                    systemJunk: systemJunk, developerJunk: developerJunk, browserPrivacy: browserPrivacy,
+                    uninstaller: uninstaller,
                     largeFiles: largeFiles, diskUsage: diskUsage, startupItems: startupItems)
             ) { selection = $0 }
         case .systemJunk:
             JunkCleanerView(model: systemJunk, page: .systemJunk)
         case .developerJunk:
             JunkCleanerView(model: developerJunk, page: .developerJunk)
+        case .browserPrivacy:
+            BrowserPrivacyView(model: browserPrivacy)
         case .uninstaller:
             UninstallerView(model: uninstaller)
         case .largeFiles:

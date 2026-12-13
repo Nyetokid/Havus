@@ -8,6 +8,7 @@
 │   ├─ Ringkasan          DiskSpace, every page model's state   │
 │   ├─ Sampah Sistem      JunkCleanerModel(group: .system)      │
 │   ├─ Sampah Developer   JunkCleanerModel(group: .developer)   │
+│   ├─ Privasi Browser    BrowserPrivacyModel                   │
 │   ├─ Hapus Aplikasi     UninstallerModel                      │
 │   ├─ File Gede & Lama   LargeFilesModel                       │
 │   ├─ Peta Disk          DiskUsageModel (read-only)            │
@@ -18,6 +19,7 @@
                 │ runs in the background (TaskGroup / Task.detached)
 ┌───────────────▼──────── HavusCore (Swift package, no UI) ─────┐
 │  JunkScanner + JunkRule.catalog                               │
+│  BrowserCacheScanner (opt-in, per browser and profile)        │
 │  AppCatalog + LeftoverFinder                                  │
 │  LargeFileFinder (Spotlight, folder scan fallback)            │
 │  DiskUsageScanner (sizes per folder, removes nothing)         │
@@ -36,7 +38,7 @@
 Every deletion goes through this path, no exceptions:
 
 1. A scanner produces items. Each item has `removalTargets`: the URLs that will actually be removed.
-2. The user reviews and selects items in the UI, then confirms in a dialog.
+2. The user reviews and selects items in the UI, then confirms in a dialog. Browser Privacy and Large & Old Files list the selected entries in a review sheet. When filters change, the old list stays visible but can't be acted on until the new search finishes. Cancelling restores the filters and selection that belong to the displayed results; a completed search retains only unchanged, still-visible selections.
 3. `FileRemover.remove(_:method:allowedRoots:)` processes each URL:
    - `PathGuard.check` **rejects** the URL if it isn't a file URL; if it's a protected location (the home folder, `~/Documents`, `~/Library`, `/System`, `/Applications` and similar); if it's inside a system folder such as `/System` or `/usr`, iCloud Drive or `~/Library/CloudStorage`; if it's on the user's [exclusion list](#exclusion-list), inside an excluded folder, or holds an excluded item; or if it isn't **strictly inside** one of the `allowedRoots`. `..` and symlinks in parent folders are resolved first, so traversal tricks can't slip through. Protected locations and areas are compared without regard to case, like on the default APFS volume, so `~/documents` is protected too.
    - If it passes, the item is moved with `trashItem` (the default) or deleted with `removeItem` (only for the contents of the Trash).
@@ -58,12 +60,20 @@ Rules (`JunkRule`) are data, not code:
 
 When a more specific rule lives inside another rule's folder (for example `Library/Caches/Homebrew` inside `Library/Caches`), that folder appears only under the more specific rule, so nothing is counted twice.
 
+## Browser privacy
+
+`BrowserCacheScanner` measures only known HTTP cache directories. [Chromium's macOS cache layout](https://chromium.googlesource.com/chromium/src.git/+/HEAD/docs/user_data_dir.md#user-cache-directory) mirrors profile directories under `Library/Caches`; Havus offers only `Cache` in `Default` and numbered profiles, never the profile itself. Firefox uses [HTTP cache v2](https://firefox-source-docs.mozilla.org/networking/cache2/doc.html) (`cache2`). Safari's sandboxed `WebKitCache` is offered only with Full Disk Access. Missing paths are not searched for elsewhere. These caches contain downloaded resources the browser can fetch again, not offline site storage.
+
+- **Separate consent.** System Junk skips the corresponding top-level cache folders, even shared parents such as `Google`, because it would otherwise select them as a whole. Scan Junk on Overview only runs the system and developer scans. Every browser scan starts with an empty selection.
+- **Review and remove.** Each row names an installed browser. Running browsers can't be selected, and their caches don't count toward the available size. Quit App asks the browser to quit normally; it never force-quits or selects a cache. The review sheet lists every selected browser and profile. Before moving each selected cache folder to the Trash, Havus checks the running app again, rejects links along the path and verifies the folder's volume and file number against the scan. `FileRemover` applies `PathGuard` with that browser's root and the current exclusions.
+- **Browser-managed data.** The page doesn't open or modify history, cookies or site databases. It gives instructions and can open the app without sending keystrokes or clearing anything. The browser controls the time range, sync effects and confirmation; actions there don't go through Havus's Trash or exclusions.
+
 ## Exclusion list
 
 Files and folders the user protects in **Pengaturan → Pengecualian**, or with **Masukin ke Pengecualian** in a result's right-click menu.
 
 - **What it blocks.** `ExclusionList.blocks(_:)` is true for an excluded path, anything inside it, and any folder that holds it, since removing that folder would remove the excluded item too. Paths are compared in their literal and symlink-resolved forms, without regard to case or Unicode normalization, so a mismatch can only block more.
-- **Where it's checked.** `JunkScanner`, `LeftoverFinder`, `LargeFileFinder` and `LaunchAgentCatalog` leave blocked items out and don't measure them. `PathGuard` checks the list again before every removal (`.excluded`), so an item that gets past a scanner still can't be removed. **Peta Disk** is the exception: it removes nothing, so it measures excluded items too, or the map would hide where space goes, and marks them *Dikecualiin*.
+- **Where it's checked.** `JunkScanner`, `BrowserCacheScanner`, `LeftoverFinder`, `LargeFileFinder` and `LaunchAgentCatalog` leave blocked items out and don't measure them. `PathGuard` checks the list again before every removal (`.excluded`), so an item that gets past a scanner still can't be removed. **Peta Disk** is the exception: it removes nothing, so it measures excluded items too, or the map would hide where space goes, and marks them *Dikecualiin*.
 - **How pages get it.** `ExclusionStore` keeps the list in UserDefaults (`Exclusions.paths`). `RootView` hands every page model the current `ExclusionList` whenever it changes, and each model drops the results it now blocks. A `.wholeContents` item goes away as a whole when any of its targets is blocked, because its size covers all of them; the next scan brings back the rest. Removing an exclusion takes effect on the next scan.
 - **Apps.** `AppCatalog` still lists excluded apps, so their bundle identifiers keep protecting their data when another app's leftovers are searched. **Hapus Aplikasi** marks them *Dikecualiin* and only offers their leftovers.
 
@@ -85,6 +95,7 @@ Files and folders the user protects in **Pengaturan → Pengecualian**, or with 
 - **One pass.** `DiskUsageScanner` walks the home folder once, hidden items included, and adds up the space allocated to each folder, like `DirectorySize`. Symbolic links are never followed. Packages, such as apps and Photos libraries, are measured as a whole and never opened.
 - **Light on memory.** A folder is read one entry at a time, never listed all at once, because one folder can hold a hundred thousand files (a framework's view cache, say); listing those at once took over 1 GB. Each folder keeps its 50 biggest items and adds up the rest (*N item lain*), and a folder under 10 MB keeps no list at all. Opening such a folder scans it on its own, which is quick since it's small. A 46 GB home folder took about 30 seconds.
 - **Remembers the last map.** Each finished scan is saved as a `DiskUsageSnapshot` in `~/Library/Application Support/<bundle ID>/DiskMap.plist`: the names and sizes on the map, when the scan started, and whether Full Disk Access was on. The page opens with that map and says how old it is (*Dipindai 2 hari yang lalu*), so the user waits only for a scan they ask for. Havus never scans by itself, since a scan without Full Disk Access can make macOS ask for permission. A map of 8,000 items takes about 300 kB and loads in 40 ms, so it's read when the page first opens, not at launch.
+- **Keeps your place.** After a rescan, the breadcrumb is rebuilt only from folders in the fresh map, stopping at the closest listed parent if a folder disappeared or changed type. Small folders on that path are opened as needed. Row positions are kept in memory, not in the saved map.
 - **Says when the map is behind.** A folder that's gone by the time it's opened says so. A note asks for a new scan when Full Disk Access came on after the map was made, or when another page moved or deleted files since (`DiskMap.lastRemoval` in UserDefaults). While a new scan runs, its progress bar goes by the size of the home folder in the last map.
 - **Cloud files stay in the cloud.** The scan turns off `IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES` for its thread, so files and folders that only exist in iCloud Drive or a File Provider app (Dropbox, Google Drive, OneDrive) are never downloaded. They count as the space they take on the Mac, which is next to nothing.
 - **What it can't read.** Without Full Disk Access, macOS keeps some folders closed. They show *Nggak kebaca*, or their size with a `+`, like in **Hapus Aplikasi**, and a folder with such parts gets a note at the top of its list with a button to the setting. The Photos library and the Music and TV media folders count as closed too: the map doesn't open them, since that would make macOS ask (see [macOS permissions](#macos-permissions)).

@@ -13,14 +13,14 @@ struct LargeFilesView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                Picker("Ukuran minimal", selection: $model.minimumSize) {
+                Picker("Ukuran minimal", selection: $model.filters.minimumSize) {
                     ForEach(LargeFilesModel.MinimumSize.allCases) { size in
                         Text("Minimal \(size.label)").tag(size)
                     }
                 }
                 .help("Ukuran minimal")
                 .disabled(model.phase == .removing)
-                Picker("Terakhir dibuka", selection: $model.lastOpened) {
+                Picker("Terakhir dibuka", selection: $model.filters.lastOpened) {
                     ForEach(LargeFilesModel.LastOpened.allCases) { option in
                         Text(option.label).tag(option)
                     }
@@ -33,16 +33,17 @@ struct LargeFilesView: View {
                 }
             }
         }
-        .onChange(of: model.minimumSize) { model.filtersChanged() }
-        .onChange(of: model.lastOpened) { model.filtersChanged() }
-        .confirmationDialog(
-            Text("Pindahin \(model.selectedFiles.count) file ke Tong Sampah?"), isPresented: $isConfirming,
-            titleVisibility: .visible
-        ) {
-            Button("Pindahin \(Format.bytes(model.selectedSize))", role: .destructive) { model.moveSelectionToTrash() }
-            Button("Batal", role: .cancel) {}
-        } message: {
-            Text("File masih bisa dibalikin dari Tong Sampah sampai kamu ngosonginnya.")
+        .onChange(of: model.filters) { model.filtersChanged() }
+        .sheet(isPresented: $isConfirming) {
+            SelectionReview(
+                title: Text("Pindahin \(model.selectedFiles.count) file ke Tong Sampah?"),
+                entries: model.selectedFiles.map { file in
+                    .init(
+                        id: file.url, name: file.url.lastPathComponent,
+                        detail: Format.path(file.url.deletingLastPathComponent()), bytes: file.size)
+                },
+                note: Text("File masih bisa dibalikin dari Tong Sampah sampai kamu ngosonginnya."),
+                confirm: Text("Pindahin \(Format.bytes(model.selectedSize))"), remove: model.moveSelectionToTrash)
         }
     }
 
@@ -50,7 +51,7 @@ struct LargeFilesView: View {
     private var stateKey: String {
         switch model.phase {
         case .idle: "idle"
-        case .searching: "searching"
+        case .searching: model.files.isEmpty ? "searching" : "results"
         case .results, .removing: model.files.isEmpty ? "none" : "results"
         }
     }
@@ -79,15 +80,20 @@ struct LargeFilesView: View {
                 }
             }
 
-        case .searching:
+        case .searching where model.files.isEmpty:
             ScanProgress(
                 symbol: SidebarItem.largeFiles.symbol,
                 title: Text("Lagi nyari file gede…"),
                 cancel: { model.cancel() }
             )
 
-        case .results, .removing:
-            if model.files.isEmpty {
+        case .results, .removing, .searching:
+            if model.files.isEmpty, let removal = model.lastRemoval, removal.count > 0 {
+                EmptyState(
+                    symbol: "checkmark.seal", title: Text("Beres!"),
+                    message: Text(
+                        "\(removal.count) file (\(Format.bytes(removal.bytes))) udah dipindah ke Tong Sampah."))
+            } else if model.files.isEmpty {
                 EmptyState(
                     symbol: "checkmark.seal", title: Text("Nggak ada yang cocok"),
                     message: Text("Coba turunin ukuran minimal, atau cari juga file yang masih sering dibuka."))
@@ -100,17 +106,35 @@ struct LargeFilesView: View {
     private var results: some View {
         VStack(spacing: 0) {
             LargeFileList(model: model)
+                .disabled(model.phase != .results)
             ActionBar {
-                Text("\(model.selection.count) file dipilih · \(Format.bytes(model.selectedSize))")
+                if model.phase == .removing {
+                    CleanupProgress()
+                } else if model.phase == .searching {
+                    ProgressView().controlSize(.small)
+                    Text("Lagi nyari file gede… Daftar ini masih hasil sebelumnya.").foregroundStyle(.secondary)
+                } else {
+                    Text(
+                        model.selection.isEmpty
+                            ? "Belum ada yang dipilih"
+                            : "\(model.selection.count) file dipilih · \(Format.bytes(model.selectedSize))"
+                    )
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .animation(Design.Motion.quick, value: model.selectedSize)
+                }
             } trailing: {
-                Button("Pindahin ke Tong Sampah") { isConfirming = true }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(model.selection.isEmpty || model.phase == .removing)
+                if model.phase == .searching {
+                    Button("Batal") { model.cancel() }.keyboardShortcut(.cancelAction)
+                } else {
+                    ReviewActions(
+                        count: model.selection.count, busy: model.phase != .results,
+                        clear: { model.selection.removeAll() }
+                    ) {
+                        isConfirming = true
+                    }
+                }
             }
         }
     }
@@ -119,7 +143,7 @@ struct LargeFilesView: View {
 /// The files found, with Quick Look: a click picks a row, Space shows the file, and the arrow keys move to the next
 /// one, like in Finder. The checkbox stays the only way to pick files for the Trash.
 private struct LargeFileList: View {
-    let model: LargeFilesModel
+    @Bindable var model: LargeFilesModel
     @Environment(ExclusionStore.self) private var exclusions
     @Environment(PermissionCenter.self) private var permissions
     /// The row a click or the arrow keys picked, which Space shows.
@@ -174,6 +198,7 @@ private struct LargeFileList: View {
                         .id(file.id)
                 }
             }
+            .scrollPosition(id: $model.topFile, anchor: .top)
             .focusable()
             .focused($isFocused)
             .focusEffectDisabled()
@@ -250,10 +275,11 @@ private struct LargeFileRow: View {
             FileIcon(url: file.url)
             VStack(alignment: .leading, spacing: Design.Spacing.xxs) {
                 Text(file.url.lastPathComponent)
+                    .font(Design.Typography.rowTitle)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Text(Format.path(file.url.deletingLastPathComponent()))
-                    .font(.caption)
+                    .font(Design.Typography.rowDetail)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -264,10 +290,10 @@ private struct LargeFileRow: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Text(Format.bytes(file.size))
-                .monospacedDigit()
+                .font(Design.Typography.amount)
                 .frame(minWidth: Design.Column.size, alignment: .trailing)
         }
-        .padding(.vertical, Design.Spacing.s)
+        .frame(minHeight: Design.Row.standard)
         .selectableRow(isSelected ? .on : .off, toggle: toggle)
     }
 

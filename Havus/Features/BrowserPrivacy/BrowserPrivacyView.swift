@@ -1,0 +1,247 @@
+import AppKit
+import HavusCore
+import SwiftUI
+
+struct BrowserPrivacyView: View {
+    @Bindable var model: BrowserPrivacyModel
+    @Environment(PermissionCenter.self) private var permissions
+    @Environment(ExclusionStore.self) private var exclusions
+    @State private var confirming = false
+    @State private var openFailed = false
+
+    var body: some View {
+        content
+            .toolbar {
+                if model.phase == .results || model.phase == .cleaning {
+                    ToolbarItem(placement: .primaryAction) {
+                        RescanButton(action: scan).disabled(model.phase == .cleaning)
+                    }
+                }
+            }
+            .sheet(isPresented: $confirming) {
+                SelectionReview(
+                    title: Text("Bersihin \(model.selection.count) item?"),
+                    entries: model.selectedItems.map { item in
+                        .init(
+                            id: item.url, name: item.browser.name, detail: item.profile ?? String(localized: "Cache"),
+                            bytes: item.size)
+                    },
+                    note: Text(
+                        "Cuma cache yang dipilih yang masuk Tong Sampah. Situs mungkin agak lambat waktu pertama kali dibuka lagi."
+                    ),
+                    confirm: Text("Bersihin \(Format.bytes(model.selectedSize))"), remove: model.clean)
+            }
+            .alert("Browser nggak bisa dibuka", isPresented: $openFailed) {
+                Button("Oke", role: .cancel) {}
+            }
+    }
+
+    private func scan() {
+        model.scan(hasFullDiskAccess: permissions.hasFullDiskAccess)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch model.phase {
+        case .idle:
+            EmptyState(
+                symbol: SidebarItem.browserPrivacy.symbol, title: Text("Bersihin cache browser?"),
+                message: Text(
+                    "Pilih cache per profil. Buat riwayat, cookie, dan data situs, Havus nunjukin caranya di masing-masing browser."
+                )
+            ) {
+                Button("Pindai Sekarang", action: scan)
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+            }
+        case .scanning:
+            ScanProgress(
+                symbol: SidebarItem.browserPrivacy.symbol, title: Text("Lagi ngecek cache browser…"),
+                cancel: model.cancelScan)
+        case .results where model.rows.isEmpty:
+            EmptyState(
+                symbol: SidebarItem.browserPrivacy.symbol, title: Text("Browser nggak ketemu"),
+                message: Text("Havus mendukung Safari, Chrome, Firefox, Edge, Brave, dan Arc."))
+        case .results, .cleaning:
+            results
+        }
+    }
+
+    private var results: some View {
+        VStack(spacing: 0) {
+            RowList {
+                SummaryHeader {
+                    RollingSize(bytes: model.availableSize)
+                } caption: {
+                    Text("bisa dipilih")
+                } notes: {
+                    if let summary = model.lastCleanup {
+                        CleanupNotice(summary: summary, dismiss: { model.lastCleanup = nil })
+                    }
+                    if model.inUseSize > 0 {
+                        Label(
+                            "\(Format.bytes(model.inUseSize)) masih dipakai. Keluar dari browser (⌘Q) biar cache bisa dipilih.",
+                            systemImage: "info.circle"
+                        )
+                        .font(Design.Typography.rowDetail).foregroundStyle(.secondary)
+                    }
+                }
+            } content: {
+                ForEach(model.rows) { row in
+                    browserRow(row).id(row.id)
+                    if row.id != model.rows.last?.id { Divider() }
+                }
+            }
+            .scrollPosition(id: $model.topRow, anchor: .top)
+            .disabled(model.phase == .cleaning)
+            if model.availableSize > 0 || model.phase == .cleaning {
+                ActionBar {
+                    if model.phase == .cleaning {
+                        CleanupProgress()
+                    } else if model.selection.isEmpty {
+                        Text("Belum ada yang dipilih").foregroundStyle(.secondary)
+                    } else {
+                        Text("\(model.selection.count) item dipilih · \(Format.bytes(model.selectedSize))")
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                } trailing: {
+                    ReviewActions(
+                        count: model.selection.count, busy: model.phase == .cleaning, clear: model.clearSelection
+                    ) {
+                        model.refreshRunning()
+                        confirming = !model.selectedItems.isEmpty
+                    }
+                }
+            }
+        }
+    }
+
+    private func browserRow(_ row: BrowserPrivacyModel.Row) -> some View {
+        let running = model.running.contains(row.browser)
+        return VStack(alignment: .leading, spacing: Design.Spacing.s) {
+            HStack(spacing: Design.Spacing.m) {
+                FileIcon(url: row.app, size: Design.Row.iconTile)
+                Text(verbatim: row.browser.name).font(.headline)
+                if running { Tag(text: "Lagi jalan") }
+                Spacer()
+                if running && row.items.contains(where: { !model.cleared.contains($0.id) }) {
+                    Button("Tutup Aplikasi") { model.requestQuit(row.browser) }
+                        .accessibilityLabel("Tutup \(row.browser.name)")
+                }
+            }
+            if row.unreadable {
+                NoticeBanner(
+                    tone: .warning, symbol: "lock.fill",
+                    message: row.browser == .safari && !permissions.hasFullDiskAccess
+                        ? Text("Butuh Akses Disk Penuh buat ngecek lokasi ini.")
+                        : Text("Ada lokasi cache yang nggak bisa dibaca.")
+                ) {
+                    if !permissions.hasFullDiskAccess {
+                        Button("Akses Disk Penuh") { permissions.openFullDiskAccessSettings() }
+                    } else {
+                        Button("Pindai Lagi", action: scan)
+                    }
+                }
+            } else if row.items.isEmpty {
+                Text("Nggak ada cache yang bisa dipilih.").foregroundStyle(.secondary)
+                    .padding(.leading, Design.Row.iconTile + Design.Spacing.m)
+            }
+            ForEach(row.items) { item in
+                let title = item.profile.map { Text("Cache · \($0)") } ?? Text("Cache")
+                if model.cleared.contains(item.id) {
+                    HStack(spacing: Design.Spacing.m) {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
+                            .frame(width: Design.Row.iconTile, height: Design.Column.icon)
+                        title.lineLimit(1).truncationMode(.middle)
+                        Spacer()
+                        Text("Dipindah ke Tong Sampah")
+                    }
+                    .foregroundStyle(.secondary)
+                    .accessibilityElement(children: .combine)
+                } else {
+                    let state: CheckState = model.selection.contains(item.id) ? .on : .off
+                    Button {
+                        model.toggle(item)
+                    } label: {
+                        HStack(spacing: Design.Spacing.m) {
+                            SelectionMark(state: state).frame(width: Design.Row.iconTile)
+                            title.lineLimit(1).truncationMode(.middle)
+                            Spacer()
+                            Text(Format.bytes(item.size)).font(Design.Typography.amount).foregroundStyle(.secondary)
+                        }
+                        .frame(minHeight: Design.Column.icon)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(state.accessibilityValue)
+                    .accessibilityAddTraits(.isToggle)
+                    .rowHighlight()
+                    .disabled(running)
+                    .help(Format.path(item.url))
+                    .contextMenu {
+                        Button("Tampilkan di Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
+                        Button("Masukin ke Pengecualian") { exclusions.add([item.url]) }
+                    }
+                }
+            }
+            let expanded = model.expandedGuides.contains(row.browser)
+            Button {
+                if expanded {
+                    model.expandedGuides.remove(row.browser)
+                } else {
+                    model.expandedGuides.insert(row.browser)
+                }
+            } label: {
+                HStack(spacing: Design.Spacing.m) {
+                    RowChevron(direction: expanded ? .down : .right).frame(width: Design.Row.iconTile)
+                    Text("Riwayat, cookie, dan data situs").font(Design.Typography.rowDetail)
+                }
+                .frame(minHeight: Design.Column.icon)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(expanded ? "Tutup daftarnya" : "Buka daftarnya")
+            if expanded {
+                VStack(alignment: .leading, spacing: Design.Spacing.s) {
+                    instructions(for: row.browser)
+                    Text(
+                        "Menghapus cookie bisa bikin kamu keluar dari akun. Data offline bisa hilang, dan riwayat bisa ikut terhapus di perangkat yang tersinkron."
+                    )
+                    .foregroundStyle(.secondary)
+                    Button("Buka \(row.browser.name)") {
+                        Task {
+                            do {
+                                _ = try await NSWorkspace.shared.openApplication(at: row.app, configuration: .init())
+                                model.refreshRunning()
+                            } catch {
+                                openFailed = true
+                            }
+                        }
+                    }
+                }
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, Design.Row.iconTile + Design.Spacing.m)
+            }
+        }
+        .padding(.vertical, Design.Spacing.m)
+    }
+
+    private func instructions(for browser: WebBrowser) -> Text {
+        switch browser {
+        case .safari:
+            Text(
+                "Pilih Riwayat → Bersihkan Riwayat. Buat cookie dan data situs, buka Safari → Pengaturan → Privasi → Kelola Data Situs Web."
+            )
+        case .arc:
+            Text(
+                "Buka Arc → Settings → Profiles, pilih profil, lalu klik Clear Browsing Data. Pilih rentang waktu dan data yang mau dihapus."
+            )
+        default:
+            Text(
+                "Di browser, tekan ⇧⌘Delete. Cek rentang waktu dan pilih cuma data yang mau kamu hapus sebelum mengonfirmasi."
+            )
+        }
+    }
+}

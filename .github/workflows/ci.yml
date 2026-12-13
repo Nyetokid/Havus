@@ -63,6 +63,9 @@ jobs:
       - name: Test HavusCore
         run: swift test --package-path Packages/HavusCore
 
+      - name: Test app state
+        run: make test-app
+
       - name: Build app (unsigned)
         run: |
           xcodebuild build \
@@ -80,4 +83,4 @@ jobs:
 
       - name: Check formatting (informational)
         continue-on-error: true
-        run: xcrun swift-format lint --recursive Havus Packages/HavusCore/Sources Packages/HavusCore/Tests
+        run: xcrun swift-format lint --recursive Havus HavusTests Packages/HavusCore/Sources Packages/HavusCore/Tests

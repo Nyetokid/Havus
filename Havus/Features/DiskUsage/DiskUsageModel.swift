@@ -20,6 +20,8 @@ final class DiskUsageModel {
     private(set) var progress: DiskUsageScanner.Progress?
     /// The home folder first, the folder on screen last.
     private(set) var path: [DiskUsageItem] = []
+    /// In-memory only. Back and forward navigation restore each folder independently.
+    var topRows: [URL: URL] = [:]
     /// A small folder being scanned before it opens. Its row shows a spinner in the meantime.
     private(set) var opening: DiskUsageItem.ID?
     /// Only for the "Dikecualiin" tag: the map measures excluded items too, since it removes nothing.
@@ -119,7 +121,7 @@ final class DiskUsageModel {
         }
     }
 
-    /// Measures the whole home folder again and starts over at its top. The map on screen stays until it's done.
+    /// Refresh the map and reopen the deepest folder still present in the fresh listing.
     func scan() {
         task?.cancel()
         scansStarted += 1
@@ -128,6 +130,7 @@ final class DiskUsageModel {
         scanner = Self.scanner(for: home, hasFullDiskAccess: hasFullDiskAccess)
         let scanner = self.scanner
         let home = self.home
+        let previous = path.map(\.id)
         expectedBytes = mapHadFullDiskAccess == hasFullDiskAccess ? root?.bytes : nil
         progress = nil
         opening = nil
@@ -141,10 +144,13 @@ final class DiskUsageModel {
         }
         let start = Date.now
         task = Task {
-            let root = await Background.run { scanner.scan(home, progress: report) }
+            let (root, restored) = await Background.run {
+                let root = scanner.scan(home, progress: report)
+                return (root, scanner.restoredPath(in: root, following: previous))
+            }
             guard !Task.isCancelled else { return }
             let snapshot = DiskUsageSnapshot(root: root, date: start, hadFullDiskAccess: hasFullDiskAccess)
-            show(snapshot)
+            show(snapshot, restored: restored)
             Log.scan.notice(
                 "Disk map: \(Log.megabytes(root.bytes), format: .fixed(precision: 1)) MB in the home folder, in \(Date.now.timeIntervalSince(start), format: .fixed(precision: 1)) s. Everything readable: \(root.isComplete ? "yes" : "no", privacy: .public)"
             )
@@ -206,8 +212,11 @@ final class DiskUsageModel {
         defaults.set(now, forKey: Key.lastRemoval)
     }
 
-    private func show(_ snapshot: DiskUsageSnapshot) {
-        path = [snapshot.root]
+    private func show(_ snapshot: DiskUsageSnapshot, restored: [DiskUsageItem]? = nil) {
+        path = restored ?? [snapshot.root]
+        topRows = topRows.filter { folder, child in
+            path.first(where: { $0.id == folder })?.children?.contains(where: { $0.id == child }) == true
+        }
         mapDate = snapshot.date
         mapHadFullDiskAccess = snapshot.hadFullDiskAccess
         openedScans = [:]

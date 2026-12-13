@@ -104,7 +104,12 @@ struct DiskUsageView: View {
                 .frame(maxWidth: Design.paragraphWidth, alignment: .leading)
                 .padding(.top, Design.Spacing.l)
             }
-            // A new folder starts at the top of the list, and fades in.
+            // A folder keeps its place when revisited in this window.
+            .scrollPosition(
+                id: Binding<URL?>(
+                    get: { model.topRows[folder.id] },
+                    set: { model.topRows[folder.id] = $0 }), anchor: .top
+            )
             .id(folder.id)
             .transition(.opacity)
         }
@@ -131,7 +136,7 @@ struct DiskUsageView: View {
                 if index > 0 {
                     RowDivider(inset: Design.Column.icon + Design.Spacing.m)
                 }
-                row(item, share: share(item.bytes, of: folder))
+                row(item, share: share(item.bytes, of: folder)).id(item.id)
             }
             if folder.otherItems.count > 0 {
                 RowDivider(inset: Design.Column.icon + Design.Spacing.m)
@@ -295,10 +300,7 @@ private struct Breadcrumb: View {
         HStack(spacing: Design.Spacing.xs) {
             ForEach(Array(indices.enumerated()), id: \.offset) { position, index in
                 if position > 0 {
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
+                    RowChevron(size: 12)
                 }
                 if let index {
                     crumb(index)
@@ -358,6 +360,7 @@ private struct DiskUsageRow: View {
             FileIcon(url: item.url)
             HStack(spacing: Design.Spacing.s) {
                 Text(item.name)
+                    .font(Design.Typography.rowTitle)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if isExcluded {
@@ -371,9 +374,9 @@ private struct DiskUsageRow: View {
                 .monospacedDigit()
                 .frame(minWidth: Design.Column.size, alignment: .trailing)
             disclosure
-                .frame(width: Design.Column.chevron)
+                .frame(width: Design.Column.chevron, height: Design.Column.chevron)
         }
-        .padding(.vertical, Design.Spacing.s)
+        .frame(minHeight: Design.Row.compact)
         .contentShape(Rectangle())
         .help(Format.path(item.url))
     }
@@ -384,10 +387,7 @@ private struct DiskUsageRow: View {
             ProgressView()
                 .controlSize(.small)
         } else if item.kind == .folder {
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
+            RowChevron()
         } else {
             Color.clear
         }
@@ -417,7 +417,7 @@ private struct OtherItemsRow: View {
             Color.clear
                 .frame(width: Design.Column.chevron, height: 1)
         }
-        .padding(.vertical, Design.Spacing.s)
+        .frame(minHeight: Design.Row.compact)
         .help("Item yang lebih kecil, digabung biar daftarnya nggak kepanjangan.")
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isStaticText)

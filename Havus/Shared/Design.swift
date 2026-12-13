@@ -31,6 +31,13 @@ enum Design {
     /// A paragraph that runs the width of a page, such as a note under a list.
     static let paragraphWidth: CGFloat = 640
 
+    enum Row {
+        static let compact: CGFloat = 44
+        static let standard: CGFloat = 54
+        static let overview: CGFloat = 62
+        static let iconTile: CGFloat = 32
+    }
+
     /// The columns rows share, so checkboxes, icons and sizes line up from row to row.
     enum Column {
         static let checkbox: CGFloat = 20
@@ -47,10 +54,12 @@ enum Design {
 
     enum Typography {
         /// The one big number on Ringkasan.
-        static let hero = Font.system(size: 34, weight: .semibold, design: .rounded)
+        static let hero = Font.system(size: 28, weight: .semibold, design: .rounded)
         /// A page's key number, such as how much can be cleaned up.
         static let metric = Font.system(size: 26, weight: .semibold, design: .rounded)
         static let rowTitle = Font.body.weight(.medium)
+        static let rowDetail = Font.callout
+        static let amount = Font.body.monospacedDigit()
     }
 
     enum Motion {

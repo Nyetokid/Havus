@@ -52,6 +52,31 @@ struct JunkScannerTests {
         #expect(item.size(of: []) == 0)
     }
 
+    @Test func partialCleanupKeepsOnlyReviewedTargetsAndTheirSizes() throws {
+        let home = try TemporaryHome()
+        try home.makeFile(".Trash/first")
+        try home.makeFile(".Trash/locked", bytes: 50_000)
+        let result = JunkScanner(home: home.url).scan(try rule(.trash))
+        let item = try #require(result.items.first)
+        let first = try #require(item.removalTargets.first { $0.lastPathComponent == "first" })
+        let locked = try #require(item.removalTargets.first { $0.lastPathComponent == "locked" })
+        try home.makeFile(".Trash/addedAfterReview")
+        let remaining = result.removing([first])
+        #expect(remaining.items.first?.removalTargets == [locked])
+        #expect(remaining.totalSize == item.size(of: [locked]))
+        #expect(remaining.items.first?.size(of: [first]) == 0)
+        #expect(remaining.removing([locked]).items.isEmpty)
+    }
+
+    @Test func cleanupKeepsOtherRowsAndTheirOrder() throws {
+        let home = try TemporaryHome()
+        for name in ["one", "two", "three"] { try home.makeFile("Library/Caches/\(name)/data") }
+        let result = JunkScanner(home: home.url).scan(try rule(.userCaches))
+        let first = try #require(result.items.first)
+        #expect(result.removing([first.url]).items == Array(result.items.dropFirst()))
+        #expect(result.removing([]).items == result.items)
+    }
+
     @Test func skipsExcludedNames() throws {
         let home = try TemporaryHome()
         try home.makeFile("Library/Caches/CloudKit/state.db", bytes: 50_000)
@@ -68,6 +93,56 @@ struct JunkScannerTests {
         let inUse = Dictionary(uniqueKeysWithValues: result.items.map { ($0.name, $0.isInUse) })
 
         #expect(inUse == ["com.example.running": true, "com.example.idle": false])
+    }
+
+    @Test func omitsPartlyReadableCachesWithoutReportingACleanScan() throws {
+        let home = try TemporaryHome()
+        let scanner = JunkScanner(home: home.url)
+        let caches = try rule(.userCaches)
+        let hidden = try home.makeFile("Library/Caches/partial/locked/data")
+        try home.lock(hidden.deletingLastPathComponent())
+        let unreadable = scanner.scan(caches)
+        #expect(!unreadable.isComplete)
+        #expect(unreadable.items.isEmpty)
+
+        try home.makeFile("Library/Caches/partial/readable")
+        try home.makeFile("Library/Caches/other/data")
+        let mixed = scanner.scan(caches)
+        #expect(mixed.status == .partial)
+        #expect(mixed.items.map(\.name) == ["other"])
+        #expect(!mixed.removing(Set(mixed.items.map(\.url))).isComplete)
+    }
+
+    @Test func groupedTargetsNeverIncludeAnUnreadableTree() throws {
+        let home = try TemporaryHome()
+        let scanner = JunkScanner(home: home.url)
+        for id in [JunkRule.ID.homebrewCache, .trash] {
+            let group = try rule(id)
+            let hidden = try home.makeFile("\(group.relativePath)/partial/locked/data")
+            try home.makeFile("\(group.relativePath)/partial/readable")
+            try home.lock(hidden.deletingLastPathComponent())
+            #expect(scanner.scan(group).items.isEmpty)
+            let visible = try home.makeFile("\(group.relativePath)/visible")
+            let result = scanner.scan(group)
+            #expect(!result.isComplete)
+            #expect(result.items.first?.removalTargets.map(\.lastPathComponent) == ["visible"])
+            #expect(result.totalSize == DirectorySize.allocatedSize(of: visible))
+        }
+    }
+
+    @Test func trashCountsEmptyFoldersEvenWithoutAllocatedBytes() throws {
+        let home = try TemporaryHome()
+        let scanner = JunkScanner(home: home.url)
+        let trash = try rule(.trash)
+        try home.makeFolder(".Trash")
+        #expect(scanner.scan(trash).items.isEmpty)
+        let folder = try home.makeFolder(".Trash/empty")
+        let result = scanner.scan(trash)
+        #expect(result.totalSize == 0)
+        let item = try #require(result.items.first)
+        #expect(item.removalTargets.map(\.lastPathComponent) == ["empty"])
+        #expect(result.removing(Set(item.removalTargets)).items.isEmpty)
+        #expect(scanner.scan(trash, excluding: ExclusionList([folder])).items.isEmpty)
     }
 
     @Test func reportsMissingLocations() throws {

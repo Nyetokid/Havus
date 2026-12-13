@@ -10,6 +10,7 @@ struct UninstallerView: View {
         HSplitView {
             // HSplitView opens the list at its minimum width.
             appList
+                .disabled(model.isRemoving)
                 .frame(minWidth: 270, idealWidth: 270, maxWidth: 360)
             detail
                 .frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
@@ -66,6 +67,7 @@ struct UninstallerView: View {
                 AppRow(app: app, size: model.sizes[app.id])
             }
             .listStyle(.inset)
+            .scrollPosition(id: $model.topApp, anchor: .top)
         }
     }
 
@@ -101,6 +103,7 @@ private struct AppRow: View {
             FileIcon(url: app.url)
             VStack(alignment: .leading, spacing: 1) {
                 Text(app.name)
+                    .font(Design.Typography.rowTitle)
                     .lineLimit(1)
                 Group {
                     if let size {
@@ -114,13 +117,13 @@ private struct AppRow: View {
                 .monospacedDigit()
             }
         }
-        .padding(.vertical, 2)
+        .frame(minHeight: Design.Row.compact)
     }
 }
 
 private struct AppDetail: View {
     let app: InstalledApp
-    let model: UninstallerModel
+    @Bindable var model: UninstallerModel
     let onRemove: () -> Void
     @Environment(ExclusionStore.self) private var exclusions
     @Environment(PermissionCenter.self) private var permissions
@@ -152,12 +155,23 @@ private struct AppDetail: View {
                 }
                 .padding(Design.pageMargin)
             }
+            .scrollPosition(id: $model.topComponent, anchor: .top)
+            .disabled(model.isRemoving)
+            if let outcome = model.outcome, !model.isRemoving {
+                OutcomeView(outcome: outcome)
+                    .padding(.horizontal, Design.pageMargin)
+                    .padding(.bottom, Design.Spacing.m)
+            }
             ActionBar {
-                Text("\(Format.bytes(model.selectedBytes)) bakal dipindah ke Tong Sampah")
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .animation(Design.Motion.quick, value: model.selectedBytes)
+                if model.isRemoving {
+                    CleanupProgress()
+                } else {
+                    Text("\(Format.bytes(model.selectedBytes)) bakal dipindah ke Tong Sampah")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .animation(Design.Motion.quick, value: model.selectedBytes)
+                }
             } trailing: {
                 Button(removeTitle, action: onRemove)
                     .buttonStyle(.borderedProminent)
@@ -198,6 +212,7 @@ private struct AppDetail: View {
                 tag: model.isSelectedAppExcluded ? "Dikecualiin" : nil, tagTint: .secondary,
                 isSelected: model.includesApp, isEnabled: !model.isSelectedAppExcluded
             ) { model.includesApp.toggle() }
+            .id(app.id)
 
             if model.isLoadingLeftovers {
                 Divider()
@@ -221,6 +236,7 @@ private struct AppDetail: View {
                         tag: leftover.match.tag,
                         isSelected: model.leftoverSelection.contains(leftover.id)
                     ) { model.toggleLeftover(leftover) }
+                    .id(leftover.url)
                     .contextMenu {
                         Button("Tampilkan di Finder") { NSWorkspace.shared.activateFileViewerSelecting([leftover.url]) }
                         Divider()
@@ -229,6 +245,7 @@ private struct AppDetail: View {
                 }
             }
         }
+        .scrollTargetLayout()
         .card(padding: 0)
     }
 }
@@ -273,7 +290,8 @@ private struct ComponentRow: View {
             }
         }
         .padding(.horizontal, Design.Spacing.l)
-        .padding(.vertical, Design.Spacing.m)
+        .padding(.vertical, Design.Spacing.s)
+        .frame(minHeight: Design.Row.standard)
         .selectableRow(isSelected ? .on : .off, toggle: toggle)
         .disabled(!isEnabled)
     }
@@ -284,28 +302,28 @@ private struct OutcomeView: View {
     @Environment(PermissionCenter.self) private var permissions
 
     var body: some View {
-        if outcome.appBlocked {
-            EmptyState(
-                symbol: "exclamationmark.triangle", tint: .orange,
-                title: Text("Belum berhasil"),
+        if outcome.removedApp {
+            EmptyState(symbol: "checkmark", title: Text("Beres!"), message: message)
+        } else if outcome.appBlocked {
+            NoticeBanner(
+                tone: .warning, symbol: "exclamationmark.triangle",
+                title: outcome.removedLeftovers > 0 ? message : Text("Belum berhasil"),
                 message: Text(
                     "macOS nolak mindahin \(outcome.appName). Coba nyalain Havus di **Privasi & Keamanan → Manajemen App**, atau hapus manual lewat Finder."
                 )
             ) {
                 Button("Buka Pengaturan") { permissions.openAppManagementSettings() }
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.defaultAction)
             }
-        } else if !outcome.removedApp, outcome.removedLeftovers == 0, outcome.failedCount > 0 {
-            // Only leftovers were chosen, and none of them moved.
-            EmptyState(
-                symbol: "exclamationmark.triangle", tint: .orange,
-                title: Text("Belum berhasil"),
+        } else if outcome.removedLeftovers == 0, outcome.failedCount > 0 {
+            NoticeBanner(
+                tone: .warning, symbol: "exclamationmark.triangle",
                 message: Text(
                     "\(outcome.failedCount) file sisa \(outcome.appName) nggak bisa dipindah ke Tong Sampah karena lagi dipakai atau butuh izin."
                 ))
         } else {
-            EmptyState(symbol: "checkmark", title: Text("Beres!"), message: message)
+            NoticeBanner(
+                tone: outcome.failedCount > 0 ? .warning : .success,
+                symbol: outcome.failedCount > 0 ? "exclamationmark.triangle" : "checkmark", message: message)
         }
     }
 
