@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Shown once, on the first launch: how Havus keeps files safe, Full Disk Access, and the daily check for new versions,
-/// which is on unless turned off on the last step. It doesn't run before that step is answered.
+/// First-launch choices: how cleanup works, optional Full Disk Access, then manual or automatic version checks.
+/// Automatic checks wait for the update disclosure to be acknowledged.
 struct OnboardingView: View {
     let finish: () -> Void
     @Environment(PermissionCenter.self) private var permissions

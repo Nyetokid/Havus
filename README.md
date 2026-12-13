@@ -4,75 +4,74 @@
 
 **A lightweight, open-source Mac cleaner that minds its own business.**
 
-Havus (a playful twist on *hapus*, Indonesian for "delete") cleans caches, logs and developer junk, uninstalls apps together with their leftovers, finds large files you rarely open, shows which folders take up the most space, and turns off programs that start on their own. Everything runs locally on your Mac: no account, no ads, and your files never leave it.
+Havus (a playful twist on *hapus*, Indonesian for “delete”) helps you see where your storage goes, review files and caches, remove apps and manage programs that start automatically. Scans and cleanup run locally. No account, ads or third-party SDKs.
 
-The app speaks casual Indonesian and English, following your Mac's language. [Ringkasan dalam Bahasa Indonesia ada di bawah.](#bahasa-indonesia)
+[Download a release](https://github.com/Nyetokid/Havus/releases/latest) · [What's changed](CHANGELOG.md) · [Bahasa Indonesia](#bahasa-indonesia)
 
-> [!WARNING]
-> Havus is in early development. Everything goes to the Trash first, but please review before you clean.
+> [!IMPORTANT]
+> **Check your Mac before updating.** The source on `main` and releases after 0.7.0 require **macOS 26 Tahoe or later on Apple silicon**. [Havus 0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0) is the last universal build for Intel and Apple silicon, with a minimum of macOS 14 Sonoma. An update notification alone doesn't establish compatibility. Only the latest release gets [security fixes](SECURITY.md).
+
+## Releases and source
+
+The feature guide below describes **`main`**, not necessarily the download. Check [GitHub Releases](https://github.com/Nyetokid/Havus/releases) for the published version and [Unreleased](CHANGELOG.md#unreleased) for changes not yet assigned to a release. Merging a PR does not publish a build.
+
+Browser Privacy and optional Cleanup History shipped in [0.7.0](CHANGELOG.md#070---2026-12-13). Old Installers, Project Cleanup, Duplicate Files, Disk Map's Changes and Insights, and the Go menu were added **after** 0.7.0 in [PR #88](https://github.com/Nyetokid/Havus/pull/88). They are not in the 0.7.0 download.
 
 ## Features
 
-| Feature | What it covers |
-|---|---|
-| **System junk** (*Sampah Sistem*) | App caches and logs, Mail attachments you opened, iPhone/iPad update files, Trash contents |
-| **Developer junk** (*Sampah Developer*) | Xcode (DerivedData, Archives, Device Support, Previews), Simulator caches, Homebrew, npm, Yarn, pnpm, CocoaPods, SwiftPM, pip, Go, Gradle, Bun, Cargo |
-| **Project Cleanup** (*Sisa Proyek*) | Choose a local projects folder to review npm `node_modules`, Next.js `.next/cache`, SwiftPM `.build/out` and Cargo `target`. Nothing starts selected. Recent activity blocks selection for seven days. Check for manual edits before moving a folder to the Trash |
-| **Browser privacy** (*Privasi Browser*) | Review and clear caches for Safari, Chrome, Firefox, Edge, Brave and Arc. Nothing starts selected. Quit the browser first. For history, cookies and site data, Havus shows the steps and opens the browser for you |
-| **Old Installers** (*Sisa Installer*) | Review DMG, PKG, MPKG and XIP files directly in Downloads. Starts at 30 days, with nothing selected. Check the files in Finder first: a disk image can hold personal files. Mounted or unverified DMGs can't be selected here |
-| **Uninstaller** (*Hapus Aplikasi*) | Removes an app together with its leftovers, or only the leftovers to "reset" it |
-| **Large & old files** (*File Gede & Lama*) | Finds big, rarely opened files using the Spotlight index, so it's fast. Use the arrow keys to highlight a file, Space for Quick Look, Return to select or deselect it, and ⌘Return to review your selection |
-| **Duplicate files** (*File Kembar*) | Compare file contents across local folders, preview copies with Quick Look and choose which ones to move to the Trash. At least one copy stays. File sizes are not a promise of space saved: APFS clones can share blocks |
-| **Disk map** (*Peta Disk*) | Shows which folders in your home folder take up the most space, biggest first. Click a folder to look inside. It opens with your last scan. **Insights** groups your home folder by location and estimates how much of the volume’s used space the scan didn’t cover. **Changes** compares the last two scans, largest changes first. Only the latest map stays on your Mac between launches unless you opt to keep the previous one too. The map may include names and sizes of excluded items. Nothing is removed here |
-| **Cleanup history** (*Riwayat Pembersihan*) | Optional, off by default. Keeps the last 50 cleanup summaries locally, with counts and sizes but no file names or paths. Clearing the history leaves the Trash alone |
-| **Startup items** (*Jalan Otomatis*) | Lists the launch agents in your Library with the app each belongs to. Turn one off, or move it to the Trash |
+Overview, the sidebar and the **Go** menu use the same groups. **Scan Junk** starts only the two scans under **Clean Up**. It never starts a removal.
 
-## Finding your way around
+| Group | Tool | What to expect |
+|---|---|---|
+| Clean Up | **System Junk** (*Sampah Sistem*) | Review app caches, logs, opened Mail attachments, iPhone/iPad update files and Trash contents. Permanent deletion requires a separate decision. |
+| Clean Up | **Developer Junk** (*Sampah Developer*) | Review Xcode and Simulator data, Homebrew, npm, Yarn, pnpm, CocoaPods, SwiftPM, pip, Go, Gradle, Bun and Cargo caches. Inspect archives before removing them. |
+| Scan Separately | **Browser Privacy** (*Privasi Browser*) | Quit Safari, Chrome, Firefox, Edge, Brave or Arc to select caches by profile. History, cookies and site data stay under the browser's own controls. |
+| Scan Separately | **Old Installers** (*Sisa Installer*) | Review DMG, PKG, MPKG and XIP files directly in Downloads. The default minimum age is 30 days. A disk image can hold personal files. Mounted DMGs and those whose status can't be checked are blocked. |
+| Scan Separately | **Project Cleanup** (*Sisa Proyek*) | Choose a local folder to review npm `node_modules`, Next.js `.next/cache`, SwiftPM `.build/out` and Cargo `target`. Check for manual edits. Activity in the last seven days blocks selection. |
+| Storage | **Disk Map** (*Peta Disk*) | Explore your home folder without deleting anything. **Changes** compares two scans; **Insights** groups measured space by location. Unmapped space is not a cleanup target. |
+| Storage | **Large & Old Files** (*File Gede & Lama*) | Filter by size and last use. Use ↑/↓ to highlight, Space for Quick Look, Return to select or deselect, and ⌘Return to review. |
+| Storage | **Duplicate Files** (*File Kembar*) | Compare contents across local folders. Expand a pair to see both paths. At least one copy must remain. APFS files can share space, so file size is not guaranteed savings. |
+| Manage | **Uninstaller** (*Hapus Aplikasi*) | Move an app and selected leftovers to the Trash. Resetting keeps the app but can remove selected data and settings. If the app can't be moved, Havus stops before removing its data. |
+| Manage | **Startup Items** (*Jalan Otomatis*) | Inspect your own `~/Library/LaunchAgents`, turn an agent off or on, or move its file to the Trash. Use System Settings for other login items. |
+| Manage | **Cleanup History** (*Riwayat Pembersihan*) | Off by default. Keeps up to 50 summaries locally, without file names or paths. Clearing history does not empty the Trash. |
 
-Overview and the sidebar use the same groups. **Scan Junk** checks System Junk and Developer Junk only. Browser Privacy, Old Installers and Project Cleanup each need a separate scan. **Storage** groups Disk Map, Large & Old Files and Duplicate Files. **Resume Review** takes you back to pending selections. A mixed junk selection offers two separate actions: move ordinary items to the Trash or review permanent deletion. **Review Entire Trash** includes older items, not just the last cleanup. You can open any tool from the **Go** menu, even when the sidebar is hidden. Use **⌘[** and **⌘]** to go back and forward between pages, and **⌘1** for Overview.
+Use **⌘[** and **⌘]** to go back and forward between pages, and **⌘1** for Overview. **Resume Review** returns to explicit selections in supported tools. **Select Again** marks a failed item for another review; it does not move it.
 
-## Principles
+## Before you clean
 
-- **Safety first.** Every item is previewed and selectable. Everything goes to the Trash, except when you explicitly empty the Trash.
-- **Only touches what it knows.** Cleanup locations come from an auditable rule list ([`JunkRule+Catalog.swift`](Packages/HavusCore/Sources/HavusCore/Junk/JunkRule+Catalog.swift)), and every deletion is checked again by `PathGuard`.
-- **Leaves alone what you protect.** Files and folders on your exclusion list (**Settings → Exclusions**, or right-click a result) never show up in cleanup results, and `PathGuard` refuses to remove them or any folder that holds them.
-- **Private.** No account, no ads, no analytics. Havus goes online for one thing only: once a day it asks havus.web.id whether a newer version is out, and the site counts these checks to know how many Macs use Havus. A check names Havus's and macOS's versions, the day, and whether it's the install's first counted check ever, of the week or of the month. Havus makes no ID and sends no name; the site looks up the country from the address, then forgets the address and keeps only daily counts ([details](docs/architecture.md#update-check)). To stop it, turn off **Havus → Check for Updates Automatically**. What Havus keeps, such as your last disk map, stays on your Mac.
-- **Lightweight.** Native Swift + SwiftUI with zero third-party dependencies. Version 0.1.0: 1.5 MB app, about 34 MB of memory when idle.
+- **Review first.** Some junk and matching app leftovers start checked. Browser caches, installer files, project artifacts and duplicates do not. In System Junk you can move ordinary items without deleting anything already in the Trash.
+- **Trash is not free space.** In Finder, open the Trash, right-click an item and choose **Put Back** while it is still there. **Review Entire Trash** can include older files, not just your last cleanup. Confirming permanent deletion cannot be undone.
+- **Exclusions protect against removal.** Add paths in **Settings → Exclusions** or from a supported result's context menu. Havus also blocks removal of folders that contain protected items. Disk Map still counts excluded items and can store their names and sizes. An excluded app may remain listed, with its bundle protected.
+- **Full Disk Access is optional.** Without it, some locations such as the Trash, Mail attachments and Safari caches may be unavailable. To grant it later, open **System Settings → Privacy & Security → Full Disk Access**, enable Havus and rescan. The permission does not override exclusions or guarantee every location is readable.
+
+## Privacy and updates
+
+Disk Map saves its latest map locally, including retained names and sizes. **Keep the previous map on this Mac** optionally stores a second map. This is independent of Cleanup History. Neither the maps nor scan results are sent with update checks.
+
+On first launch choose **Check Manually** or **Turn On Automatic Checks**. Change this in **Settings → General**. Havus checks `havus.web.id`, not the GitHub API. With automatic checks enabled, the site counts a check at most once per UTC day using the app version, macOS major/minor version, date and first-check flags. Havus creates no device ID. A manual check with automatic checks off, or after the daily count, only asks for the latest version. See the [request details](docs/architecture.md#update-check).
+
+Havus does not install updates. **Havus → Check for Updates…** checks immediately. Read the [changelog](https://havus.web.id/en/changelog/) and [update steps](https://havus.web.id/en/update/) before replacing the app. **Help → Report a Problem…** opens GitHub or email; review any diagnostic files before attaching them yourself.
 
 ## Requirements
 
-**Starting with the next release after 0.7.0, Havus requires macOS 26 Tahoe or later and a Mac with Apple silicon (arm64).** Both requirements apply, even if an Intel Mac can run Tahoe.
-
-[Havus 0.7.0](../../releases/tag/v0.7.0) is the last universal build for Intel Macs and for Apple silicon Macs running macOS 14 Sonoma or 15 Sequoia. If your Mac doesn’t meet the new requirements, keep that version instead of installing a newer one. Only the latest release receives [security fixes](SECURITY.md).
-
-## Language
-
-Havus speaks Indonesian and English. It uses whichever of the two comes first in your preferred languages (**System Settings → General → Language & Region**), and Indonesian when neither is on the list. To choose a language for Havus alone, click **+** under **Applications** in the same pane.
+For `main`: Apple silicon (`arm64`), macOS 26.0 or later. To build from source, use Xcode 26+ with Swift 6.2+ in a native arm64 terminal. For older Macs, see [Releases and source](#releases-and-source) and the [0.7.0 release](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0).
 
 ## Installation
 
 ### From GitHub Releases
 
-Havus releases aren't notarized by Apple yet, so macOS blocks the app the first time you open it.
-
-1. Download `Havus-x.y.z.zip` and `Havus-x.y.z.zip.sha256` from [Releases](../../releases) and verify the checksum:
+1. Pick a [compatible release](https://github.com/Nyetokid/Havus/releases). Download `Havus-x.y.z.zip` and `Havus-x.y.z.zip.sha256` into the same folder. Substitute the actual version and verify the checksum there:
 
    ```sh
    shasum -a 256 -c Havus-x.y.z.zip.sha256
    ```
 
-2. Unzip it and move `Havus.app` to your **Applications** folder.
-3. Open Havus. If macOS blocks it, go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+2. If verification succeeds, unzip the archive and move `Havus.app` to **Applications**.
+3. The self-signed builds are not notarized by Apple. If macOS blocks the verified app on first launch, go to **System Settings → Privacy & Security → Open Anyway**.
 
-Every release since 0.3.0 is signed with the same Havus certificate. To check a copy, run `codesign -d -r- /Applications/Havus.app`: the output ends with `certificate leaf = H"9e4a60cb751d37f504f5290a9ead326f31e739b5"`.
-
-### Updating
-
-Havus can't install updates by itself yet, but it tells you when there's a new version: once a day it asks havus.web.id, unless you turn off **Havus → Check for Updates Automatically** in the menu bar. **Havus → Check for Updates…** checks right away. When a new version is out, Havus links to [what's new](https://havus.web.id/en/changelog/), and [havus.web.id/en/update](https://havus.web.id/en/update/) has the steps to install it. Since 0.3.0, Full Disk Access stays on when you update.
+Releases since 0.3.0 use a consistent Havus signing certificate to preserve Full Disk Access across updates. To check the expected signing identity, see [Release signing certificate](docs/maintainer.md#release-signing-certificate).
 
 ### Build from source
-
-Requires Xcode 26 or later on an Apple silicon Mac running macOS 26 or later.
 
 ```sh
 git clone https://github.com/Nyetokid/Havus.git
@@ -80,73 +79,57 @@ cd Havus
 make run
 ```
 
-## Full Disk Access
+This launches **Havus Debug**, with separate settings and permissions. By default, it identifies itself as a development build. A manual version check shows the latest public release without comparing it to the local build placeholder. See [Contributing](CONTRIBUTING.md) for setup and testing.
 
-macOS protects some locations (the Trash, Mail attachments, other apps' data). For a complete scan, open **System Settings → Privacy & Security → Full Disk Access** and turn on Havus. Without it, Havus still works but skips those locations.
+## Language
 
-> [!NOTE]
-> Since 0.3.0, every release is signed with the same certificate, so macOS keeps this permission when you update. Coming from 0.2.0 or earlier, turn it on one more time.
+Havus uses the first of Indonesian and English in your preferred languages, falling back to Indonesian. To choose a language just for Havus, add it under **System Settings → General → Language & Region → Applications**.
 
 ## Roadmap
 
-Everything Havus does today is free and will stay free. An optional paid tier may come later, but safety features, such as the exclusion list, will always be free.
+The [open roadmap issues](https://github.com/Nyetokid/Havus/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap) track proposals, not promises for the next release. Check the implementation and release notes before treating an older issue description as current.
 
-Each open item has its own issue, where you can follow progress, share ideas or offer to help. The [roadmap label](https://github.com/Nyetokid/Havus/issues?q=label%3Aroadmap) lists them all.
+- [#18](https://github.com/Nyetokid/Havus/issues/18): Startup Items already handles the user's launch agents. System-wide management is separate work.
+- [#19](https://github.com/Nyetokid/Havus/issues/19): privileged maintenance is proposed, not implemented. It depends on [#23](https://github.com/Nyetokid/Havus/issues/23), Developer ID signing and notarization. Homebrew Cask is also tracked there.
+- [#20](https://github.com/Nyetokid/Havus/issues/20): browser cache cleanup shipped in 0.7.0. Direct removal of history, cookies and site data is not implemented.
 
-- [ ] Login items and launch agents manager: [#18](https://github.com/Nyetokid/Havus/issues/18) (your own launch agents are done; system-wide ones need root)
-- [ ] Maintenance tasks that need root (`SMAppService` + XPC helper): [#19](https://github.com/Nyetokid/Havus/issues/19)
-- [ ] Browser privacy cleanup: [#20](https://github.com/Nyetokid/Havus/issues/20) (cache cleanup is available; history, cookies and site data are managed in the browser)
-- [ ] Notarization and Homebrew Cask: [#23](https://github.com/Nyetokid/Havus/issues/23)
-- [x] App icon
-- [x] New version notifications (once a day)
-- [x] Exclusion list (files and folders Havus never touches)
-- [x] English UI, following your Mac's language
-- [x] Disk map: which folders take up the most space
+Existing features will stay free, including safety features such as exclusions.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Most wanted: new cleanup rules (with evidence that they're safe), bug reports, and design feedback. Technical background lives in [docs/](docs/).
-
-Issues and pull requests in English are preferred; Bahasa Indonesia is welcome too.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/architecture.md), [stack decisions](docs/stack-decision.md) and the [maintainer guide](docs/maintainer.md). English and Bahasa Indonesia are welcome in issues and PRs.
 
 ## Security
 
-Found a vulnerability? Please don't open a public issue. See [SECURITY.md](SECURITY.md).
+Report security issues privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## License
 
-Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General Public License, version 3 only](LICENSE) (GPL-3.0-only). The Havus name and app icon aren't covered by the GPL; see [TRADEMARKS.md](TRADEMARKS.md).
+Copyright © 2026 Debi Kurnia. Havus's code is licensed under [GNU GPL v3.0 only](LICENSE). The Havus name and icon are separate; see [TRADEMARKS.md](TRADEMARKS.md).
 
 ---
 
 ## Bahasa Indonesia
 
-**Mulai rilis berikutnya setelah 0.7.0, Havus membutuhkan macOS 26 Tahoe atau lebih baru dan Mac dengan Apple silicon (arm64).** Keduanya wajib. Kalau Mac kamu memakai Intel atau masih menjalankan macOS 14 Sonoma atau 15 Sequoia, gunakan [Havus 0.7.0](../../releases/tag/v0.7.0), versi universal terakhir. Hanya rilis terbaru yang menerima [perbaikan keamanan](SECURITY.md).
+**Havus** membantu kamu melihat pemakaian penyimpanan Mac, meninjau file yang bisa dipindahkan, menghapus aplikasi beserta sisanya, dan mengatur program yang berjalan otomatis. Pemindaian dan pembersihan berjalan di Mac kamu.
 
-**Havus** (plesetan dari kata *hapus*) adalah pembersih Mac yang ringan, open source, dan nggak kepo. Havus bantu kamu bersihin cache, log, sisa build developer, aplikasi beserta file sisanya, nemuin file gede yang jarang dibuka, nunjukin folder mana yang paling makan tempat, sampai matiin program yang jalan otomatis. Semuanya jalan lokal di Mac kamu, tanpa akun dan iklan, dan file kamu nggak pernah keluar dari Mac kamu. Semua yang dihapus masuk Tong Sampah dulu, jadi masih bisa dibalikin. Ada file atau folder yang nggak boleh dibersihkan? Masukin ke **Pengaturan → Pengecualian**, atau klik kanan item di hasil pindai. Peta Disk tetap bisa menghitung dan menyimpan nama serta ukuran item tersebut.
+**Sebelum mengunduh:** kode di `main` dan rilis setelah 0.7.0 membutuhkan **macOS 26 Tahoe atau lebih baru dan Apple silicon**. Kalau Mac kamu memakai Intel atau masih menjalankan macOS 14 atau 15, [0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0) adalah versi universal terakhir. Hanya rilis terbaru yang mendapat [perbaikan keamanan](SECURITY.md). Cek [rilis publik](https://github.com/Nyetokid/Havus/releases/latest) dan [perubahan yang belum dirilis](CHANGELOG.md#unreleased) secara terpisah.
 
-**Navigasi:** Pakai ⌘[ untuk balik ke halaman sebelumnya, ⌘] untuk maju, dan ⌘1 untuk kembali ke Ringkasan. **Pindai Sampah** cuma mengecek Sampah Sistem dan Sampah Developer. Privasi Browser, Sisa Installer, dan Sisa Proyek dipindai terpisah.
+**Yang ada di 0.7.0:** Privasi Browser sudah bisa membersihkan cache per profil. Keluar dari browser dengan ⌘Q dulu. Riwayat, cookie, dan data situs tetap dikelola di browser. Riwayat Pembersihan opsional menyimpan maksimal 50 ringkasan tanpa nama atau lokasi file.
 
-**Privasi Browser:** Keluar dari browser pakai ⌘Q, lalu pilih cache yang mau dipindah ke Tong Sampah. Cache Safari butuh Akses Disk Penuh. Buat riwayat, cookie, dan data situs, ikuti panduan di Havus dan pilih datanya langsung di browser. Menghapus cookie bisa bikin kamu keluar dari akun.
+**Yang ditambahkan setelah 0.7.0:**
 
-**Sisa Proyek:** Pilih folder proyek lokal buat ngecek dependensi npm, cache Next.js, dan hasil build SwiftPM atau Cargo. Aktivitas dalam tujuh hari terakhir bikin folder nggak bisa dipilih. Cek perubahan manual dulu sebelum memindahkannya ke Tong Sampah. Nanti kamu mungkin perlu pasang ulang dependensi atau build ulang.
+- **Sisa Installer** memeriksa file DMG, PKG, MPKG, dan XIP langsung di Unduhan. **Sisa Proyek** memeriksa dependensi npm, cache Next.js, dan hasil kompilasi SwiftPM atau Cargo di folder pilihanmu. Keduanya mulai tanpa pilihan otomatis.
+- **File Kembar** membandingkan isi file, bukan namanya. Minimal satu salinan tetap disimpan. **Peta Disk → Perubahan** membandingkan dua pemindaian. **Rincian** menjelaskan pemakaian per kategori. Ruang yang belum terpetakan bukan berarti sampah.
+- **Navigasi:** ⌘[ untuk kembali, ⌘] untuk maju, ⌘1 untuk Ringkasan. **Pindai Sampah** cuma memeriksa Sampah Sistem dan Sampah Developer. Privasi Browser, Sisa Installer, dan Sisa Proyek dipindai terpisah.
+- Memindahkan file biasa dan menghapus isi Tong Sampah secara permanen adalah dua keputusan terpisah. **Tinjau seluruh Tong Sampah** juga bisa mencakup file lama. Untuk memulihkan file yang masih ada, klik kanan di Tong Sampah lewat Finder dan pilih **Kembalikan**. Riwayat bukan tombol urungkan.
 
-**Sisa Installer:** Cek file DMG, PKG, MPKG, dan XIP langsung di Unduhan. Awalnya yang tampil cuma file berumur minimal 30 hari, tanpa ada yang dipilih. Cek dulu di Finder karena DMG bisa berisi data pribadi. DMG yang lagi dipakai atau statusnya nggak diketahui nggak bisa dipilih di sini.
+**Pengecualian:** tambahkan file atau folder di **Pengaturan → Pengecualian**. Item itu dilindungi dari penghapusan, tetapi Peta Disk tetap bisa menghitung dan menyimpan nama serta ukurannya di Mac. Peta terbaru disimpan otomatis; menyimpan peta sebelumnya bersifat opsional dan terpisah dari Riwayat Pembersihan.
 
-**File Kembar:** Pilih satu atau beberapa folder lokal untuk mencari file dengan isi yang sama. Cek lewat Lihat Sekilas, lalu centang salinan yang mau dipindah ke Tong Sampah. Minimal satu salinan tetap disimpan. Ukuran file belum tentu sama dengan ruang yang bisa dikosongkan karena file di APFS bisa berbagi ruang.
+**Instalasi:** unduh ZIP yang sesuai dan berkas `.sha256` dari [Releases](https://github.com/Nyetokid/Havus/releases). [Periksa checksum](#from-github-releases) sebelum mengekstrak ZIP dan memindahkan Havus ke Aplikasi. Kalau macOS memblokir aplikasi yang sudah diverifikasi, buka **Pengaturan Sistem → Privasi & Keamanan → Buka Saja**. Akses Disk Penuh opsional; tanpa izin ini beberapa lokasi bisa dilewati.
 
-**Peta Disk → Rincian:** Lihat pemakaian ruang per kategori, lalu buka kategori untuk mengecek lokasi yang dihitung. Angka **Belum terpetakan** adalah perkiraan selisih antara pemakaian volume dan hasil pindai folder home, bukan jumlah sampah yang bisa dihapus.
+**Pembaruan:** pilih **Cek manual aja** atau **Nyalain cek otomatis** saat pertama membuka Havus. Pengaturan ini bisa diubah di **Pengaturan → Umum**. Cek otomatis ke havus.web.id dihitung tanpa ID perangkat, paling banyak sekali per hari UTC. Havus hanya memberi tahu, bukan memasang pembaruan. Periksa syarat Mac sebelum mengikuti [panduan pembaruan](https://havus.web.id/update/).
 
-**Peta Disk → Perubahan:** Setelah dua kali pindai, kamu bisa lihat file dan folder mana yang membesar atau mengecil. Mau lihat perbandingannya lagi setelah Havus ditutup? Nyalain **Simpan peta sebelumnya di Mac ini**. Kalau nggak, cuma peta terbaru yang disimpan.
+**Bahasa:** Havus mengikuti urutan bahasa Indonesia dan Inggris di pengaturan Mac. Untuk memilih bahasa khusus Havus, tambahkan Havus di **Pengaturan Sistem → Umum → Bahasa & Wilayah → Aplikasi**.
 
-**Riwayat Pembersihan:** Kalau kamu nyalain, Havus menyimpan 50 ringkasan terakhir di Mac ini tanpa nama file atau lokasi. Menghapus riwayat nggak mengosongkan Tong Sampah. Untuk memulihkan file yang masih ada di sana, klik kanan file di Finder lalu pilih **Kembalikan**.
-
-**Bahasa:** Havus bisa bahasa Indonesia dan Inggris, dan ngikutin bahasa yang duluan di daftar **System Settings → General → Language & Region**. Mac kamu pakai bahasa Inggris, tapi mau Havus tetap bahasa Indonesia? Di halaman yang sama, klik **+** di bagian **Applications**, pilih Havus, lalu pilih Bahasa Indonesia.
-
-**Cara install:** unduh `Havus-x.y.z.zip` dari halaman [Releases](../../releases), ekstrak, lalu pindahin `Havus.app` ke folder **Applications**. Karena belum di-notarize Apple, waktu pertama kali dibuka kamu perlu ke **System Settings → Privacy & Security**, lalu klik **Open Anyway**. Biar hasil scan lengkap, nyalain Havus di **Privacy & Security → Full Disk Access**. Mulai versi 0.3.0, izin ini tetap nyala walaupun Havus di-update.
-
-**Cara update:** Havus belum bisa pasang update sendiri, tapi ngabarin kalau ada versi baru: sehari sekali Havus nanya ke havus.web.id. Ceknya ikut dihitung biar ketahuan berapa Mac yang pakai Havus, tanpa ID: yang dikirim cuma versi Havus dan macOS, tanggalnya, dan apakah ini cek pertama di minggu atau bulan itu. Mau matiin? Lewat menu **Havus → Cek Versi Baru Otomatis**. Langkah update-nya ada di [havus.web.id/update](https://havus.web.id/update/).
-
-Semua fitur yang ada sekarang gratis dan bakal tetap gratis. Nanti mungkin ada fitur tambahan berbayar, tapi fitur keamanan selalu gratis.
-
-Mau lapor bug atau kasih ide? Boleh pakai Bahasa Indonesia di [Issues](../../issues).
+Semua fitur yang sudah ada tetap gratis. Laporkan bug biasa atau usulan di [Issues](https://github.com/Nyetokid/Havus/issues). Untuk masalah keamanan, ikuti [panduan pelaporan privat](SECURITY.md).

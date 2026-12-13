@@ -14,3 +14,5 @@
 - [ ] New or changed cleanup rules come with evidence that they're safe, plus tests
 - [ ] UI text is casual Indonesian ("kamu"), with English in `Localizable.xcstrings` (see the glossary in CONTRIBUTING.md)
 - [ ] `CHANGELOG.md` explains what users will notice under "Unreleased" (see "Writing the changelog" in CONTRIBUTING.md)
+- [ ] Docs match the implementation and distinguish unreleased changes from published behavior
+- [ ] For UI changes, state which manual checks were run and which are still pending

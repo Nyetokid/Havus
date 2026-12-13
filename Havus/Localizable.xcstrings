@@ -595,16 +595,6 @@
         }
       }
     },
-    "Ada file sisa yang nggak bisa dibaca Havus, jadi ukurannya belum lengkap. Nyalain Akses Disk Penuh biar kebaca semua." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Havus can't read some leftover files, so their sizes aren't complete. Turn on Full Disk Access so it can read them all."
-          }
-        }
-      }
-    },
     "Ada file yang dilewati. Pindai ulang kalau file berubah atau masih dipakai." : {
       "localizations" : {
         "en" : {
@@ -1187,6 +1177,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To empty the Trash, Havus needs Full Disk Access. Or empty it yourself in Finder."
+          }
+        }
+      }
+    },
+    "Build pengembangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Development build"
           }
         }
       }
@@ -2293,16 +2293,6 @@
         }
       }
     },
-    "File-nya kosong atau rusak, jadi nggak pernah dijalanin macOS." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file is empty or broken, so macOS never runs it."
-          }
-        }
-      }
-    },
     "File-nya udah nggak ada." : {
       "localizations" : {
         "en" : {
@@ -2762,6 +2752,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Havus couldn't turn off %@"
+          }
+        }
+      }
+    },
+    "Havus nggak bisa membandingkan build ini dengan rilis publik." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havus can’t compare this build with the public release."
           }
         }
       }
@@ -3958,16 +3958,6 @@
         }
       }
     },
-    "Nggak kepakai" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unused"
-          }
-        }
-      }
-    },
     "Ngikutin bahasa Mac kamu" : {
       "localizations" : {
         "en" : {
@@ -4634,12 +4624,12 @@
         }
       }
     },
-    "Pustaka Foto dan Musik nggak ikut dicari, karena Akses Disk Penuh belum nyala." : {
+    "Pustaka Foto, Musik, dan TV dilewati saat pencarian tanpa akses penuh." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Photos and Music libraries weren't searched, because Full Disk Access is off."
+            "value" : "The search skipped the Photos, Music and TV libraries without Full Disk Access."
           }
         }
       }
@@ -4680,6 +4670,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset App…"
+          }
+        }
+      }
+    },
+    "Rilis publik terbaru: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest public release: %@"
           }
         }
       }
@@ -5184,12 +5184,12 @@
         }
       }
     },
-    "Tanpa akun atau iklan. Havus cuma online buat ngecek versi baru sehari sekali, yang dihitung tanpa ID dan bisa kamu matiin." : {
+    "Tanpa akun atau iklan. Havus cuma online untuk cek versi baru. Cek otomatis dihitung tanpa ID perangkat dan bisa kamu matikan." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No account or ads. Havus only goes online to check for a new version once a day, counted without any ID, and you can turn that off."
+            "value" : "No account or ads. Havus only goes online to check for updates. Automatic checks are counted without a device ID and you can turn them off."
           }
         }
       }
@@ -5456,6 +5456,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "File and folder sizes at this level haven’t changed."
+          }
+        }
+      }
+    },
+    "Ukuran file sisa belum lengkap. Akses Disk Penuh bisa membantu Havus membaca lebih banyak lokasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some leftover file sizes are incomplete. Full Disk Access may let Havus read more locations."
           }
         }
       }

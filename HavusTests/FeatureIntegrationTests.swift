@@ -102,6 +102,26 @@ extension CleanupStateTests {
         #expect(navigator.selection == .duplicates && tools.duplicates.selection.isEmpty)
     }
 
+    @Test func debugBuildDoesNotTreatItsPlaceholderAsAPublishedVersion() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let published = try #require(AppVersion("99.0.0"))
+        defaults.set(published.description, forKey: "UpdateCheck.latestVersion")
+        let debug = UpdateCenter(defaults: defaults, counts: false)
+        #expect(Bundle.main.versionAndBuild?.hasPrefix("Debug") == true)
+        #expect(debug.versionStatus == .published(published))
+        #expect(debug.availableUpdate == nil && !debug.isUpToDate)
+
+        // Simulate a collector using cached responses, without making any requests.
+        let simulated = UpdateCenter(defaults: defaults, counts: true)
+        #expect(simulated.availableUpdate?.version == published)
+        let current = try #require(simulated.currentVersion)
+        defaults.set(current.description, forKey: "UpdateCheck.latestVersion")
+        #expect(UpdateCenter(defaults: defaults, counts: true).isUpToDate)
+        #expect(!UpdateCenter(defaults: defaults, counts: false).isUpToDate)
+    }
+
     /// Size the actual detail views without opening a window, a folder picker or a Quick Look panel.
     @Test func populatedPagesFitTheNarrowDetailColumnInBothLanguages() async throws {
         let home = try Fixture()

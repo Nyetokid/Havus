@@ -157,7 +157,7 @@ private struct AppDetail: View {
                         NoticeBanner(
                             tone: .warning, symbol: "lock.fill",
                             message: Text(
-                                "Ada file sisa yang nggak bisa dibaca Havus, jadi ukurannya belum lengkap. Nyalain Akses Disk Penuh biar kebaca semua."
+                                "Ukuran file sisa belum lengkap. Akses Disk Penuh bisa membantu Havus membaca lebih banyak lokasi."
                             )
                         ) {
                             Button("Buka Pengaturan") { permissions.openFullDiskAccessSettings() }

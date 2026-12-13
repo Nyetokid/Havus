@@ -1,12 +1,14 @@
-# Havus UX audit · 13 December 2026
+# Havus UX audit · 13 December 2026 (historical)
 
-**Scope:** local `test/feature-regression`, `e22a9b5` plus the pending exclusion and integration changes. This is a review of the development build, not a report on the published 0.7.0 binary. No user study, release or production cleanup was performed.
+> **Not an open backlog.** [PR #88](https://github.com/Nyetokid/Havus/pull/88) merged the implementation follow-up for UX-01 through UX-16 into `main` ([`30d965f`](https://github.com/Nyetokid/Havus/commit/30d965f95199de844a91be58dc5a39656fc3fe42)). These changes postdate 0.7.0. For live status run `make status` and check [Unreleased](../CHANGELOG.md#unreleased). Use the [validation plan](#validation-plan) for remaining manual checks.
 
-**Decision:** fix UX-01 through UX-05 before expanding the cleanup surface. The main risk is not finding an action. It's understanding which files will move, which will be deleted permanently, and what actually succeeded.
+**Original scope:** a development build based on `e22a9b5` with the exclusion and integration changes under test. It was not an audit of the published 0.7.0 binary. No user study, release or production cleanup was performed.
+
+**Original priority:** UX-01 through UX-05 focused on understanding which files will move, which will be deleted permanently and what actually succeeded.
 
 ## Implementation follow-up
 
-The findings below describe the **original** audit. The development working tree now addresses UX-01 through UX-16. No release or participant sign-off is implied.
+The table describes the merged response. The findings below preserve the original observations in the present tense for reproduction on the old build. They are not claims about the current UI. The follow-up included 12 offscreen scenarios in each language. Automated tests and renders do not constitute participant sign-off.
 
 | Findings | Implemented response | Evidence / remaining check |
 |---|---|---|
@@ -26,7 +28,7 @@ The findings below describe the **original** audit. The development working tree
 - **Code:** reviewed navigation, onboarding, every tool, Settings, About, update and support flows. Findings are marked by evidence, not assumed frequency. File references below are relative to `Havus/` except where specified.
 - **Still manual:** VoiceOver speech and focus, actual keyboard routing, color contrast in active windows, Quick Look, system permission prompts, real mounts, large libraries, and the minimum supported macOS 26 on Apple silicon. The render pass does not certify accessibility or compatibility.
 
-## High priority · before wider testing
+## Original high-priority findings
 
 ### UX-01 · A mixed cleanup hides the irreversible action in its final button [View + Code]
 
@@ -68,7 +70,7 @@ An injected outcome with the app moved, one leftover moved and four skipped show
 
 **Accept:** a blocked app leaves selected data alone, an intentional reset remains possible, and any failed count yields a warning with a next action. See `Features/Uninstaller/UninstallerModel.swift` (`select`, `removeSelection`) and `UninstallerView.swift` (`OutcomeView`).
 
-## Medium priority · clarity and recovery
+## Original medium-priority findings · clarity and recovery
 
 | ID | Evidence and impact | Change and acceptance test |
 |---|---|---|
@@ -80,7 +82,7 @@ An injected outcome with the app moved, one leftover moved and four skipped show
 | UX-11 | **Code.** The checkbox, row click and Space have different meanings by page. Junk group expansion is a tap gesture and accessibility action, unlike Large Files’ explicit key handling. Some disabled controls also dim the explanation. | Use a focusable disclosure separate from selection. Keep reasons and the keeper readable. Verify keyboard-only selection, disclosure, Quick Look, Escape and focus restoration with VoiceOver. Check Reduce Motion on Uninstaller and Disk Map, not just Large Files. `Shared/Components.swift`, `Features/Junk/JunkCleanerView.swift`, `Features/LargeFiles/LargeFilesView.swift`. |
 | UX-12 | **View + Code.** Success notifications suggest emptying Trash to free space. A user arriving from a single cleanup could expect only that operation’s files. The shortcut actually scans all eligible Trash contents. | Label the scope at the shortcut and again above the list. Clarify that the action can include unrelated items already in Trash. Test with an older document and a new cleanup side by side. `Shared/CleanupNotice.swift`, `Features/Junk/JunkCleanerModel.swift`. |
 
-## Polish and discoverability
+## Original polish and discoverability findings
 
 - **UX-13 · Overview [View].** At 649 × 500 pt with the permission banner, Storage and Manage start below the fold. Keep the clear separation between Scan Junk and the independent tools. Test a smaller permission reminder and direct shortcuts to disk analysis and pending reviews before adding another card. Scrolling by itself is not a defect.
 - **UX-14 · History and recovery [View + Code].** Distinguish recording off, recording on with no entries, and existing history with recording now off. Explain that history is not an undo log. Keep Open Trash available and provide a short Finder Put Back hint. Preserve the existing 50-summary cap and no-filenames policy.
