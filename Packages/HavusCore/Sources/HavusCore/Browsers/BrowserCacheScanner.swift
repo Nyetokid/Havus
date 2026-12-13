@@ -37,8 +37,18 @@ public enum WebBrowser: String, CaseIterable, Sendable, Identifiable {
         return "\(library)/Caches/\(browserFolder)"
     }
 
-    fileprivate var profileRoot: String? {
-        self == .safari ? nil : "Library/Application Support/\(browserFolder)"
+    fileprivate var profileRoot: String {
+        self == .safari
+            ? "Library/Containers/\(id)/Data/Library/WebKit/WebsiteDataStore"
+            : "Library/Application Support/\(browserFolder)"
+    }
+
+    fileprivate var profileKinds: [BrowserCacheScanner.Kind] {
+        switch self {
+        case .safari: [.cache]
+        case .firefox: [.formHistory, .cookies]
+        default: [.history, .cookies, .siteData]
+        }
     }
 
     fileprivate var cacheName: String {
@@ -51,7 +61,7 @@ public enum WebBrowser: String, CaseIterable, Sendable, Identifiable {
 
     fileprivate func acceptsProfile(_ name: String) -> Bool {
         switch self {
-        case .safari: false
+        case .safari: UUID(uuidString: name) != nil
         case .firefox: !name.hasPrefix(".")
         default: name == "Default" || name.wholeMatch(of: /Profile [0-9]+/) != nil
         }
@@ -93,16 +103,16 @@ public struct BrowserCacheScanner: Sendable {
     public func scan(_ browser: WebBrowser, hasFullDiskAccess: Bool, excluding exclusions: ExclusionList) -> Result {
         var result = Result()
         let cache = home.appending(path: browser.root, directoryHint: .isDirectory)
-        if !exclusions.covers(cache) {
-            if browser == .safari && !hasFullDiskAccess {
-                result.hasUnreadableLocations = true
-            } else {
-                scanCaches(browser, root: cache, excluding: exclusions, into: &result)
-            }
+        let profiles = home.appending(path: browser.profileRoot, directoryHint: .isDirectory)
+        if browser == .safari && !hasFullDiskAccess {
+            result.hasUnreadableLocations = !exclusions.covers(cache) || !exclusions.covers(profiles)
+            return result
         }
-        if let path = browser.profileRoot, !Task.isCancelled {
-            let root = home.appending(path: path, directoryHint: .isDirectory)
-            if !exclusions.covers(root) { scanProfiles(browser, root: root, excluding: exclusions, into: &result) }
+        if !exclusions.covers(cache) {
+            scanCaches(browser, root: cache, excluding: exclusions, into: &result)
+        }
+        if !Task.isCancelled, !exclusions.covers(profiles) {
+            scanProfiles(browser, root: profiles, excluding: exclusions, into: &result)
         }
         return result
     }
@@ -152,7 +162,7 @@ public struct BrowserCacheScanner: Sendable {
     ) {
         do {
             guard try isDirectory(root) else { return }
-            let kinds: [Kind] = browser == .firefox ? [.formHistory, .cookies] : [.history, .cookies, .siteData]
+            let kinds = browser.profileKinds
             let names = try FileManager.default.contentsOfDirectory(atPath: root.path).filter(browser.acceptsProfile)
             for name in names.sorted() {
                 let profile = root.appending(component: name, directoryHint: .isDirectory)
@@ -197,14 +207,15 @@ public struct BrowserCacheScanner: Sendable {
     ) -> ReviewedMove {
         guard !exclusions.blocks(item.url), !Task.isCancelled else { return .blocked }
         let root: URL
-        if item.kind == .cache {
+        // Named Safari caches live alongside site data. Recheck the entire reviewed tree below.
+        if item.kind == .cache && (item.browser != .safari || item.profile == nil) {
             root = home.appending(path: item.browser.root, directoryHint: .isDirectory)
             guard (try? isDirectory(item.url)) == true, let current = ReviewIdentity(item.url),
                 current.device == item.snapshot.identity.device, current.inode == item.snapshot.identity.inode
             else { return .changed }
         } else {
-            guard let path = item.browser.profileRoot, let name = item.profile else { return .blocked }
-            root = home.appending(path: path, directoryHint: .isDirectory).appending(
+            guard let name = item.profile, item.browser.acceptsProfile(name) else { return .blocked }
+            root = home.appending(path: item.browser.profileRoot, directoryHint: .isDirectory).appending(
                 component: name, directoryHint: .isDirectory)
             guard (try? isDirectory(root)) == true,
                 (try? BrowserProfileData.inspect(item.kind, in: root, browser: item.browser, excluding: exclusions))

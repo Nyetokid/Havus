@@ -701,6 +701,33 @@ struct CleanupStateTests {
         #expect(model.selection.isEmpty && model.issues.isEmpty && model.availableSize == 0)
     }
 
+    @Test func safariCacheReviewSeparatesStoresWithoutSelectingThem() async throws {
+        let home = try Fixture()
+        let library = "Library/Containers/com.apple.Safari/Data/Library"
+        let ids = [UUID().uuidString, UUID().uuidString]
+        try home.file("\(library)/Caches/com.apple.Safari/WebKitCache/entry")
+        for id in ids {
+            let cache = "\(library)/WebKit/WebsiteDataStore/\(id)/NetworkCache/Version 18"
+            try home.file("\(cache)/salt")
+            try home.file("\(cache)/Records/content")
+        }
+        let model = BrowserPrivacyModel(
+            scanner: BrowserCacheScanner(home: home.url), locate: { $0 == .safari ? home.url : nil },
+            runningCheck: { _ in false }, operation: { _, _ in Issue.record("Review must not move data") })
+        model.scan(hasFullDiskAccess: true)
+        try await waitUntil { model.phase == .results }
+        let items = try #require(model.rows.first?.items)
+        #expect(items.count == 3 && model.selection.isEmpty)
+        for id in ids {
+            let item = try #require(items.first { $0.profile == id })
+            #expect(item.reviewTitle.contains(id))
+            model.toggle(item)
+            #expect(model.selectedItems.map(\.id) == [item.id])
+            model.setExclusions(ExclusionList([item.url]))
+            #expect(model.selection.isEmpty)
+        }
+    }
+
     @Test func firefoxFormHistoryIsOptInPerProfile() async throws {
         let home = try Fixture()
         let root = "Library/Application Support/Firefox/Profiles"
