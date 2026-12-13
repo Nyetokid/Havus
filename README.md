@@ -21,7 +21,7 @@ The app speaks casual Indonesian and English, following your Mac's language. [Ri
 | **Old Installers** (*Sisa Installer*) | Review DMG, PKG, MPKG and XIP files directly in Downloads. Starts at 30 days, with nothing selected. Check the files in Finder first: a disk image can hold personal files. Mounted or unverified DMGs can't be selected here |
 | **Uninstaller** (*Hapus Aplikasi*) | Removes an app together with its leftovers, or only the leftovers to "reset" it |
 | **Large & old files** (*File Gede & Lama*) | Finds big, rarely opened files using the Spotlight index, so it's fast. Use the arrow keys to highlight a file, Space for Quick Look, Return to select or deselect it, and ⌘Return to review your selection |
-| **Disk map** (*Peta Disk*) | Shows which folders in your home folder take up the most space, biggest first. Click a folder to look inside. It opens with your last scan and says how old it is, so you only wait when you scan again. It only looks: nothing is removed here |
+| **Disk map** (*Peta Disk*) | Shows which folders in your home folder take up the most space, biggest first. Click a folder to look inside. It opens with your last scan. **Changes** compares the last two scans, largest changes first. Only the latest map stays on your Mac between launches unless you opt to keep the previous one too. Nothing is removed here |
 | **Cleanup history** (*Riwayat Pembersihan*) | Optional, off by default. Keeps the last 50 cleanup summaries locally, with counts and sizes but no file names or paths. Clearing the history leaves the Trash alone |
 | **Startup items** (*Jalan Otomatis*) | Lists the launch agents in your Library with the app each belongs to. Turn one off, or move it to the Trash |
 
@@ -118,6 +118,8 @@ Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General P
 **Privasi Browser:** Keluar dari browser pakai ⌘Q, lalu pilih cache yang mau dipindah ke Tong Sampah. Cache Safari butuh Akses Disk Penuh. Buat riwayat, cookie, dan data situs, ikuti panduan di Havus dan pilih datanya langsung di browser. Menghapus cookie bisa bikin kamu keluar dari akun.
 
 **Sisa Installer:** Cek file DMG, PKG, MPKG, dan XIP langsung di Unduhan. Awalnya yang tampil cuma file berumur minimal 30 hari, tanpa ada yang dipilih. Cek dulu di Finder karena DMG bisa berisi data pribadi. DMG yang lagi dipakai atau statusnya nggak diketahui nggak bisa dipilih di sini.
+
+**Peta Disk → Perubahan:** Setelah dua kali pindai, kamu bisa lihat file dan folder mana yang membesar atau mengecil. Mau lihat perbandingannya lagi setelah Havus ditutup? Nyalain **Simpan peta sebelumnya di Mac ini**. Kalau nggak, cuma peta terbaru yang disimpan.
 
 **Riwayat Pembersihan:** Kalau kamu nyalain, Havus menyimpan 50 ringkasan terakhir di Mac ini tanpa nama file atau lokasi. Menghapus riwayat nggak mengosongkan Tong Sampah.
 

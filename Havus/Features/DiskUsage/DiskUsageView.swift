@@ -6,6 +6,7 @@ import SwiftUI
 struct DiskUsageView: View {
     let model: DiskUsageModel
     @Environment(PermissionCenter.self) private var permissions
+    @State private var showingChanges = false
 
     var body: some View {
         PhaseContent(key: stateKey) {
@@ -25,10 +26,15 @@ struct DiskUsageView: View {
                     .disabled(model.path.count < 2)
                 }
             }
-            if model.phase != .idle {
-                ToolbarItem(placement: .primaryAction) {
-                    RescanButton { model.scan() }
-                        .disabled(model.phase == .scanning)
+            if model.phase == .results {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Picker("Tampilan Peta Disk", selection: $showingChanges) {
+                        Text("Ukuran").tag(false)
+                        Text("Perubahan").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(model.opening != nil)
+                    RescanButton(showsTitle: false) { model.scan() }
                 }
             }
         }
@@ -82,7 +88,11 @@ struct DiskUsageView: View {
 
         case .results:
             if let folder = model.current {
-                results(folder)
+                if showingChanges {
+                    DiskChangesView(model: model).id(folder.id)
+                } else {
+                    results(folder)
+                }
             }
         }
     }
@@ -200,7 +210,7 @@ private struct FolderSummary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Spacing.s) {
-            Breadcrumb(path: model.path) { model.goBack(to: $0) }
+            DiskBreadcrumb(path: model.path) { model.goBack(to: $0) }
             HStack(alignment: .firstTextBaseline, spacing: Design.Spacing.s) {
                 RollingSize(bytes: folder.bytes, isComplete: folder.isComplete)
                     .font(Design.Typography.metric)
@@ -276,7 +286,7 @@ private struct ScanAge: View {
 }
 
 /// The folders from the home folder down to the one on screen. Leaves out the middle ones when they don't fit.
-private struct Breadcrumb: View {
+struct DiskBreadcrumb: View {
     let path: [DiskUsageItem]
     let goTo: (Int) -> Void
 

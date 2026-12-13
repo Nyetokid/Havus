@@ -30,6 +30,10 @@ final class DiskUsageModel {
     private(set) var mapDate: Date?
     /// Whether Full Disk Access was on during that scan.
     private(set) var mapHadFullDiskAccess = true
+    /// Only a completed home scan advances this baseline. Opening a small folder never changes it.
+    private(set) var previousMap: DiskUsageSnapshot?
+    private(set) var keepsPreviousMap: Bool
+    private(set) var saveFailed = false
     /// When another page last moved or deleted files. A map from before then may still show them.
     private(set) var lastRemoval: Date?
     /// Folders scanned when they were opened, since the map keeps no list for them, and when.
@@ -38,7 +42,8 @@ final class DiskUsageModel {
     private(set) var goneFolders: Set<DiskUsageItem.ID> = []
 
     @ObservationIgnored private var scanner = DiskUsageScanner()
-    @ObservationIgnored private let home = URL.homeDirectory
+    @ObservationIgnored private let home: URL
+    @ObservationIgnored private(set) var pendingSave: Task<Void, Never>?
     @ObservationIgnored private let savedMap: URL
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -56,14 +61,35 @@ final class DiskUsageModel {
             .appending(path: "DiskMap.plist", directoryHint: .notDirectory)
     }
 
-    init(savedMap: URL = DiskUsageModel.savedMapFile, defaults: UserDefaults = .standard) {
+    init(
+        savedMap: URL = DiskUsageModel.savedMapFile, defaults: UserDefaults = .standard, home: URL = .homeDirectory
+    ) {
+        self.home = home
         self.savedMap = savedMap
         self.defaults = defaults
+        keepsPreviousMap = defaults.bool(forKey: Key.keepsPreviousMap)
         lastRemoval = defaults.object(forKey: Key.lastRemoval) as? Date
     }
 
     var root: DiskUsageItem? { path.first }
     var current: DiskUsageItem? { path.last }
+
+    private var latestMap: DiskUsageSnapshot? {
+        guard let root, let mapDate else { return nil }
+        return DiskUsageSnapshot(root: root, date: mapDate, hadFullDiskAccess: mapHadFullDiskAccess)
+    }
+
+    var comparison: DiskUsageComparison? {
+        guard let previousMap, let latestMap else { return nil }
+        return DiskUsageComparison(from: previousMap, to: latestMap, path: path.map(\.id))
+    }
+
+    func setKeepsPreviousMap(_ enabled: Bool) {
+        guard keepsPreviousMap != enabled else { return }
+        keepsPreviousMap = enabled
+        defaults.set(enabled, forKey: Key.keepsPreviousMap)
+        if let latestMap { save(latestMap) }
+    }
 
     /// How far a scan has got, judged by the size of the home folder at the last scan. `nil` without one.
     var progressFraction: Double? {
@@ -105,16 +131,19 @@ final class DiskUsageModel {
         phase = .loading
 
         task = Task {
-            let snapshot = await Background.run { DiskUsageSnapshot.load(from: savedMap, of: home) }
+            let maps = await Background.run { DiskUsageSnapshot.loadMaps(from: savedMap, of: home) }
             guard !Task.isCancelled, phase == .loading else { return }
-            guard let snapshot else {
+            guard let maps else {
                 Log.scan.notice("Disk map: the saved map can't be used, so the page waits for a scan")
                 phase = .idle
                 return
             }
             // Folders the map keeps no list for are scanned when they're opened, as the permission stands now.
             scanner = Self.scanner(for: home, hasFullDiskAccess: FullDiskAccess.isGranted(home: home))
+            let snapshot = maps.latest
+            previousMap = keepsPreviousMap ? maps.previous : nil
             show(snapshot)
+            if !keepsPreviousMap && maps.previous != nil { save(snapshot) }
             Log.scan.notice(
                 "Disk map: showing the saved map, \(Log.megabytes(snapshot.root.bytes), format: .fixed(precision: 1)) MB, scanned \(Date.now.timeIntervalSince(snapshot.date) / 3600, format: .fixed(precision: 1)) h ago. Full Disk Access then: \(snapshot.hadFullDiskAccess ? "on" : "off", privacy: .public)"
             )
@@ -150,6 +179,7 @@ final class DiskUsageModel {
             }
             guard !Task.isCancelled else { return }
             let snapshot = DiskUsageSnapshot(root: root, date: start, hadFullDiskAccess: hasFullDiskAccess)
+            previousMap = latestMap
             show(snapshot, restored: restored)
             Log.scan.notice(
                 "Disk map: \(Log.megabytes(root.bytes), format: .fixed(precision: 1)) MB in the home folder, in \(Date.now.timeIntervalSince(start), format: .fixed(precision: 1)) s. Everything readable: \(root.isComplete ? "yes" : "no", privacy: .public)"
@@ -190,6 +220,14 @@ final class DiskUsageModel {
         }
     }
 
+    /// Changes navigates only retained detail, even if the folder has since disappeared from disk.
+    func openComparedFolder(_ folder: DiskUsageItem) {
+        guard phase == .results, opening == nil, folder.kind == .folder, folder.children != nil,
+            current?.children?.contains(where: { $0.id == folder.id }) == true
+        else { return }
+        path.append(folder)
+    }
+
     /// Goes back to the folder at `index` in ``path``.
     func goBack(to index: Int) {
         guard path.indices.contains(index), index < path.count - 1 else { return }
@@ -226,13 +264,22 @@ final class DiskUsageModel {
 
     private func save(_ snapshot: DiskUsageSnapshot) {
         let savedMap = self.savedMap
-        Task.detached(priority: .utility) {
-            do {
-                try snapshot.save(to: savedMap)
-            } catch {
-                let error = error as NSError
-                Log.scan.error("Disk map: couldn't save the map: \(error.domain, privacy: .public) \(error.code)")
+        let previous = keepsPreviousMap ? previousMap : nil
+        // An older write must never overwrite a newer scan or restore history after the user switches it off.
+        let prior = pendingSave
+        pendingSave = Task { [weak self] in
+            await prior?.value
+            let failed = await Background.run(priority: .utility) {
+                do {
+                    try snapshot.save(to: savedMap, previous: previous)
+                    return false
+                } catch {
+                    let error = error as NSError
+                    Log.scan.error("Disk map: couldn't save the map: \(error.domain, privacy: .public) \(error.code)")
+                    return true
+                }
             }
+            self?.saveFailed = failed
         }
     }
 
@@ -251,5 +298,6 @@ final class DiskUsageModel {
 
     private enum Key {
         static let lastRemoval = "DiskMap.lastRemoval"
+        static let keepsPreviousMap = "DiskMap.keepsPrevious"
     }
 }

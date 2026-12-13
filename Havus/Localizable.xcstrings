@@ -749,6 +749,16 @@
         }
       }
     },
+    "Akses Disk Penuh berubah. Pindai lagi dengan izin yang sama buat membandingkan ukuran." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Disk Access changed. Scan again with the same permissions to compare sizes."
+          }
+        }
+      }
+    },
     "Akses Disk Penuh mati" : {
       "localizations" : {
         "en" : {
@@ -909,6 +919,16 @@
         }
       }
     },
+    "Baru di folder ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in this folder"
+          }
+        }
+      }
+    },
     "Batal" : {
       "localizations" : {
         "en" : {
@@ -1035,6 +1055,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All done!"
+          }
+        }
+      }
+    },
+    "Berkurang %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Down %@"
+          }
+        }
+      }
+    },
+    "Bertambah %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up %@"
           }
         }
       }
@@ -1741,6 +1781,16 @@
         }
       }
     },
+    "Cuma perubahan yang bisa dipastikan yang tampil. Beberapa item nggak terbaca atau rinciannya nggak tersimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only confirmed changes are shown. Some items couldn’t be read or their details weren’t saved."
+          }
+        }
+      }
+    },
     "Cuma ringkasannya yang dihapus. Isi Tong Sampah nggak berubah." : {
       "localizations" : {
         "en" : {
@@ -1797,6 +1847,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cached Gradle dependencies and build output."
+          }
+        }
+      }
+    },
+    "Dari %@ jadi %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "Dari %@ sampai %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@"
           }
         }
       }
@@ -2117,6 +2187,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This folder is empty."
+          }
+        }
+      }
+    },
+    "Folder ini nggak tercatat di kedua peta. Coba lihat folder di atasnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder isn’t listed in both maps. Try its parent folder."
           }
         }
       }
@@ -3394,6 +3474,16 @@
         }
       }
     },
+    "Nggak ada lagi di folder ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer in this folder"
+          }
+        }
+      }
+    },
     "Nggak ada launch agent" : {
       "localizations" : {
         "en" : {
@@ -3700,6 +3790,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permanent"
+          }
+        }
+      }
+    },
+    "Perubahan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes"
+          }
+        }
+      }
+    },
+    "Peta berisi nama dan ukuran file serta folder. Kalau dimatikan, cuma peta terbaru yang disimpan setelah Havus ditutup." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maps contain file and folder names and sizes. When this is off, only the latest map is kept after you quit Havus."
+          }
+        }
+      }
+    },
+    "Peta di Mac ini gagal diperbarui. Data lama mungkin masih tersimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The saved map couldn’t be updated. Older data may still be on this Mac."
+          }
+        }
+      }
+    },
+    "Peta pertama sudah ada. Pindai lagi nanti buat lihat apa yang berubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have your first map. Scan again later to see what changed."
           }
         }
       }
@@ -4306,6 +4436,16 @@
         }
       }
     },
+    "Simpan peta sebelumnya di Mac ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the previous map on this Mac"
+          }
+        }
+      }
+    },
     "Simpan riwayat pembersihan" : {
       "localizations" : {
         "en" : {
@@ -4362,6 +4502,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown status"
+          }
+        }
+      }
+    },
+    "Tampilan Peta Disk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk Map view"
           }
         }
       }
@@ -4456,6 +4606,16 @@
         }
       }
     },
+    "Telusuri folder lain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore other folders"
+          }
+        }
+      }
+    },
     "Tinjau pilihan…" : {
       "localizations" : {
         "en" : {
@@ -4482,6 +4642,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Trash couldn’t be read in full."
+          }
+        }
+      }
+    },
+    "Total ukuran tetap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total size unchanged"
           }
         }
       }
@@ -4542,6 +4712,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Up to date"
+          }
+        }
+      }
+    },
+    "Ukuran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "Ukuran file dan folder di sini nggak berubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File and folder sizes at this level haven’t changed."
           }
         }
       }

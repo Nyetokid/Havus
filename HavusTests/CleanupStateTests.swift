@@ -322,6 +322,47 @@ struct CleanupStateTests {
         #expect(model.selection.isEmpty && model.selectedSize == 0)
     }
 
+    @Test func diskChangesUseCompletedHomeScansAndRetentionIsOptional() async throws {
+        let home = try Fixture()
+        let storage = try Fixture()
+        let file = storage.url.appending(path: "DiskMap.plist")
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = DiskUsageModel(savedMap: file, defaults: defaults, home: home.url)
+        try home.file("Downloads/first")
+        model.scan()
+        try await waitUntil { model.phase == .results }
+        let baseline = try #require(model.mapDate)
+        #expect(!model.keepsPreviousMap && model.comparison == nil)
+        try home.file("Downloads/second", bytes: 32_768)
+        model.scan()
+        try await waitUntil { model.phase == .results }
+        await model.pendingSave?.value
+        #expect(model.previousMap?.date == baseline)
+        #expect(model.comparison?.changes.map(\.id) == ["Downloads"])
+        #expect(DiskUsageSnapshot.loadMaps(from: file, of: home.url)?.previous == nil)
+        let latest = try #require(model.mapDate)
+        model.scan()
+        model.cancel()
+        await Task.yield()
+        #expect(model.mapDate == latest && model.previousMap?.date == baseline)
+        model.setKeepsPreviousMap(true)
+        await model.pendingSave?.value
+        let reopened = DiskUsageModel(savedMap: file, defaults: defaults, home: home.url)
+        reopened.showSavedMap()
+        try await waitUntil { reopened.phase == .results }
+        #expect(reopened.keepsPreviousMap && reopened.previousMap?.date == baseline)
+        #expect(reopened.comparison?.delta == model.comparison?.delta)
+        reopened.setKeepsPreviousMap(false)
+        reopened.setKeepsPreviousMap(true)
+        reopened.setKeepsPreviousMap(false)
+        await reopened.pendingSave?.value
+        let saved = try #require(DiskUsageSnapshot.loadMaps(from: file, of: home.url))
+        #expect(saved.previous == nil && saved.latest.date == latest)
+        #expect(!reopened.saveFailed)
+    }
+
     @Test func installerReviewIsOptInAndCannotKeepHiddenSelections() async throws {
         let home = try Fixture()
         try home.file("Downloads/Tool.pkg")

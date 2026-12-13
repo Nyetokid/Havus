@@ -19,10 +19,17 @@ public struct DiskUsageSnapshot: Sendable {
     }
 
     /// Writes the map to `file` in one step, replacing the one there, and creates the folder that holds it.
-    public func save(to file: URL) throws {
+    public func save(to file: URL, previous: DiskUsageSnapshot? = nil) throws {
+        // Keep at most one previous map, and only if it describes the same scope. Both maps change atomically.
+        let earlier = previous.flatMap { old -> Stored.Earlier? in
+            guard old.root.id == root.id, old.date < date, old.hadFullDiskAccess == hadFullDiskAccess else {
+                return nil
+            }
+            return Stored.Earlier(date: old.date, root: Node(old.root))
+        }
         let stored = Stored(
             format: Stored.currentFormat, folder: Self.path(of: root.url), date: date,
-            hadFullDiskAccess: hadFullDiskAccess, root: Node(root))
+            hadFullDiskAccess: hadFullDiskAccess, root: Node(root), earlier: earlier)
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
         let data = try encoder.encode(stored)
@@ -32,12 +39,22 @@ public struct DiskUsageSnapshot: Sendable {
 
     /// The map in `file`, if it's a map of `folder`. `nil` when there's none, or none Havus can use.
     public static func load(from file: URL, of folder: URL) -> DiskUsageSnapshot? {
+        loadMaps(from: file, of: folder)?.latest
+    }
+
+    public static func loadMaps(from file: URL, of folder: URL) -> (latest: Self, previous: Self?)? {
         guard let data = try? Data(contentsOf: file),
             let stored = try? PropertyListDecoder().decode(Stored.self, from: data),
             stored.format == Stored.currentFormat, stored.folder == path(of: folder)
         else { return nil }
-        return DiskUsageSnapshot(
+        let latest = Self(
             root: stored.root.item(at: folder), date: stored.date, hadFullDiskAccess: stored.hadFullDiskAccess)
+        let previous = stored.earlier.flatMap { earlier -> Self? in
+            guard earlier.date < stored.date else { return nil }
+            return Self(
+                root: earlier.root.item(at: folder), date: earlier.date, hadFullDiskAccess: stored.hadFullDiskAccess)
+        }
+        return (latest, previous)
     }
 
     private static func path(of url: URL) -> String {
@@ -55,6 +72,13 @@ private struct Stored: Codable {
     let date: Date
     let hadFullDiskAccess: Bool
     let root: Node
+    /// Optional so a single-map file saved by an older Havus build remains a usable baseline.
+    let earlier: Earlier?
+
+    struct Earlier: Codable {
+        let date: Date
+        let root: Node
+    }
 }
 
 /// One item on the map. Its place comes from the folder that holds it, so only its name is kept, and the keys are
