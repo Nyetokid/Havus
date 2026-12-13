@@ -23,18 +23,44 @@ struct BrowserPrivacyView: View {
                     title: Text("Pindahin \(model.selection.count) item ke Tong Sampah?"),
                     entries: model.selectedItems.map { item in
                         .init(
-                            id: item.url, name: item.browser.name, detail: item.profile ?? String(localized: "Cache"),
+                            id: item.url, name: item.browser.name, detail: item.reviewTitle,
                             bytes: item.size)
                     },
-                    note: Text(
-                        "Cuma cache yang dipilih yang masuk Tong Sampah. Situs mungkin agak lambat waktu pertama kali dibuka lagi."
-                    ),
+                    note: reviewNote,
                     confirm: Text("Pindahin ke Tong Sampah"), remove: model.clean)
             }
             .onChange(of: model.selection) { confirming = false }
             .alert("Browser nggak bisa dibuka", isPresented: $openFailed) {
                 Button("Oke", role: .cancel) {}
             }
+    }
+
+    private var reviewNote: Text {
+        let kinds = Set(model.selectedItems.map(\.kind))
+        if kinds == [.cache] {
+            return Text(
+                "Cuma cache yang dipilih yang masuk Tong Sampah. Situs mungkin agak lambat waktu pertama kali dibuka lagi."
+            )
+        }
+        var notes = [
+            String(
+                localized:
+                    "Berlaku untuk semua situs dan semua waktu di profil yang dipilih. File tetap ada di Tong Sampah.")
+        ]
+        if kinds.contains(.history) {
+            notes.append(
+                String(
+                    localized:
+                        "Daftar unduhan ikut hilang, tapi file unduhannya tetap ada. Sinkronisasi bisa memunculkan riwayat lagi."
+                ))
+        }
+        if kinds.contains(.cookies) {
+            notes.append(String(localized: "Menghapus cookie bisa bikin kamu keluar dari akun."))
+        }
+        if kinds.contains(.siteData) {
+            notes.append(String(localized: "Data offline dan draf yang belum tersinkron bisa hilang."))
+        }
+        return Text(verbatim: notes.joined(separator: " "))
     }
 
     private func scan() {
@@ -46,9 +72,9 @@ struct BrowserPrivacyView: View {
         switch model.phase {
         case .idle:
             EmptyState(
-                symbol: SidebarItem.browserPrivacy.symbol, title: Text("Bersihin cache browser?"),
+                symbol: SidebarItem.browserPrivacy.symbol, title: Text("Tinjau data browser?"),
                 message: Text(
-                    "Pilih cache per profil. Buat riwayat, cookie, dan data situs, Havus nunjukin caranya di masing-masing browser."
+                    "Keluar dari browser dulu, lalu pilih cache, riwayat, cookie, atau data situs per profil. Pilihan tergantung browser. Nggak ada yang dipilih otomatis."
                 )
             ) {
                 Button("Pindai Sekarang", action: scan)
@@ -57,7 +83,7 @@ struct BrowserPrivacyView: View {
             }
         case .scanning:
             ScanProgress(
-                symbol: SidebarItem.browserPrivacy.symbol, title: Text("Lagi ngecek cache browser…"),
+                symbol: SidebarItem.browserPrivacy.symbol, title: Text("Lagi ngecek data browser…"),
                 cancel: model.cancelScan)
         case .results where model.rows.isEmpty:
             EmptyState(
@@ -79,12 +105,16 @@ struct BrowserPrivacyView: View {
                 } caption: {
                     Text(verbatim: "")
                 } notes: {
+                    Text(
+                        "Menghapus cookie bisa bikin kamu keluar dari akun. Data situs bisa berisi draf offline. Buat memilih situs atau rentang waktu, pakai pengaturan browser."
+                    )
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     if let summary = model.lastCleanup {
                         CleanupNotice(summary: summary, dismiss: { model.lastCleanup = nil })
                     }
                     if model.inUseSize > 0 {
                         Label(
-                            "\(Format.bytes(model.inUseSize)) masih dipakai. Keluar dari browser (⌘Q) biar cache bisa dipilih.",
+                            "\(Format.bytes(model.inUseSize)) masih dipakai. Keluar dari browser (⌘Q), lalu pindai ulang.",
                             systemImage: "info.circle"
                         )
                         .font(Design.Typography.rowDetail).foregroundStyle(.secondary)
@@ -131,17 +161,25 @@ struct BrowserPrivacyView: View {
                 Text(verbatim: row.browser.name).font(.headline).accessibilityAddTraits(.isHeader)
                 if running { Tag(text: "Lagi jalan") }
                 Spacer()
-                if running && row.items.contains(where: { !model.cleared.contains($0.id) }) {
+                if running && (row.skippedData || row.items.contains(where: { !model.cleared.contains($0.id) })) {
                     Button("Tutup Aplikasi") { model.requestQuit(row.browser) }
                         .accessibilityLabel("Tutup \(row.browser.name)")
                 }
+            }
+            if row.browser == .safari || row.browser == .firefox {
+                Text(
+                    row.browser == .safari
+                        ? "Di Safari, cuma cache yang bisa dipilih. Untuk data lain, pakai panduan di bawah."
+                        : "Di Firefox, pakai panduan di bawah buat riwayat dan data situs. Riwayat disimpan bareng penanda."
+                )
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if row.unreadable {
                 NoticeBanner(
                     tone: .warning, symbol: "lock.fill",
                     message: row.browser == .safari && !permissions.hasFullDiskAccess
                         ? Text("Butuh Akses Disk Penuh buat ngecek lokasi ini.")
-                        : Text("Ada lokasi cache yang nggak bisa dibaca.")
+                        : Text("Ada data browser yang nggak bisa dibaca.")
                 ) {
                     if !permissions.hasFullDiskAccess {
                         Button("Akses Disk Penuh") { permissions.openFullDiskAccessSettings() }
@@ -149,12 +187,18 @@ struct BrowserPrivacyView: View {
                         Button("Pindai Lagi", action: scan)
                     }
                 }
-            } else if row.items.isEmpty {
-                Text("Nggak ada cache yang bisa dipilih.").foregroundStyle(.secondary)
+            }
+            if row.skippedData {
+                Text(
+                    "Sebagian data nggak bisa dipisahkan dengan aman. Keluar dari browser dan pindai ulang, atau pakai panduan di bawah."
+                )
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            } else if !row.unreadable && row.items.isEmpty {
+                Text("Nggak ada data yang bisa dipilih.").foregroundStyle(.secondary)
                     .padding(.leading, Design.Row.iconTile + Design.Spacing.m)
             }
             ForEach(row.items) { item in
-                let title = item.profile.map { Text("Cache · \($0)") } ?? Text("Cache")
+                let title = Text(verbatim: item.reviewTitle)
                 if model.cleared.contains(item.id) {
                     HStack(spacing: Design.Spacing.m) {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
@@ -201,13 +245,13 @@ struct BrowserPrivacyView: View {
             } label: {
                 HStack(spacing: Design.Spacing.m) {
                     RowChevron(direction: expanded ? .down : .right).frame(width: Design.Row.iconTile)
-                    Text("Riwayat, cookie, dan data situs").font(Design.Typography.rowDetail)
+                    Text("Panduan lewat pengaturan browser").font(Design.Typography.rowDetail)
                 }
                 .frame(minHeight: Design.Column.icon)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Riwayat, cookie, dan data situs di \(row.browser.name)")
+            .accessibilityLabel("Panduan lewat pengaturan \(row.browser.name)")
             .accessibilityHint(expanded ? "Tutup daftarnya" : "Buka daftarnya")
             if expanded {
                 VStack(alignment: .leading, spacing: Design.Spacing.s) {
@@ -250,5 +294,18 @@ struct BrowserPrivacyView: View {
                 "Di browser, tekan ⇧⌘Delete. Cek rentang waktu dan pilih cuma data yang mau kamu hapus sebelum mengonfirmasi."
             )
         }
+    }
+}
+
+extension BrowserCacheScanner.Item {
+    var reviewTitle: String {
+        let label: String =
+            switch kind {
+            case .cache: String(localized: "Cache")
+            case .history: String(localized: "Riwayat penelusuran dan unduhan")
+            case .cookies: String(localized: "Cookies")
+            case .siteData: String(localized: "Data situs (IndexedDB)")
+            }
+        return profile.map { String(localized: "\(label) · \($0)") } ?? label
     }
 }

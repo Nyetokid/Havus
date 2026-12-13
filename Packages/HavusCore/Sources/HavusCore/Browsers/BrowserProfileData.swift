@@ -1,0 +1,115 @@
+import Darwin
+import Foundation
+
+/// Inspect metadata only. A selectable row must be restorable as a single Trash item.
+enum BrowserProfileData {
+    enum Skip: Error { case unsafe }
+
+    struct Snapshot: Equatable, Sendable {
+        let url: URL
+        let size: Int64
+        let identity: ReviewIdentity
+        var tree: Int?
+    }
+
+    /// The caller checks the path through the profile directory for links on both passes.
+    static func inspect(
+        _ kind: BrowserCacheScanner.Kind, in profile: URL, browser: WebBrowser, excluding exclusions: ExclusionList
+    ) throws -> Snapshot? {
+        let marker = browser == .firefox ? "prefs.js" : "Preferences"
+        guard let info = try metadata(profile.appending(component: marker, directoryHint: .notDirectory)),
+            info.st_mode & S_IFMT == S_IFREG
+        else { return nil }
+        switch kind {
+        case .history where browser != .firefox:
+            return try database(profile.appending(component: "History", directoryHint: .notDirectory), exclusions)
+        case .cookies:
+            if browser == .firefox {
+                return try database(
+                    profile.appending(component: "cookies.sqlite", directoryHint: .notDirectory), exclusions)
+            }
+            // Never guess which copy is active during a profile migration.
+            let legacy = profile.appending(component: "Cookies", directoryHint: .notDirectory)
+            let network = profile.appending(component: "Network", directoryHint: .isDirectory)
+            if let folder = try metadata(network) {
+                guard folder.st_mode & S_IFMT == S_IFDIR else { throw Skip.unsafe }
+                let current = network.appending(component: "Cookies", directoryHint: .notDirectory)
+                if try metadata(current) != nil {
+                    guard try metadata(legacy) == nil else { throw Skip.unsafe }
+                    return try database(current, exclusions)
+                }
+            }
+            return try database(legacy, exclusions)
+        case .siteData where browser != .firefox:
+            let root = profile.appending(component: "IndexedDB", directoryHint: .isDirectory)
+            guard !exclusions.blocks(root), let folder = try metadata(root) else { return nil }
+            guard folder.st_mode & S_IFMT == S_IFDIR, let identity = ReviewIdentity(root) else { throw Skip.unsafe }
+            return try indexedDB(root, identity: identity)
+        default:
+            // Firefox Places contains bookmarks too. Never move it or a shared storage tree.
+            return nil
+        }
+    }
+
+    private static func metadata(_ url: URL) throws -> stat? {
+        var info = stat()
+        guard lstat(url.path, &info) == 0 else {
+            if errno == ENOENT { return nil }
+            throw CocoaError(.fileReadUnknown)
+        }
+        guard info.st_flags & UInt32(SF_DATALESS) == 0 else { throw Skip.unsafe }
+        return info
+    }
+
+    private static func database(_ url: URL, _ exclusions: ExclusionList) throws -> Snapshot? {
+        guard !exclusions.blocks(url), let file = try metadata(url) else { return nil }
+        guard file.st_nlink == 1, let identity = ReviewIdentity(url, regularOnly: true) else { throw Skip.unsafe }
+        // A WAL or rollback journal may contain committed changes. Never split the set or open SQLite.
+        for suffix in ["-wal", "-shm", "-journal"] {
+            let sidecar = URL(filePath: url.path + suffix, directoryHint: .notDirectory)
+            if let info = try metadata(sidecar) {
+                // TRUNCATE mode leaves an empty regular file after a successful commit.
+                guard suffix == "-journal", info.st_mode & S_IFMT == S_IFREG, info.st_size == 0 else {
+                    throw Skip.unsafe
+                }
+            }
+        }
+        let size = Int64(file.st_blocks) * 512
+        guard size > 0, identity.length > 0 else { return nil }
+        return Snapshot(url: url, size: size, identity: identity)
+    }
+
+    /// Only offer the whole folder when every store belongs to a web origin. In particular, never
+    /// separate a LevelDB store from its blobs, or include extension or local-file origins.
+    private static func indexedDB(_ root: URL, identity: ReviewIdentity) throws -> Snapshot? {
+        var digest = Hasher()
+        var size: Int64 = 0
+        var pending = [root]
+        while let directory = pending.popLast() {
+            try Task.checkCancellation()
+            for name in try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted() {
+                try Task.checkCancellation()
+                let child = directory.appending(component: name, directoryHint: .notDirectory)
+                guard let info = try metadata(child), info.st_dev == identity.device else { throw Skip.unsafe }
+                if directory == root {
+                    guard info.st_mode & S_IFMT == S_IFDIR,
+                        name.wholeMatch(of: /https?_[A-Za-z0-9.-]+_[0-9]+\.indexeddb\.(leveldb|blob)/) != nil
+                    else { throw Skip.unsafe }
+                }
+                switch info.st_mode & S_IFMT {
+                case S_IFDIR: pending.append(child)
+                case S_IFREG where info.st_nlink == 1: size += Int64(info.st_blocks) * 512
+                default: throw Skip.unsafe
+                }
+                digest.combine(child.path)
+                digest.combine(info.st_ino)
+                digest.combine(info.st_size)
+                digest.combine(info.st_ctimespec.tv_sec)
+                digest.combine(info.st_ctimespec.tv_nsec)
+            }
+        }
+        guard identity == ReviewIdentity(root) else { throw Skip.unsafe }
+        guard size > 0 else { return nil }
+        return Snapshot(url: root, size: size, identity: identity, tree: digest.finalize())
+    }
+}

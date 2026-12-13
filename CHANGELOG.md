@@ -7,6 +7,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 **Compatibility:** Builds after 0.7.0 require **macOS 26 Tahoe or later on Apple silicon**. If you have an Intel Mac or run macOS 14 or 15, stay on [Havus 0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0), the last universal build.
 
 ### Added
+- In **Browser Privacy**, quit Chrome, Edge, Brave or Arc to review browsing and download history, cookies and site data (IndexedDB) by profile. Firefox also supports cookies. Nothing starts selected. Clearing cookies can sign you out, and removing site data can cost you offline drafts.
 - The **Go** menu opens any tool with the sidebar hidden. Press ⌘[ to go back, ⌘] to go forward or ⌘1 to return to Overview.
 - Open **Disk Map → Insights** to see how much space your downloads, apps, developer tools and other folders use. Expand a category to see what’s included. The estimate outside the map isn’t a cleanup target.
 - **Duplicate Files** finds identical files across folders, even when the names differ. Preview copies with Quick Look, then expand a pair to see which file stays and which moves to the Trash. Havus checks both files again before each move.

@@ -25,7 +25,7 @@ Overview, the sidebar and the **Go** menu use the same groups. **Scan Junk** sta
 |---|---|---|
 | Clean Up | **System Junk** (*Sampah Sistem*) | Review app caches, logs, opened Mail attachments, iPhone/iPad update files and Trash contents. Permanent deletion requires a separate decision. |
 | Clean Up | **Developer Junk** (*Sampah Developer*) | Review Xcode and Simulator data, Homebrew, npm, Yarn, pnpm, CocoaPods, SwiftPM, pip, Go, Gradle, Bun and Cargo caches. Inspect archives before removing them. |
-| Scan Separately | **Browser Privacy** (*Privasi Browser*) | Quit Safari, Chrome, Firefox, Edge, Brave or Arc to select caches by profile. History, cookies and site data stay under the browser's own controls. |
+| Scan Separately | **Browser Privacy** (*Privasi Browser*) | Quit the browser to review caches. Chrome, Edge, Brave and Arc can also offer browsing and download history, cookies and website-only IndexedDB. Firefox adds cookies. Safari is cache-only. |
 | Scan Separately | **Old Installers** (*Sisa Installer*) | Review DMG, PKG, MPKG and XIP files directly in Downloads. The default minimum age is 30 days. A disk image can hold personal files. Mounted DMGs and those whose status can't be checked are blocked. |
 | Scan Separately | **Project Cleanup** (*Sisa Proyek*) | Choose a local folder to review npm `node_modules`, Next.js `.next/cache`, SwiftPM `.build/out` and Cargo `target`. Check for manual edits. Activity in the last seven days blocks selection. |
 | Storage | **Disk Map** (*Peta Disk*) | Explore your home folder without deleting anything. **Changes** compares two scans; **Insights** groups measured space by location. Unmapped space is not a cleanup target. |
@@ -39,7 +39,7 @@ Use **⌘[** and **⌘]** to go back and forward between pages, and **⌘1** for
 
 ## Before you clean
 
-- **Review first.** Some junk and matching app leftovers start checked. Browser caches, installer files, project artifacts and duplicates do not. In System Junk you can move ordinary items without deleting anything already in the Trash.
+- **Review first.** Some junk and matching app leftovers start checked. Browser data, installer files, project artifacts and duplicates do not. In System Junk you can move ordinary items without deleting anything already in the Trash.
 - **Trash is not free space.** In Finder, open the Trash, right-click an item and choose **Put Back** while it is still there. **Review Entire Trash** can include older files, not just your last cleanup. Confirming permanent deletion cannot be undone.
 - **Exclusions protect against removal.** Add paths in **Settings → Exclusions** or from a supported result's context menu. Havus also blocks removal of folders that contain protected items. Disk Map still counts excluded items and can store their names and sizes. An excluded app may remain listed, with its bundle protected.
 - **Full Disk Access is optional.** Without it, some locations such as the Trash, Mail attachments and Safari caches may be unavailable. To grant it later, open **System Settings → Privacy & Security → Full Disk Access**, enable Havus and rescan. The permission does not override exclusions or guarantee every location is readable.
@@ -91,7 +91,7 @@ The [open roadmap issues](https://github.com/Nyetokid/Havus/issues?q=is%3Aissue+
 
 - [#18](https://github.com/Nyetokid/Havus/issues/18): Startup Items already handles the user's launch agents. System-wide management is separate work.
 - [#19](https://github.com/Nyetokid/Havus/issues/19): privileged maintenance is proposed, not implemented. It depends on [#23](https://github.com/Nyetokid/Havus/issues/23), Developer ID signing and notarization. Homebrew Cask is also tracked there.
-- [#20](https://github.com/Nyetokid/Havus/issues/20): browser cache cleanup shipped in 0.7.0. Direct removal of history, cookies and site data is not implemented.
+- [#20](https://github.com/Nyetokid/Havus/issues/20): 0.7.0 shipped cache cleanup. The [additional choices](docs/architecture.md#browser-privacy) in development cover whole local stores only. Use the browser for shared databases, other site data, individual websites or a date range.
 
 Existing features will stay free, including safety features such as exclusions.
 
@@ -119,6 +119,7 @@ Copyright © 2026 Debi Kurnia. Havus's code is licensed under [GNU GPL v3.0 only
 
 **Yang ditambahkan setelah 0.7.0:**
 
+- **Privasi Browser** bisa menawarkan riwayat penelusuran dan unduhan, cookie, dan data situs (IndexedDB) di Chrome, Edge, Brave, dan Arc. Firefox juga bisa menawarkan cookie. Di Safari, hanya cache yang bisa dipilih. Menghapus cookie bisa membuat kamu keluar dari akun. Data offline bisa hilang.
 - **Sisa Installer** memeriksa file DMG, PKG, MPKG, dan XIP langsung di Unduhan. **Sisa Proyek** memeriksa dependensi npm, cache Next.js, dan hasil kompilasi SwiftPM atau Cargo di folder pilihanmu. Keduanya mulai tanpa pilihan otomatis.
 - **File Kembar** membandingkan isi file, bukan namanya. Minimal satu salinan tetap disimpan. **Peta Disk → Perubahan** membandingkan dua pemindaian. **Rincian** menjelaskan pemakaian per kategori. Ruang yang belum terpetakan bukan berarti sampah.
 - **Navigasi:** ⌘[ untuk kembali, ⌘] untuk maju, ⌘1 untuk Ringkasan. **Pindai Sampah** cuma memeriksa Sampah Sistem dan Sampah Developer. Privasi Browser, Sisa Installer, dan Sisa Proyek dipindai terpisah.

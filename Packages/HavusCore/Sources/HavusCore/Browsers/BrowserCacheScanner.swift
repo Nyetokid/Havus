@@ -21,8 +21,7 @@ public enum WebBrowser: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    /// Only cache trees. Never fall back to searching Application Support for a missing cache.
-    private var cacheFolder: String {
+    private var browserFolder: String {
         switch self {
         case .safari: id
         case .chrome: "Google/Chrome"
@@ -35,7 +34,11 @@ public enum WebBrowser: String, CaseIterable, Sendable, Identifiable {
 
     fileprivate var root: String {
         let library = self == .safari ? "Library/Containers/\(id)/Data/Library" : "Library"
-        return "\(library)/Caches/\(cacheFolder)"
+        return "\(library)/Caches/\(browserFolder)"
+    }
+
+    fileprivate var profileRoot: String? {
+        self == .safari ? nil : "Library/Application Support/\(browserFolder)"
     }
 
     fileprivate var cacheName: String {
@@ -57,28 +60,27 @@ public enum WebBrowser: String, CaseIterable, Sendable, Identifiable {
     /// System Junk offers whole children of Library/Caches, so reserve their parents too.
     static let reservedCacheNames = Set(
         allCases.flatMap { browser in
-            [browser.id.lowercased(), browser.cacheFolder.prefix { $0 != "/" }.lowercased()]
+            [browser.id.lowercased(), browser.browserFolder.prefix { $0 != "/" }.lowercased()]
         })
 }
 
 public struct BrowserCacheScanner: Sendable {
+    public enum Kind: Sendable { case cache, history, cookies, siteData }
+
     public struct Item: Identifiable, Sendable {
         public let browser: WebBrowser
         public let profile: String?
-        public let url: URL
-        public let size: Int64
+        public let kind: Kind
+        public var url: URL { snapshot.url }
+        public var size: Int64 { snapshot.size }
         public var id: URL { url }
-        fileprivate let identity: DirectoryID
+        fileprivate let snapshot: BrowserProfileData.Snapshot
     }
 
     public struct Result: Sendable {
         public fileprivate(set) var items: [Item] = []
         public fileprivate(set) var hasUnreadableLocations = false
-    }
-
-    fileprivate struct DirectoryID: Equatable, Sendable {
-        let volume: UInt64
-        let file: UInt64
+        public fileprivate(set) var hasSkippedData = false
     }
 
     private let home: URL
@@ -87,17 +89,29 @@ public struct BrowserCacheScanner: Sendable {
         self.home = home
     }
 
-    /// Blocking. Safari has a single sandbox cache; other browsers have one HTTP cache per profile.
+    /// Blocking. Cache and profile roots are independent; a missing cache says nothing about profile data.
     public func scan(_ browser: WebBrowser, hasFullDiskAccess: Bool, excluding exclusions: ExclusionList) -> Result {
         var result = Result()
-        let root = home.appending(path: browser.root, directoryHint: .isDirectory)
-        guard !exclusions.covers(root) else { return result }
-        guard browser != .safari || hasFullDiskAccess else {
-            result.hasUnreadableLocations = true
-            return result
+        let cache = home.appending(path: browser.root, directoryHint: .isDirectory)
+        if !exclusions.covers(cache) {
+            if browser == .safari && !hasFullDiskAccess {
+                result.hasUnreadableLocations = true
+            } else {
+                scanCaches(browser, root: cache, excluding: exclusions, into: &result)
+            }
         }
+        if let path = browser.profileRoot, !Task.isCancelled {
+            let root = home.appending(path: path, directoryHint: .isDirectory)
+            if !exclusions.covers(root) { scanProfiles(browser, root: root, excluding: exclusions, into: &result) }
+        }
+        return result
+    }
+
+    private func scanCaches(
+        _ browser: WebBrowser, root: URL, excluding exclusions: ExclusionList, into result: inout Result
+    ) {
         do {
-            guard try directoryID(root) != nil else { return result }
+            guard try isDirectory(root) else { return }
             let profiles: [String?]
             if browser == .safari {
                 profiles = [nil]
@@ -110,7 +124,9 @@ public struct BrowserCacheScanner: Sendable {
                 let parent = profile.map { root.appending(component: $0, directoryHint: .isDirectory) } ?? root
                 let url = parent.appending(component: browser.cacheName, directoryHint: .isDirectory)
                 do {
-                    guard let identity = try directoryID(url), !exclusions.blocks(url) else { continue }
+                    guard try isDirectory(url), !exclusions.blocks(url), let identity = ReviewIdentity(url) else {
+                        continue
+                    }
                     let measurement = DirectorySize.measure(url)
                     guard measurement.isComplete else {
                         result.hasUnreadableLocations = true
@@ -119,8 +135,8 @@ public struct BrowserCacheScanner: Sendable {
                     if measurement.bytes > 0, !Task.isCancelled {
                         result.items.append(
                             Item(
-                                browser: browser, profile: profile, url: url, size: measurement.bytes,
-                                identity: identity))
+                                browser: browser, profile: profile, kind: .cache,
+                                snapshot: .init(url: url, size: measurement.bytes, identity: identity)))
                     }
                 } catch {
                     if FileRemover.reason(for: error) != .notFound { result.hasUnreadableLocations = true }
@@ -129,10 +145,44 @@ public struct BrowserCacheScanner: Sendable {
         } catch {
             if FileRemover.reason(for: error) != .notFound { result.hasUnreadableLocations = true }
         }
-        return result
     }
 
-    /// Recheck each selected folder, even when two profiles belong to the same browser.
+    private func scanProfiles(
+        _ browser: WebBrowser, root: URL, excluding exclusions: ExclusionList, into result: inout Result
+    ) {
+        do {
+            guard try isDirectory(root) else { return }
+            let names = try FileManager.default.contentsOfDirectory(atPath: root.path).filter(browser.acceptsProfile)
+            for name in names.sorted() {
+                let profile = root.appending(component: name, directoryHint: .isDirectory)
+                guard !exclusions.covers(profile) else { continue }
+                do {
+                    guard try isDirectory(profile) else { continue }
+                    for kind in [Kind.history, .cookies, .siteData] {
+                        if Task.isCancelled { return }
+                        do {
+                            if let snapshot = try BrowserProfileData.inspect(
+                                kind, in: profile, browser: browser, excluding: exclusions)
+                            {
+                                result.items.append(
+                                    Item(browser: browser, profile: name, kind: kind, snapshot: snapshot))
+                            }
+                        } catch BrowserProfileData.Skip.unsafe {
+                            result.hasSkippedData = true
+                        } catch {
+                            result.hasUnreadableLocations = true
+                        }
+                    }
+                } catch {
+                    result.hasUnreadableLocations = true
+                }
+            }
+        } catch {
+            if FileRemover.reason(for: error) != .notFound { result.hasUnreadableLocations = true }
+        }
+    }
+
+    /// Recheck each selected target, even when two profiles belong to the same browser.
     public func moveToTrash(
         _ item: Item, excluding exclusions: ExclusionList, isRunning: (WebBrowser) -> Bool,
         operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
@@ -144,26 +194,37 @@ public struct BrowserCacheScanner: Sendable {
         _ item: Item, excluding exclusions: ExclusionList, isRunning: (WebBrowser) -> Bool,
         operation: @escaping FileRemover.Operation = FileRemover.fileManagerOperation
     ) -> ReviewedMove {
-        guard (try? directoryID(item.url)) == item.identity else { return .changed }
+        guard !exclusions.blocks(item.url), !Task.isCancelled else { return .blocked }
+        let root: URL
+        if item.kind == .cache {
+            root = home.appending(path: item.browser.root, directoryHint: .isDirectory)
+            guard (try? isDirectory(item.url)) == true, let current = ReviewIdentity(item.url),
+                current.device == item.snapshot.identity.device, current.inode == item.snapshot.identity.inode
+            else { return .changed }
+        } else {
+            guard let path = item.browser.profileRoot, let name = item.profile else { return .blocked }
+            root = home.appending(path: path, directoryHint: .isDirectory).appending(
+                component: name, directoryHint: .isDirectory)
+            guard (try? isDirectory(root)) == true,
+                (try? BrowserProfileData.inspect(item.kind, in: root, browser: item.browser, excluding: exclusions))
+                    == item.snapshot
+            else { return .changed }
+        }
         guard !isRunning(item.browser) else { return .running }
         let remover = FileRemover(pathGuard: PathGuard(home: home, exclusions: exclusions), operation: operation)
-        let root = home.appending(path: item.browser.root, directoryHint: .isDirectory)
         return ReviewedMove(remover.remove([item.url], method: .moveToTrash, allowedRoots: [root]))
     }
 
     /// Check every component below home without following links. A replaced profile or cache must be reviewed again.
-    private func directoryID(_ url: URL) throws -> DirectoryID? {
+    private func isDirectory(_ url: URL) throws -> Bool {
         let parts = url.pathComponents
-        guard PathGuard.isStrictlyInside(parts, home.pathComponents) else { return nil }
+        guard PathGuard.isStrictlyInside(parts, home.pathComponents) else { return false }
         var path = home.path(percentEncoded: false)
-        var attributes: [FileAttributeKey: Any] = [:]
         for part in parts.dropFirst(home.pathComponents.count) {
             path += "/" + part
-            attributes = try FileManager.default.attributesOfItem(atPath: path)
-            guard attributes[.type] as? FileAttributeType == .typeDirectory else { return nil }
+            let attributes = try FileManager.default.attributesOfItem(atPath: path)
+            guard attributes[.type] as? FileAttributeType == .typeDirectory else { return false }
         }
-        guard let volume = attributes[.systemNumber] as? NSNumber, let file = attributes[.systemFileNumber] as? NSNumber
-        else { return nil }
-        return DirectoryID(volume: volume.uint64Value, file: file.uint64Value)
+        return true
     }
 }

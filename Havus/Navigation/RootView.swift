@@ -97,7 +97,7 @@ struct RootView: View {
             diskUsage.noteRemoval()
         }
         .task { updates.checkIfDue() }
-        // The available cache size also appears on Overview, even while Browser Privacy isn't on screen.
+        // The available browser data size also appears on Overview, even while Browser Privacy isn't on screen.
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) {
             _ in
             browserPrivacy.refreshRunning()
