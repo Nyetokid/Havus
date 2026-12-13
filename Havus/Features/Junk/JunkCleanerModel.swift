@@ -53,6 +53,8 @@ final class JunkCleanerModel: ReviewOwner {
     @ObservationIgnored private let operation: FileRemover.Operation
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var exclusions = ExclusionList()
+    /// Adding an exclusion revokes consent for this batch, even if the user removes it again.
+    @ObservationIgnored private var batchExclusions: OSAllocatedUnfairLock<[ExclusionList]>?
 
     init(
         group: JunkRule.Group, scanner: JunkScanner = JunkScanner(),
@@ -152,6 +154,7 @@ final class JunkCleanerModel: ReviewOwner {
     /// Scans and removals use `list` from now on, and results it blocks go away right away.
     func setExclusions(_ list: ExclusionList) {
         guard list != exclusions else { return }
+        if !list.isEmpty { batchExclusions?.withLock { $0.append(list) } }
         exclusions = list
         issues = issues.filter { !list.blocks($0.key) }
         results = results.map { $0.excluding(list) }
@@ -264,7 +267,15 @@ final class JunkCleanerModel: ReviewOwner {
         guard phase == .results, !items.isEmpty else { return }
         let rules = Dictionary(uniqueKeysWithValues: scanner.rules.map { ($0.id, $0) })
         let home = scanner.home
-        let operation = self.operation
+        let changes = OSAllocatedUnfairLock(initialState: [ExclusionList]())
+        batchExclusions = changes
+        // Check each child after PathGuard and identity validation, including grouped Trash contents.
+        // Copy the snapshots before resolving paths so Settings never waits on file-system work.
+        let operation: FileRemover.Operation = { [operation = self.operation] url, method in
+            let added = changes.withLock { $0 }
+            guard !added.contains(where: { $0.blocks(url) }) else { throw CancellationError() }
+            try operation(url, method)
+        }
         let exclusions = self.exclusions
         let source = reviewedTrash == nil ? group : .system
         let record = history?.recorder(for: source == .system ? .systemJunk : .developerJunk)
@@ -278,13 +289,16 @@ final class JunkCleanerModel: ReviewOwner {
                 "\(source.rawValue, privacy: .public) junk: cleaned \(items.count) items, \(Log.megabytes(summary.trashedBytes), format: .fixed(precision: 1)) MB to the Trash, \(Log.megabytes(summary.deletedBytes), format: .fixed(precision: 1)) MB deleted, \(summary.failedCount) removals failed"
             )
             record?(summary)
-            issues = failures.filter { !self.exclusions.blocks($0.key) }
+            batchExclusions = nil
+            let added = changes.withLock { $0 }
+            issues = failures.filter { url, _ in !added.contains { $0.blocks(url) } }
             if !removed.isEmpty {
                 removals += 1
                 reviewLink.publish(removed)
             }
             if let reviewedTrash {
-                updateTrashRow(reviewedTrash.removing(removed))
+                let remaining = reviewedTrash.removing(removed)
+                updateTrashRow(added.reduce(remaining) { $0.excluding($1) })
             } else {
                 results = results.map { $0.removing(removed) }
                 selection = []
