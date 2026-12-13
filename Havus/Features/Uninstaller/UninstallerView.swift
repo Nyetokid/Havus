@@ -349,6 +349,10 @@ private struct OutcomeView: View {
             }
         } else if outcome.removedApp {
             EmptyState(symbol: "checkmark", title: Text("Beres!"), message: message)
+        } else if outcome.appBlocked && outcome.reviewChanged {
+            NoticeBanner(
+                tone: .warning, symbol: "exclamationmark.triangle",
+                message: Text("Pilihan berubah. Havus nggak memindahkan aplikasi atau datanya."))
         } else if outcome.appBlocked {
             NoticeBanner(
                 tone: .warning, symbol: "exclamationmark.triangle",
@@ -359,7 +363,7 @@ private struct OutcomeView: View {
             ) {
                 Button("Buka Pengaturan") { permissions.openAppManagementSettings() }
             }
-        } else if outcome.removedLeftovers == 0, outcome.failedCount > 0 {
+        } else if outcome.removedLeftovers == 0, outcome.failedCount > 0, !outcome.reviewChanged {
             NoticeBanner(
                 tone: .warning, symbol: "exclamationmark.triangle",
                 message: Text(
@@ -381,6 +385,9 @@ private struct OutcomeView: View {
             )
             : Text("\(outcome.removedLeftovers) file sisa \(outcome.appName) udah dipindah ke Tong Sampah (\(bytes)).")
         guard outcome.failedCount > 0 else { return summary }
+        if outcome.reviewChanged {
+            return Text("\(summary) \(outcome.failedCount) item dilewati. Cek pilihanmu sebelum mencoba lagi.")
+        }
         return Text("\(summary) \(outcome.failedCount) item dilewati karena lagi dipakai atau butuh izin.")
     }
 }

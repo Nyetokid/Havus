@@ -27,6 +27,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 - Large & Old Files spends less time checking folders that contain many matches. With long lists, you can move between files with the arrow keys and change your selection without Havus counting the whole list again.
 
 ### Fixed
+- If you exclude a file while uninstalling or resetting an app, Havus skips it and any folder containing it that’s still waiting to move. Removing the exclusion won’t put it back in the queue.
 - You can select Firefox cookies in Browser Privacy even if Firefox leaves an empty log file behind when you quit.
 - Startup Items no longer labels unreadable settings as unused. Check the file in Finder before deciding whether to move it.
 - If you build Havus from source with `make run`, checking for updates shows the latest public release instead of comparing it to a placeholder version.
