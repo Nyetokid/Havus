@@ -67,8 +67,15 @@ final class LargeFilesModel {
         self.usesSpotlight = usesSpotlight
     }
 
-    var selectedFiles: [LargeFile] { files.filter { selection.contains($0.id) } }
-    var selectedSize: Int64 { selectedFiles.reduce(0) { $0 + $1.size } }
+    var selectedFiles: [LargeFile] {
+        let selected = selection
+        return files.filter { selected.contains($0.id) }
+    }
+    var selectedSize: Int64 {
+        let selected = selection
+        guard !selected.isEmpty else { return 0 }
+        return files.reduce(0) { selected.contains($1.id) ? $0 + $1.size : $0 }
+    }
     var totalSize: Int64 { files.reduce(0) { $0 + $1.size } }
 
     /// Searches and removals use `list` from now on, and files it blocks go away right away.

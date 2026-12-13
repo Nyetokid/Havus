@@ -9,6 +9,7 @@ struct OverviewTools {
     let largeFiles: LargeFilesModel
     let diskUsage: DiskUsageModel
     let startupItems: StartupItemsModel
+    let history: CleanupHistory
 }
 
 struct OverviewView: View {
@@ -53,6 +54,13 @@ struct OverviewView: View {
                                 .startupItems,
                                 status: tools.startupItems.hasLoaded
                                     ? Text("\(tools.startupItems.agents.count) launch agent") : nil)
+                        }
+                        GridRow {
+                            management(
+                                .history,
+                                status: tools.history.enabled ? Text("Pencatatan aktif") : Text("Pencatatan nonaktif")
+                            )
+                            .gridCellColumns(2)
                         }
                     }
                 }

@@ -19,8 +19,8 @@ struct HavusApp: App {
                 .environment(updates)
                 .environment(exclusions)
                 .environment(problemReports)
-                // Wide enough for the widest page, Hapus Aplikasi: the sidebar (250), the app list (270) and its
-                // detail (380). The window doesn't learn the minimum widths inside that page's HSplitView, so a
+                // Hapus Aplikasi needs the sidebar (250), list (269), divider (1) and detail (380).
+                // The window doesn't learn the minimum widths inside that page's HSplitView, so a
                 // narrower window pushes the sidebar off its left edge.
                 .frame(minWidth: 900, minHeight: 560)
         }

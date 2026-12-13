@@ -87,6 +87,38 @@ struct CleanupStateTests {
         #expect(model.removals == 0)
     }
 
+    @Test func reviewCountsTargetsInsideGroupsAndSeparatesPermanentDeletions() async throws {
+        let home = try Fixture()
+        try home.file("Library/Logs/one")
+        try home.file("Library/Logs/two")
+        try home.file(".Trash/document")
+        try home.folder(".Trash/empty")
+        let model = JunkCleanerModel(group: .system, scanner: JunkScanner(home: home.url)) { _, _ in
+            Issue.record("Reviewing a selection must not remove files")
+        }
+        model.scan()
+        try await waitUntil { model.phase == .results }
+        let logs = try #require(model.results.first { $0.id == .userLogs })
+        let trash = try #require(model.results.first { $0.id == .trash })
+        #expect(model.review.count == 2 && model.review.permanentCount == 0)
+        #expect(model.selectionState(of: logs) == .on)
+        let log = try #require(logs.items.first)
+        model.toggle(log)
+        #expect(model.selectionState(of: logs) == .mixed)
+        model.toggleAll(in: trash)
+        #expect(model.selection.count == 2)
+        #expect(model.review.count == 3 && model.review.permanentCount == 2)
+        #expect(!model.review.onlyPermanent)
+        #expect(model.review.bytes == model.selectedItems.reduce(0) { $0 + $1.size })
+        model.toggleAll(in: logs)
+        model.toggleAll(in: logs)
+        #expect(model.selectionState(of: logs) == .off)
+        #expect(model.review.onlyPermanent && model.review.count == 2)
+        model.setExclusions(ExclusionList([home.url.appending(path: ".Trash/document")]))
+        #expect(model.review == JunkCleanerModel.Review())
+        #expect(!model.review.onlyPermanent)
+    }
+
     @Test func emptyFolderInTrashRequiresOptInAndCountsAsRemoved() async throws {
         let home = try Fixture()
         try home.folder(".Trash/empty")
@@ -121,10 +153,12 @@ struct CleanupStateTests {
         model.cancel()
         #expect(model.filters.minimumSize == .mb50)
         #expect(model.selectedFiles == [file])
+        #expect(model.selectedSize == file.size)
         model.filters.minimumSize = .gb1
         model.filtersChanged()
         try await waitUntil { model.phase == .results }
         #expect(model.selection.isEmpty && model.files.isEmpty)
+        #expect(model.selectedSize == 0)
     }
 
     @Test func browserCleanupRecordsOnlyWorkStartedWhileEnabled() async throws {

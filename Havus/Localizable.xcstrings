@@ -39,6 +39,26 @@
         }
       }
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ · %@"
+          }
+        }
+      }
+    },
     "%@ bakal dipindah ke Tong Sampah" : {
       "localizations" : {
         "en" : {
@@ -1781,6 +1801,16 @@
         }
       }
     },
+    "Dihapus permanen dan nggak bisa dibalikin: %lld.\nDipindah ke Tong Sampah: %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will be permanently deleted (can’t be undone): %lld.\nWill move to the Trash: %lld."
+          }
+        }
+      }
+    },
     "Dihapus permanen, nggak bisa dibalikin. Cek dulu isinya ya." : {
       "localizations" : {
         "en" : {
@@ -2510,12 +2540,12 @@
         }
       }
     },
-    "Isi Tong Sampah yang dipilih bakal dihapus permanen. Sisanya dipindah ke Tong Sampah, jadi masih bisa dibalikin." : {
+    "Item yang dipilih di Tong Sampah bakal dihapus permanen dan nggak bisa dibalikin." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Trash contents you selected will be deleted permanently. Everything else moves to the Trash, so you can still put it back."
+            "value" : "The selected Trash contents will be deleted permanently. This can’t be undone."
           }
         }
       }
@@ -3512,6 +3542,26 @@
         }
       }
     },
+    "Pencatatan aktif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording on"
+          }
+        }
+      }
+    },
+    "Pencatatan nonaktif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording off"
+          }
+        }
+      }
+    },
     "Permanen" : {
       "localizations" : {
         "en" : {
@@ -3860,6 +3910,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cleanup History"
+          }
+        }
+      }
+    },
+    "Riwayat, cookie, dan data situs di %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History, cookies, and site data in %@"
           }
         }
       }

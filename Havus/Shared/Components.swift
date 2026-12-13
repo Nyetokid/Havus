@@ -63,13 +63,14 @@ extension SummaryHeader where Notes == EmptyView {
 
 /// A size whose digits roll to the new value when it changes.
 struct RollingSize: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let bytes: Int64
     var isComplete = true
 
     var body: some View {
         SizeText(bytes: bytes, isComplete: isComplete)
             .contentTransition(.numericText(value: Double(bytes)))
-            .animation(Design.Motion.quick, value: bytes)
+            .animation(reduceMotion ? nil : Design.Motion.quick, value: bytes)
     }
 }
 
@@ -280,8 +281,8 @@ struct EmptyState<Actions: View>: View {
 }
 
 extension EmptyState where Actions == EmptyView {
-    init(symbol: String, tint: Color = .accentColor, title: Text, message: Text) {
-        self.init(symbol: symbol, tint: tint, title: title, message: message, actions: { EmptyView() })
+    init(symbol: String, tint: Color = .accentColor, title: Text, message: Text, note: Text? = nil) {
+        self.init(symbol: symbol, tint: tint, title: title, message: message, note: note, actions: { EmptyView() })
     }
 }
 
@@ -502,16 +503,17 @@ struct SelectionBox: View {
 
 /// Also used inside a whole-row button, so a click never triggers two independent toggles.
 struct SelectionMark: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let state: CheckState
 
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 15))
             .foregroundStyle(state == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
-            .contentTransition(.symbolEffect(.replace))
+            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
             .frame(width: Design.Column.checkbox, height: Design.Column.checkbox)
             .contentShape(Rectangle())
-            .animation(Design.Motion.quick, value: state)
+            .animation(reduceMotion ? nil : Design.Motion.quick, value: state)
             .accessibilityHidden(true)
     }
 

@@ -8,10 +8,10 @@ struct UninstallerView: View {
 
     var body: some View {
         HSplitView {
-            // HSplitView opens the list at its minimum width.
+            // Leave one point for the divider at the window's minimum width (650 for both panes).
             appList
                 .disabled(model.isRemoving)
-                .frame(minWidth: 270, idealWidth: 270, maxWidth: 360)
+                .frame(minWidth: 269, idealWidth: 270, maxWidth: 360)
             detail
                 .frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
         }
