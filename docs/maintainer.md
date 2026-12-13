@@ -61,7 +61,7 @@ Force-push only to a pull request branch; the ruleset blocks it on `main`. When 
 ## Releases (signed, not notarized yet)
 
 1. Make sure `main` is green in CI.
-2. In a pull request, rename "Unreleased" in `CHANGELOG.md` to the new version and date, as `## [X.Y.Z] - YYYY-MM-DD`, add a one-line summary under it, and start a new empty "Unreleased" section above it. At the bottom, point the `[Unreleased]` link at the new tag and add a compare link for the new version. CI checks that the section and its compare link are there, and `scripts/release-notes.sh` prints the notes the draft will start with.
+2. In a pull request, [edit the notes for readers](#editing-release-notes), then rename "Unreleased" in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`. Start a new empty "Unreleased" section above it. At the bottom, point the `[Unreleased]` link at the new tag and add a compare link for the new version. CI checks that the section and its compare link are there. Preview the draft with `scripts/release-notes.sh`.
 3. Once it's merged, create and push a version tag on `main`:
 
    ```sh
@@ -71,13 +71,23 @@ Force-push only to a pull request branch; the ruleset blocks it on `main`. When 
    ```
 
 4. The **Release** workflow runs in the `release` environment. It takes the version's section from `CHANGELOG.md` for the notes, imports the [release certificate](#release-signing-certificate), builds a universal app signed with it, and creates a **draft release** with `Havus-X.Y.Z.zip`, `Havus-X.Y.Z.zip.sha256` and `Havus.app.dSYM.zip`, the debug symbols for [reading crash reports](#reading-a-crash-report). It stops if the changelog section, its compare link or the certificate is missing, or if the app doesn't match the certificate.
-5. Review the draft. Its notes hold the version's section from `CHANGELOG.md` and the **Full Changelog** link. Add how to update, the known limitations and a "Bahasa Indonesia" section, as in the previous release, then publish. havus.web.id shows the "Bahasa Indonesia" section on the Indonesian changelog, and the rest on the English one.
+5. Review the draft. Before **Full Changelog**, add the update steps, known limitations and `## Bahasa Indonesia`. Preview both languages before publishing. havus.web.id shows the Indonesian section on its own, separate from the English notes.
 
 If the workflow stops before the draft, fix the cause. A fix in the repository, such as a missing changelog section, needs a new tag: delete the old one with `git push --delete origin vX.Y.Z` and `git tag -d vX.Y.Z`, then tag the fixed `main` again. Otherwise, re-run the workflow.
 
 Publishing is what reaches users: **Notify website** rebuilds havus.web.id, whose newest version comes from GitHub's *latest* release, and Havus's daily check reads it there, so users hear about it within a day. Drafts and prereleases never show up. Keep tags in the `vX.Y.Z` form, because the app ignores any other tag and links to the release by it (`havus.web.id/changelog/#vX.Y.Z`, or `/en/changelog/#vX.Y.Z` when Havus runs in English).
 
 The app version comes from the tag name, so there's no need to edit `MARKETING_VERSION` by hand. To try it locally first, run `make release VERSION=X.Y.Z`; the output lands in `build/release/`. A local build is ad-hoc signed unless you import the certificate, as described below.
+
+### Editing release notes
+
+Read the [changelog entries](../CONTRIBUTING.md#writing-the-changelog) together. Group changes that belong to the same task, even if they came from different PRs. Open with the change you'd tell someone about first. If a small fix already says it all, skip the recap.
+
+Write the Indonesian notes from scratch using the same facts. Use the [names people see in the app](../CONTRIBUTING.md#glossary). There's no need to copy the English headings, sentence order or last release's opening. For example, instead of announcing “Havus 0.7.0 menambahkan Riwayat Pembersihan”, explain what it's for:
+
+> Mau lihat kapan terakhir kali kamu bersih-bersih? Buka **Kelola → Riwayat Pembersihan**. Havus baru mulai mencatat setelah kamu nyalain fitur ini. Yang disimpan di Mac kamu cuma 50 ringkasan terakhir, tanpa nama file atau lokasi.
+
+Read each language on its own. Can someone tell how to update and what to watch out for without switching languages? Check the version, download names, commands, permissions and warnings against this release before publishing.
 
 ## Release signing certificate
 

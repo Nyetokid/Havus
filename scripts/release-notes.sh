@@ -54,5 +54,5 @@ fi
 printf '%s\n\n' "$SECTION"
 # GitHub doesn't show HTML comments, on the release page or to havus.web.id, so this note only shows while
 # editing the draft.
-printf '%s\n\n' '<!-- Before publishing, add "Updating from …", "Known limitations" and "Bahasa Indonesia" here, as in the previous release. -->'
+printf '%s\n\n' '<!-- Add "Updating from …", "Known limitations" and "## Bahasa Indonesia" here. Write for someone using Havus. Read each language on its own. See docs/maintainer.md#editing-release-notes. -->'
 printf '**Full Changelog**: %s\n' "$LINK"
