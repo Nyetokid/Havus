@@ -15,6 +15,41 @@ struct CleanupStateTests {
         try #require(ready())
     }
 
+    @Test func overviewScanAndCancelOnlyAffectTheTwoJunkPages() async throws {
+        let home = try Fixture()
+        try home.file("Downloads/test.pkg")
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let tools = OverviewTools(
+            systemJunk: JunkCleanerModel(group: .system, scanner: JunkScanner(home: home.url)),
+            developerJunk: JunkCleanerModel(group: .developer, scanner: JunkScanner(home: home.url)),
+            browserPrivacy: BrowserPrivacyModel(scanner: BrowserCacheScanner(home: home.url), locate: { _ in nil }),
+            installers: InstallerModel(scanner: InstallerScanner(home: home.url, attachedImages: { [] })),
+            projects: ProjectCleanerModel(scanner: ProjectScanner(home: home.url)), uninstaller: UninstallerModel(),
+            largeFiles: LargeFilesModel(home: home.url, usesSpotlight: false),
+            duplicates: DuplicateFilesModel(scanner: DuplicateScanner(home: home.url)),
+            diskUsage: DiskUsageModel(savedMap: home.url.appending(path: "map"), defaults: defaults, home: home.url),
+            startupItems: StartupItemsModel(), history: CleanupHistory(defaults: defaults))
+        #expect(tools.canScanJunk && !tools.scanningJunk)
+        tools.installers.setAge(.all)
+        tools.installers.scan()
+        tools.toggleJunkScan()
+        #expect(tools.activity(for: .systemJunk) == .scanning && tools.activity(for: .developerJunk) == .scanning)
+        #expect(tools.scanningJunk && !tools.canScanJunk)
+        tools.toggleJunkScan()
+        #expect(tools.canScanJunk && tools.activity(for: .installers) == .scanning)
+        try await waitUntil { tools.installers.phase == .results }
+        let installer = try #require(tools.installers.items.first)
+        tools.installers.toggle(installer)
+        tools.toggleJunkScan()
+        try await waitUntil { tools.systemJunk.phase == .results && tools.developerJunk.phase == .results }
+        #expect(tools.installers.selected == [installer])
+        #expect(tools.projects.phase == .idle && tools.browserPrivacy.phase == .idle)
+        #expect(tools.duplicates.phase == .idle && tools.largeFiles.phase == .idle && tools.diskUsage.phase == .idle)
+        #expect(tools.removalCounts.allSatisfy { $0 == 0 })
+    }
+
     @Test func cancelledRescanRestoresReviewAcrossNavigation() async throws {
         let home = try Fixture()
         try home.file("Library/Caches/example/blob")
@@ -29,8 +64,9 @@ struct CleanupStateTests {
         model.scan()
         navigator.selection = .overview
         model.cancel()
-        navigator.selection = .systemJunk
+        navigator.goBack()
         await Task.yield()
+        #expect(navigator.selection == .systemJunk)
         #expect(model.phase == .results)
         #expect(model.visibleResults.first?.items == [item])
         #expect(model.expanded == [.userCaches])

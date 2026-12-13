@@ -1089,6 +1089,16 @@
         }
       }
     },
+    "Belum ada yang bisa dipilih" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing selectable yet"
+          }
+        }
+      }
+    },
     "Belum ada yang dipilih" : {
       "localizations" : {
         "en" : {
@@ -2231,16 +2241,6 @@
         }
       }
     },
-    "Dipindai terpisah dari sampah sistem dan developer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanned separately from system and developer junk"
-          }
-        }
-      }
-    },
     "Ditambah atau diubah %@" : {
       "localizations" : {
         "en" : {
@@ -2675,6 +2675,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete Permanently"
+          }
+        }
+      }
+    },
+    "Halaman berikutnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward"
+          }
+        }
+      }
+    },
+    "Halaman sebelumnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
           }
         }
       }
@@ -3218,6 +3238,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cleaning up…"
+          }
+        }
+      }
+    },
+    "Lagi dimuat…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        }
+      }
+    },
+    "Lagi diperbarui…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating…"
           }
         }
       }
@@ -3774,6 +3814,16 @@
         }
       }
     },
+    "Navigasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go"
+          }
+        }
+      }
+    },
     "Nggak ada akun atau iklan, dan file kamu nggak pernah keluar dari Mac kamu." : {
       "localizations" : {
         "en" : {
@@ -4174,6 +4224,26 @@
         }
       }
     },
+    "Penyimpanan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage"
+          }
+        }
+      }
+    },
+    "Peta perlu diperbarui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map needs updating"
+          }
+        }
+      }
+    },
     "Peta Disk" : {
       "localizations" : {
         "en" : {
@@ -4422,6 +4492,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rescan"
+          }
+        }
+      }
+    },
+    "Pindai terpisah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Separately"
           }
         }
       }

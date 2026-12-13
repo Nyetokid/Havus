@@ -28,20 +28,10 @@ struct RootView: View {
         NavigationSplitView {
             List(selection: sidebarSelection) {
                 row(.overview)
-                Section("Bersihin") {
-                    row(.systemJunk, badge: systemJunk.badge)
-                    row(.developerJunk, badge: developerJunk.badge)
-                    row(.projects)
-                    row(.browserPrivacy, badge: browserPrivacy.badge)
-                    row(.installers)
-                }
-                Section("Kelola") {
-                    row(.uninstaller)
-                    row(.largeFiles)
-                    row(.duplicates)
-                    row(.diskUsage)
-                    row(.startupItems)
-                    row(.history)
+                ForEach(ToolSection.allCases) { section in
+                    Section(section.title) {
+                        ForEach(section.items) { item in row(item) }
+                    }
                 }
             }
             // No wider than it opens: the window's minimum width counts on it (see HavusApp), and macOS remembers the
@@ -102,13 +92,7 @@ struct RootView: View {
             startupItems.setExclusions(list)
         }
         // A disk map from before a cleanup may still show what it removed, and Peta Disk says so.
-        .onChange(
-            of: [
-                systemJunk.removals, developerJunk.removals, largeFiles.removals, uninstaller.removals,
-                browserPrivacy.removals, startupItems.removals, installers.removals, projects.removals,
-                duplicates.removals,
-            ]
-        ) {
+        .onChange(of: tools.removalCounts) {
             diskUsage.noteRemoval()
         }
         .task { updates.checkIfDue() }
@@ -140,22 +124,40 @@ struct RootView: View {
         Binding(get: { selection }, set: { if let item = $0 { selection = item } })
     }
 
-    private func row(_ item: SidebarItem, badge: String? = nil) -> some View {
-        Label(item.title, systemImage: item.symbol)
-            .badge(badge.map { Text($0) })
-            .tag(item)
+    private var tools: OverviewTools {
+        OverviewTools(
+            systemJunk: systemJunk, developerJunk: developerJunk, browserPrivacy: browserPrivacy,
+            installers: installers, projects: projects, uninstaller: uninstaller, largeFiles: largeFiles,
+            duplicates: duplicates, diskUsage: diskUsage, startupItems: startupItems, history: history)
+    }
+
+    private func row(_ item: SidebarItem) -> some View {
+        let badge: String? =
+            switch item {
+            case .systemJunk: systemJunk.badge
+            case .developerJunk: developerJunk.badge
+            case .browserPrivacy: browserPrivacy.badge
+            default: nil
+            }
+        return HStack {
+            Label(item.title, systemImage: item.symbol)
+            if let activity = tools.activity(for: item) {
+                Spacer(minLength: 0)
+                ProgressView().controlSize(.mini)
+                    .accessibilityLabel(Text(activity.label))
+                    .help(Text(activity.label))
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .badge(badge.map { Text($0) })
+        .tag(item)
     }
 
     @ViewBuilder
     private var detail: some View {
         switch selection {
         case .overview:
-            OverviewView(
-                tools: OverviewTools(
-                    systemJunk: systemJunk, developerJunk: developerJunk, browserPrivacy: browserPrivacy,
-                    installers: installers, projects: projects, uninstaller: uninstaller, largeFiles: largeFiles,
-                    duplicates: duplicates, diskUsage: diskUsage, startupItems: startupItems, history: history)
-            ) { selection = $0 }
+            OverviewView(tools: tools) { selection = $0 }
         case .systemJunk:
             JunkCleanerView(model: systemJunk, page: .systemJunk)
         case .developerJunk:

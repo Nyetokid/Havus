@@ -40,6 +40,12 @@
 
 **The app** (`Havus/`) contains only views, state and the UI copy (the page names above are the Indonesian ones users see; see [Languages](#languages)). **HavusCore** (`Packages/HavusCore/`) contains all logic that touches the disk, and all of it is testable without the UI.
 
+## Navigation
+
+`ToolSection` defines the group and order of every tool in the sidebar, Overview and Go menu. `Navigator` remembers up to 50 previous page identifiers in memory, not file paths or copies of the page models. A different destination after Back clears the forward trail. Overview and About stay outside the tool groups. Go commands use the focused main scene and ignore modal windows and attached sheets.
+
+`OverviewTools` reads the same models the sidebar uses. Only the two junk models respond to Scan Junk and its cancel button. Completion counters refresh the live volume capacity on Overview and flag a saved map as out of date; sizes from different tools are never added together.
+
 ## Removal flow
 
 Every deletion goes through this path, no exceptions:
@@ -205,7 +211,7 @@ The UI is in Indonesian and English.
 
 1. Logic → `Packages/HavusCore/Sources/HavusCore/<Feature>/`, with tests in `Tests/HavusCoreTests/`.
 2. UI → `Havus/Features/<Feature>/` (model + view). Use the components in `Havus/Shared/Components.swift` and the tokens in `Design.swift`. The page's name and subtitle come from `SidebarItem` and show in the toolbar, together with page-wide actions such as **Pindai Ulang** (⌘R). A results page puts its summary in the header of a `RowList` and lays its rows out on the `Design.Column` widths, so the summary, the rows and the `ActionBar` all start on `Design.pageMargin`, under the name in the toolbar. Outside a `List` or `ScrollView`, never use `.fixedSize(horizontal: false, vertical: true)` on text, such as in an `ActionBar`: the window measures the page's minimum height with the text squeezed narrow, where it grows hundreds of points tall, and the whole page, sidebar included, then overflows the window and gets cut off.
-3. Need a new page? Add a case to `SidebarItem`. In `RootView`, the compiler then asks for the page's view in `detail`, but not for its row in the sidebar or the `setExclusions(_:)` call that hands its model the exclusion list.
+3. Need a new page? Add a case to `SidebarItem` and place the tool in one `ToolSection`. Add its view to `RootView.detail`, its activity and status to Overview, and wire up `setExclusions(_:)`, history and the removal counter when applicable.
 4. Write UI text as Indonesian literals in SwiftUI, then add the English in `Localizable.xcstrings`. See [Languages](#languages) and the glossary in [CONTRIBUTING.md](../CONTRIBUTING.md).
 5. Offering files for removal? Take the page's `ExclusionList` (see `setExclusions(_:)` in the existing models) and pass it to the scanner and to `PathGuard`.
 

@@ -15,6 +15,7 @@ struct HavusApp: App {
         Window("Havus", id: "main") {
             RootView()
                 .environment(navigator)
+                .focusedSceneValue(navigator)
                 .environment(permissions)
                 .environment(updates)
                 .environment(exclusions)
@@ -29,6 +30,7 @@ struct HavusApp: App {
         .commands {
             // View → Hide Sidebar and Show Sidebar (Control-Command-S), named by macOS in both languages.
             SidebarCommands()
+            NavigationCommands()
             AboutCommands(navigator: navigator)
             UpdateCommands(updates: updates)
             ProblemReportCommands(reports: problemReports)

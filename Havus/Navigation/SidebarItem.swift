@@ -1,5 +1,30 @@
 import SwiftUI
 
+/// One ordering for the sidebar, Overview and the Go menu. Only the first group participates in Scan Junk.
+enum ToolSection: CaseIterable, Identifiable {
+    case junk, separate, storage, manage
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .junk: "Bersihin"
+        case .separate: "Pindai terpisah"
+        case .storage: "Penyimpanan"
+        case .manage: "Kelola"
+        }
+    }
+
+    var items: [SidebarItem] {
+        switch self {
+        case .junk: [.systemJunk, .developerJunk]
+        case .separate: [.browserPrivacy, .installers, .projects]
+        case .storage: [.diskUsage, .largeFiles, .duplicates]
+        case .manage: [.uninstaller, .startupItems, .history]
+        }
+    }
+}
+
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
     case overview, systemJunk, developerJunk, projects, browserPrivacy, installers
     case uninstaller, largeFiles, duplicates, diskUsage, startupItems, history

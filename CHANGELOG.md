@@ -5,6 +5,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- The **Go** menu opens any tool with the sidebar hidden. Press ⌘[ to go back, ⌘] to go forward or ⌘1 to return to Overview.
 - Open **Disk Map → Insights** to see how much space your downloads, apps, developer tools and other folders use. Expand a category to see what’s included. The estimate outside the map isn’t a cleanup target.
 - **Duplicate Files** finds identical files across folders, even when the names differ. Preview them with Quick Look, choose copies to move to the Trash and see which copy stays. Havus checks both files again before each move.
 - In **Project Cleanup**, choose a folder to see npm dependencies, Next.js caches and build output from SwiftPM and Cargo grouped by project. Nothing starts selected, and recent work stays off limits.
@@ -13,6 +14,7 @@ All notable changes to Havus are listed here. The format follows [Keep a Changel
 - In Large & Old Files, use the arrow keys to highlight a file, Space to preview it, and Return to select or deselect it. Press ⌘Return to review your choices. Nothing moves to the Trash until you confirm.
 
 ### Changed
+- Overview and the sidebar group tools in the same order. **Scan Junk** still checks only System Junk and Developer Junk. You can see which tools are busy and return to the files you’ve selected.
 - Before you delete anything permanently, Havus lists the files and folders in the Trash with their sizes. If you also selected other junk, you’ll see which items will move to the Trash instead.
 - Choose Review Trash after a cleanup to see what’s there before you decide. Items you move to the Trash after the list opens stay there.
 - Large & Old Files spends less time checking folders that contain many matches. With long lists, you can move between files with the arrow keys and change your selection without Havus counting the whole list again.

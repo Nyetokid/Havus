@@ -27,6 +27,10 @@ The app speaks casual Indonesian and English, following your Mac's language. [Ri
 | **Cleanup history** (*Riwayat Pembersihan*) | Optional, off by default. Keeps the last 50 cleanup summaries locally, with counts and sizes but no file names or paths. Clearing the history leaves the Trash alone |
 | **Startup items** (*Jalan Otomatis*) | Lists the launch agents in your Library with the app each belongs to. Turn one off, or move it to the Trash |
 
+## Finding your way around
+
+Overview and the sidebar use the same groups. **Scan Junk** checks System Junk and Developer Junk only. Browser Privacy, Old Installers and Project Cleanup each need a separate scan. **Storage** groups Disk Map, Large & Old Files and Duplicate Files. You can open any tool from the **Go** menu, even when the sidebar is hidden. Use **⌘[** and **⌘]** to go back and forward between pages, and **⌘1** for Overview.
+
 ## Principles
 
 - **Safety first.** Every item is previewed and selectable. Everything goes to the Trash, except when you explicitly empty the Trash.
@@ -116,6 +120,8 @@ Copyright © 2026 Debi Kurnia. Havus's code is released under the [GNU General P
 ## Bahasa Indonesia
 
 **Havus** (plesetan dari kata *hapus*) adalah pembersih Mac yang ringan, open source, dan nggak kepo. Havus bantu kamu bersihin cache, log, sisa build developer, aplikasi beserta file sisanya, nemuin file gede yang jarang dibuka, nunjukin folder mana yang paling makan tempat, sampai matiin program yang jalan otomatis. Semuanya jalan lokal di Mac kamu, tanpa akun dan iklan, dan file kamu nggak pernah keluar dari Mac kamu. Semua yang dihapus masuk Tong Sampah dulu, jadi masih bisa dibalikin. Ada file atau folder yang nggak boleh disentuh? Masukin ke **Pengaturan → Pengecualian**, atau klik kanan item di hasil pindai.
+
+**Navigasi:** Pakai ⌘[ untuk balik ke halaman sebelumnya, ⌘] untuk maju, dan ⌘1 untuk kembali ke Ringkasan. **Pindai Sampah** cuma mengecek Sampah Sistem dan Sampah Developer. Privasi Browser, Sisa Installer, dan Sisa Proyek dipindai terpisah.
 
 **Privasi Browser:** Keluar dari browser pakai ⌘Q, lalu pilih cache yang mau dipindah ke Tong Sampah. Cache Safari butuh Akses Disk Penuh. Buat riwayat, cookie, dan data situs, ikuti panduan di Havus dan pilih datanya langsung di browser. Menghapus cookie bisa bikin kamu keluar dari akun.
 
