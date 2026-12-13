@@ -54,6 +54,9 @@ struct BrowserPrivacyView: View {
                         "Daftar unduhan ikut hilang, tapi file unduhannya tetap ada. Sinkronisasi bisa memunculkan riwayat lagi."
                 ))
         }
+        if kinds.contains(.formHistory) {
+            notes.append(String(localized: "Saran dari riwayat formulir dan pencarian Firefox bisa hilang."))
+        }
         if kinds.contains(.cookies) {
             notes.append(String(localized: "Menghapus cookie bisa bikin kamu keluar dari akun."))
         }
@@ -170,7 +173,7 @@ struct BrowserPrivacyView: View {
                 Text(
                     row.browser == .safari
                         ? "Di Safari, cuma cache yang bisa dipilih. Untuk data lain, pakai panduan di bawah."
-                        : "Di Firefox, pakai panduan di bawah buat riwayat dan data situs. Riwayat disimpan bareng penanda."
+                        : "Di Firefox, riwayat kunjungan disimpan bareng penanda. Buat menghapus riwayat kunjungan atau data situs, ikuti panduan di bawah."
                 )
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -303,6 +306,7 @@ extension BrowserCacheScanner.Item {
             switch kind {
             case .cache: String(localized: "Cache")
             case .history: String(localized: "Riwayat penelusuran dan unduhan")
+            case .formHistory: String(localized: "Riwayat formulir dan pencarian")
             case .cookies: String(localized: "Cookies")
             case .siteData: String(localized: "Data situs (IndexedDB)")
             }

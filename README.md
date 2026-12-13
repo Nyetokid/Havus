@@ -25,7 +25,7 @@ Overview, the sidebar and the **Go** menu use the same groups. **Scan Junk** sta
 |---|---|---|
 | Clean Up | **System Junk** (*Sampah Sistem*) | Review app caches, logs, opened Mail attachments, iPhone/iPad update files and Trash contents. Permanent deletion requires a separate decision. |
 | Clean Up | **Developer Junk** (*Sampah Developer*) | Review Xcode and Simulator data, Homebrew, npm, Yarn, pnpm, CocoaPods, SwiftPM, pip, Go, Gradle, Bun and Cargo caches. Inspect archives before removing them. |
-| Scan Separately | **Browser Privacy** (*Privasi Browser*) | Quit the browser to review caches. Chrome, Edge, Brave and Arc can also offer browsing and download history, cookies and website-only IndexedDB. Firefox adds cookies. Safari is cache-only. |
+| Scan Separately | **Browser Privacy** (*Privasi Browser*) | Quit the browser to review caches. Chrome, Edge, Brave and Arc can also offer browsing and download history, cookies and website-only IndexedDB. In Firefox, review form and search history separately from cookies. Safari is cache-only. |
 | Scan Separately | **Old Installers** (*Sisa Installer*) | Review DMG, PKG, MPKG and XIP files directly in Downloads. The default minimum age is 30 days. A disk image can hold personal files. Mounted DMGs and those whose status can't be checked are blocked. |
 | Scan Separately | **Project Cleanup** (*Sisa Proyek*) | Choose a local folder to review npm `node_modules`, Next.js `.next/cache`, SwiftPM `.build/out` and Cargo `target`. Check for manual edits. Activity in the last seven days blocks selection. |
 | Storage | **Disk Map** (*Peta Disk*) | Explore your home folder without deleting anything. **Changes** compares two scans; **Insights** groups measured space by location. Unmapped space is not a cleanup target. |
@@ -119,7 +119,7 @@ Copyright © 2026 Debi Kurnia. Havus's code is licensed under [GNU GPL v3.0 only
 
 **Yang ditambahkan setelah 0.7.0:**
 
-- **Privasi Browser** bisa menawarkan riwayat penelusuran dan unduhan, cookie, dan data situs (IndexedDB) di Chrome, Edge, Brave, dan Arc. Firefox juga bisa menawarkan cookie. Di Safari, hanya cache yang bisa dipilih. Menghapus cookie bisa membuat kamu keluar dari akun. Data offline bisa hilang.
+- **Privasi Browser** bisa menawarkan riwayat penelusuran dan unduhan, cookie, dan data situs (IndexedDB) di Chrome, Edge, Brave, dan Arc. Di Firefox, kamu bisa memilih riwayat formulir dan pencarian secara terpisah dari cookie. Di Safari, hanya cache yang bisa dipilih. Menghapus cookie bisa membuat kamu keluar dari akun. Data offline bisa hilang.
 - **Sisa Installer** memeriksa file DMG, PKG, MPKG, dan XIP langsung di Unduhan. **Sisa Proyek** memeriksa dependensi npm, cache Next.js, dan hasil kompilasi SwiftPM atau Cargo di folder pilihanmu. Keduanya mulai tanpa pilihan otomatis.
 - **File Kembar** membandingkan isi file, bukan namanya. Minimal satu salinan tetap disimpan. **Peta Disk → Perubahan** membandingkan dua pemindaian. **Rincian** menjelaskan pemakaian per kategori. Ruang yang belum terpetakan bukan berarti sampah.
 - **Navigasi:** ⌘[ untuk kembali, ⌘] untuk maju, ⌘1 untuk Ringkasan. **Pindai Sampah** cuma memeriksa Sampah Sistem dan Sampah Developer. Privasi Browser, Sisa Installer, dan Sisa Proyek dipindai terpisah.
