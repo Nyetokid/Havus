@@ -8,12 +8,17 @@ Havus (a playful twist on *hapus*, Indonesian for “delete”) helps you see wh
 
 [Download a release](https://github.com/Nyetokid/Havus/releases/latest) · [What's changed](https://havus.web.id/en/changelog/) · [Report a problem](https://github.com/Nyetokid/Havus/issues/new/choose) · [Bahasa Indonesia](#bahasa-indonesia)
 
-**Havus 0.8.0 is the last open-source release.** Development continues privately. Havus is still free, and existing features, including all safety features, will stay free. You can still get updates, report bugs and suggest features here. [What the licenses cover](#license).
+> [!IMPORTANT]
+> **Havus has moved to closed-source development.**
+>
+> [Havus 0.8.0](https://github.com/Nyetokid/Havus/tree/v0.8.0) is the final open-source release. Havus is still actively developed and free to use. Existing features, including all safety features, will stay free.
+>
+> You can still download official releases, read the documentation, report bugs and suggest features here. Previously published code remains available under its [original licenses](#license).
+
+## Releases and source
 
 > [!IMPORTANT]
 > **Check your Mac before updating.** The source on `main` and releases after 0.7.0 require **macOS 26 Tahoe or later on Apple silicon**. [Havus 0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0) is the last universal build for Intel and Apple silicon, with a minimum of macOS 14 Sonoma. An update notification alone doesn't establish compatibility. Only the latest release gets [security fixes](SECURITY.md).
-
-## Releases and source
 
 Download `Havus-x.y.z.zip` and its checksum from [GitHub Releases](https://github.com/Nyetokid/Havus/releases). GitHub's automatic “Source code” archives contain this public repository, not the source of later builds. The app code here and the feature guide below describe [0.8.0](https://github.com/Nyetokid/Havus/tree/v0.8.0). See the [release notes](https://havus.web.id/en/changelog/) for each version.
 
@@ -111,7 +116,12 @@ Copyright © 2026 Debi Kurnia. Earlier releases keep their original licenses: [M
 
 **Havus** membantu kamu melihat pemakaian penyimpanan Mac, meninjau file yang bisa dipindahkan, menghapus aplikasi beserta sisanya, dan mengatur program yang berjalan otomatis. Pemindaian dan pembersihan berjalan di Mac kamu.
 
-**Havus 0.8.0 adalah versi open source terakhir.** Mulai versi berikutnya, kode baru nggak dipublikasikan. Lisensi kode lama nggak berubah: [MIT sampai 0.5.0](https://github.com/Nyetokid/Havus/blob/v0.5.0/LICENSE), lalu [GPL v3.0](LICENSE) untuk 0.6.0 sampai 0.8.0. Havus [tetap gratis](APP-LICENSE.md), termasuk semua fitur yang sudah ada dan fitur keamanan. Kamu tetap bisa unduh pembaruan dan lapor bug di sini.
+> [!IMPORTANT]
+> **Pengembangan Havus kini beralih ke closed source.**
+>
+> [Havus 0.8.0](https://github.com/Nyetokid/Havus/tree/v0.8.0) adalah versi open source terakhir. Havus masih aktif dikembangkan dan [gratis digunakan](APP-LICENSE.md). Semua fitur yang sudah ada, termasuk fitur keamanan, akan tetap gratis.
+>
+> Di sini kamu tetap bisa mengunduh rilis resmi, membaca dokumentasi, melaporkan bug, dan mengusulkan fitur. Kode lama tetap tersedia dengan lisensi aslinya: [MIT sampai 0.5.0](https://github.com/Nyetokid/Havus/blob/v0.5.0/LICENSE) dan [GPL v3.0](LICENSE) untuk 0.6.0 sampai 0.8.0.
 
 **Sebelum mengunduh:** rilis setelah 0.7.0 membutuhkan **macOS 26 Tahoe atau lebih baru dan Apple silicon**. Kalau Mac kamu memakai Intel atau masih menjalankan macOS 14 atau 15, [0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0) adalah versi universal terakhir. Hanya rilis terbaru yang mendapat [perbaikan keamanan](SECURITY.md). Cek [catatan rilis](https://havus.web.id/changelog/) sebelum mengunduh.
 
