@@ -18,10 +18,18 @@ Publishing a `vX.Y.Z` release triggers **Notify website**. The website reads Git
 
 ## Release signing certificate
 
-Since 0.3.0 the official app has used the same self-signed certificate to preserve Full Disk Access across updates. This is not Apple notarization. Check an unzipped build with:
+Havus uses a self-signed certificate, not Apple notarization. Check the unzipped app against the expected certificate for the version you downloaded. If verification fails, don't run the app.
+
+**0.3.0 through 0.8.0:**
 
 ```sh
 codesign --verify --strict --test-requirement 'identifier "id.nyetok.havus" and certificate leaf = H"9e4a60cb751d37f504f5290a9ead326f31e739b5"' Havus.app
+```
+
+**After 0.8.0:** the signing certificate changes. If you previously granted Full Disk Access, you may need to enable it once more.
+
+```sh
+codesign --verify --strict --test-requirement 'identifier "id.nyetok.havus" and certificate leaf = H"21e5ca618dab9a553cbda0e6e6323e0cb16173cf"' Havus.app
 ```
 
 For crash reports through 0.8.0, see [Reading a crash report](https://github.com/Nyetokid/Havus/blob/v0.8.0/docs/maintainer.md#reading-a-crash-report).

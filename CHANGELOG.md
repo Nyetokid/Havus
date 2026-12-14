@@ -5,6 +5,7 @@ This archive covers Havus through 0.8.0. See [the full changelog](https://havus.
 ## Unreleased
 
 ### Changed
+- The signing certificate changes after 0.8.0. If you used Full Disk Access, you may need to turn Havus back on once in **System Settings → Privacy & Security → Full Disk Access** when you update. This permission is still optional.
 - After 0.8.0, new versions will be closed source. Havus is still free. You can still download updates and report problems here. The [0.8.0 source](https://github.com/Nyetokid/Havus/tree/v0.8.0) stays available under the GPL.
 
 ## [0.8.0] - 2026-12-14

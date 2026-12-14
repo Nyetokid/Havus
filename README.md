@@ -69,7 +69,7 @@ For 0.8.0: Apple silicon (`arm64`), macOS 26.0 or later. To build from source, u
 2. If verification succeeds, unzip the archive and move `Havus.app` to **Applications**.
 3. The self-signed builds are not notarized by Apple. If macOS blocks the verified app on first launch, go to **System Settings → Privacy & Security → Open Anyway**.
 
-Releases since 0.3.0 use a consistent Havus signing certificate to preserve Full Disk Access across updates. To check the expected signing identity, see [Release signing certificate](docs/maintainer.md#release-signing-certificate).
+The [signing certificate](docs/maintainer.md#release-signing-certificate) changes after 0.8.0. If you used Full Disk Access, you may need to turn it back on once when you update to a later version. It's still optional.
 
 ### Build the 0.8.0 source archive
 
@@ -127,7 +127,7 @@ Copyright © 2026 Debi Kurnia. Earlier releases keep their original licenses: [M
 
 **Pengecualian:** tambahkan file atau folder di **Pengaturan → Pengecualian**. Item itu dilindungi dari penghapusan, tetapi Peta Disk tetap bisa menghitung dan menyimpan nama serta ukurannya di Mac. Peta terbaru disimpan otomatis; menyimpan peta sebelumnya bersifat opsional dan terpisah dari Riwayat Pembersihan.
 
-**Instalasi:** unduh ZIP yang sesuai dan berkas `.sha256` dari [Releases](https://github.com/Nyetokid/Havus/releases). [Periksa checksum](#from-github-releases) sebelum mengekstrak ZIP dan memindahkan Havus ke Aplikasi. Kalau macOS memblokir aplikasi yang sudah diverifikasi, buka **Pengaturan Sistem → Privasi & Keamanan → Buka Saja**. Akses Disk Penuh opsional; tanpa izin ini beberapa lokasi bisa dilewati.
+**Instalasi:** unduh ZIP yang sesuai dan berkas `.sha256` dari [Releases](https://github.com/Nyetokid/Havus/releases). [Periksa checksum](#from-github-releases) sebelum mengekstrak ZIP dan memindahkan Havus ke Aplikasi. Kalau macOS memblokir aplikasi yang sudah diverifikasi, buka **Pengaturan Sistem → Privasi & Keamanan → Buka Saja**. Akses Disk Penuh tetap opsional. [Sertifikat Havus](docs/maintainer.md#release-signing-certificate) berubah setelah 0.8.0. Kalau sebelumnya kamu memberi izin ini, kamu mungkin perlu menyalakannya lagi satu kali saat beralih ke versi berikutnya.
 
 **Pembaruan:** pilih **Cek manual aja** atau **Nyalain cek otomatis** saat pertama membuka Havus. Pengaturan ini bisa diubah di **Pengaturan → Umum**. Cek otomatis ke havus.web.id dihitung tanpa ID perangkat, paling banyak sekali per hari UTC. Havus hanya memberi tahu, bukan memasang pembaruan. Periksa syarat Mac sebelum mengikuti [panduan pembaruan](https://havus.web.id/update/).
 
