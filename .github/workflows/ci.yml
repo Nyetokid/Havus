@@ -50,10 +50,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # A release pull request turns "Unreleased" into its version. This checks, before anything is tagged, that
-      # the Release workflow will find that section and its compare link.
-      - name: Check the newest changelog section
-        run: ./scripts/release-notes.sh > /dev/null
+      - name: Check the last open-source release notes
+        run: ./scripts/release-notes.sh 0.8.0 > /dev/null
 
       - name: Verify Apple silicon host and toolchain
         run: |

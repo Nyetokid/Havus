@@ -2,20 +2,20 @@
 
 # Havus
 
-**A lightweight, open-source Mac cleaner that minds its own business.**
+**A lightweight Mac cleaner that minds its own business.**
 
 Havus (a playful twist on *hapus*, Indonesian for “delete”) helps you see where your storage goes, review files and caches, remove apps and manage programs that start automatically. Scans and cleanup run locally. No account, ads or third-party SDKs.
 
-[Download a release](https://github.com/Nyetokid/Havus/releases/latest) · [What's changed](CHANGELOG.md) · [Bahasa Indonesia](#bahasa-indonesia)
+[Download a release](https://github.com/Nyetokid/Havus/releases/latest) · [What's changed](https://havus.web.id/en/changelog/) · [Report a problem](https://github.com/Nyetokid/Havus/issues/new/choose) · [Bahasa Indonesia](#bahasa-indonesia)
+
+**Havus 0.8.0 is the last open-source release.** Development continues privately. Havus is still free, and existing features, including all safety features, will stay free. You can still get updates, report bugs and suggest features here. [What the licenses cover](#license).
 
 > [!IMPORTANT]
 > **Check your Mac before updating.** The source on `main` and releases after 0.7.0 require **macOS 26 Tahoe or later on Apple silicon**. [Havus 0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0) is the last universal build for Intel and Apple silicon, with a minimum of macOS 14 Sonoma. An update notification alone doesn't establish compatibility. Only the latest release gets [security fixes](SECURITY.md).
 
 ## Releases and source
 
-The feature guide below describes **`main`**, not necessarily the download. Check [GitHub Releases](https://github.com/Nyetokid/Havus/releases) for the published version and [Unreleased](CHANGELOG.md#unreleased) for changes not yet assigned to a release. Merging a PR does not publish a build.
-
-Browser Privacy and optional Cleanup History shipped in [0.7.0](CHANGELOG.md#070---2026-12-13). The [0.8.0 notes](CHANGELOG.md#080---2026-12-14) cover Old Installers, Project Cleanup, Duplicate Files, Disk Map’s Changes and Insights, the Go menu and expanded browser controls. These additions aren’t in the 0.7.0 download.
+Download `Havus-x.y.z.zip` and its checksum from [GitHub Releases](https://github.com/Nyetokid/Havus/releases). GitHub's automatic “Source code” archives contain this public repository, not the source of later builds. The app code here and the feature guide below describe [0.8.0](https://github.com/Nyetokid/Havus/tree/v0.8.0). See the [release notes](https://havus.web.id/en/changelog/) for each version.
 
 ## Features
 
@@ -54,7 +54,7 @@ Havus does not install updates. **Havus → Check for Updates…** checks immedi
 
 ## Requirements
 
-For `main`: Apple silicon (`arm64`), macOS 26.0 or later. To build from source, use Xcode 26+ with Swift 6.2+ in a native arm64 terminal. For older Macs, see [Releases and source](#releases-and-source) and the [0.7.0 release](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0).
+For 0.8.0: Apple silicon (`arm64`), macOS 26.0 or later. To build from source, use Xcode 26+ with Swift 6.2+ in a native arm64 terminal. For older Macs, see [Releases and source](#releases-and-source) and the [0.7.0 release](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0).
 
 ## Installation
 
@@ -71,15 +71,15 @@ For `main`: Apple silicon (`arm64`), macOS 26.0 or later. To build from source, 
 
 Releases since 0.3.0 use a consistent Havus signing certificate to preserve Full Disk Access across updates. To check the expected signing identity, see [Release signing certificate](docs/maintainer.md#release-signing-certificate).
 
-### Build from source
+### Build the 0.8.0 source archive
 
 ```sh
-git clone https://github.com/Nyetokid/Havus.git
+git clone --branch v0.8.0 https://github.com/Nyetokid/Havus.git
 cd Havus
 make run
 ```
 
-This launches **Havus Debug**, with separate settings and permissions. By default, it identifies itself as a development build. A manual version check shows the latest public release without comparing it to the local build placeholder. See [Contributing](CONTRIBUTING.md) for setup and testing.
+This launches **Havus Debug**, with separate settings and permissions. By default, it identifies itself as a development build. A manual version check shows the latest public release without comparing it to the local build placeholder. See the [0.8.0 build guide](https://github.com/Nyetokid/Havus/blob/v0.8.0/CONTRIBUTING.md) for setup and testing.
 
 ## Language
 
@@ -93,11 +93,9 @@ The [open roadmap issues](https://github.com/Nyetokid/Havus/issues?q=is%3Aissue+
 - [#19](https://github.com/Nyetokid/Havus/issues/19): privileged maintenance is proposed, not implemented. It depends on [#23](https://github.com/Nyetokid/Havus/issues/23), Developer ID signing and notarization. Homebrew Cask is also tracked there.
 - [#20](https://github.com/Nyetokid/Havus/issues/20): 0.7.0 shipped cache cleanup. The [additional choices](docs/architecture.md#browser-privacy) in 0.8.0 cover whole local stores only. Use the browser for shared databases, other site data, individual websites or a date range.
 
-Existing features will stay free, including safety features such as exclusions.
-
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/architecture.md), [stack decisions](docs/stack-decision.md) and the [maintainer guide](docs/maintainer.md). English and Bahasa Indonesia are welcome in issues and PRs.
+[Report bugs or suggest features](CONTRIBUTING.md) in English or Bahasa Indonesia. We no longer accept pull requests for app code.
 
 ## Security
 
@@ -105,7 +103,7 @@ Report security issues privately as described in [SECURITY.md](SECURITY.md), not
 
 ## License
 
-Copyright © 2026 Debi Kurnia. Havus's code is licensed under [GNU GPL v3.0 only](LICENSE). The Havus name and icon are separate; see [TRADEMARKS.md](TRADEMARKS.md).
+Copyright © 2026 Debi Kurnia. Earlier releases keep their original licenses: [MIT through 0.5.0](https://github.com/Nyetokid/Havus/blob/v0.5.0/LICENSE) and [GNU GPL v3.0 only](LICENSE) for 0.6.0 through 0.8.0. Later official builds are closed source and [free to use](APP-LICENSE.md). See [TRADEMARKS.md](TRADEMARKS.md) for the name and icon.
 
 ---
 
@@ -113,7 +111,9 @@ Copyright © 2026 Debi Kurnia. Havus's code is licensed under [GNU GPL v3.0 only
 
 **Havus** membantu kamu melihat pemakaian penyimpanan Mac, meninjau file yang bisa dipindahkan, menghapus aplikasi beserta sisanya, dan mengatur program yang berjalan otomatis. Pemindaian dan pembersihan berjalan di Mac kamu.
 
-**Sebelum mengunduh:** kode di `main` dan rilis setelah 0.7.0 membutuhkan **macOS 26 Tahoe atau lebih baru dan Apple silicon**. Kalau Mac kamu memakai Intel atau masih menjalankan macOS 14 atau 15, [0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0) adalah versi universal terakhir. Hanya rilis terbaru yang mendapat [perbaikan keamanan](SECURITY.md). Cek [rilis publik](https://github.com/Nyetokid/Havus/releases/latest) dan [perubahan yang belum dirilis](CHANGELOG.md#unreleased) secara terpisah.
+**Havus 0.8.0 adalah versi open source terakhir.** Mulai versi berikutnya, kode baru nggak dipublikasikan. Lisensi kode lama nggak berubah: [MIT sampai 0.5.0](https://github.com/Nyetokid/Havus/blob/v0.5.0/LICENSE), lalu [GPL v3.0](LICENSE) untuk 0.6.0 sampai 0.8.0. Havus [tetap gratis](APP-LICENSE.md), termasuk semua fitur yang sudah ada dan fitur keamanan. Kamu tetap bisa unduh pembaruan dan lapor bug di sini.
+
+**Sebelum mengunduh:** rilis setelah 0.7.0 membutuhkan **macOS 26 Tahoe atau lebih baru dan Apple silicon**. Kalau Mac kamu memakai Intel atau masih menjalankan macOS 14 atau 15, [0.7.0](https://github.com/Nyetokid/Havus/releases/tag/v0.7.0) adalah versi universal terakhir. Hanya rilis terbaru yang mendapat [perbaikan keamanan](SECURITY.md). Cek [catatan rilis](https://havus.web.id/changelog/) sebelum mengunduh.
 
 **Yang ada di 0.7.0:** Privasi Browser sudah bisa membersihkan cache per profil. Keluar dari browser dengan ⌘Q dulu. Riwayat, cookie, dan data situs tetap dikelola di browser. Riwayat Pembersihan opsional menyimpan maksimal 50 ringkasan tanpa nama atau lokasi file.
 
@@ -133,4 +133,4 @@ Copyright © 2026 Debi Kurnia. Havus's code is licensed under [GNU GPL v3.0 only
 
 **Bahasa:** Havus mengikuti urutan bahasa Indonesia dan Inggris di pengaturan Mac. Untuk memilih bahasa khusus Havus, tambahkan Havus di **Pengaturan Sistem → Umum → Bahasa & Wilayah → Aplikasi**.
 
-Semua fitur yang sudah ada tetap gratis. Laporkan bug biasa atau usulan di [Issues](https://github.com/Nyetokid/Havus/issues). Untuk masalah keamanan, ikuti [panduan pelaporan privat](SECURITY.md).
+Laporkan bug biasa atau usulan di [Issues](https://github.com/Nyetokid/Havus/issues). Untuk masalah keamanan, ikuti [panduan pelaporan privat](SECURITY.md).

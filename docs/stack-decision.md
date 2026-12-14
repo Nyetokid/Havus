@@ -1,6 +1,6 @@
 # Stack decision
 
-This record describes the source on `main`. For public builds, check [GitHub Releases](https://github.com/Nyetokid/Havus/releases/latest) and the corresponding tag. For implementation details, read [architecture.md](architecture.md).
+This record describes the 0.8.0 archive. For current builds, check [GitHub Releases](https://github.com/Nyetokid/Havus/releases/latest). For implementation details, read [architecture.md](architecture.md).
 
 ## Decision
 

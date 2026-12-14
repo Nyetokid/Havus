@@ -10,7 +10,5 @@
 
 - [ ] `make test`, `make test-app` and `make build` pass on Apple silicon with macOS 26 or later <!-- version -->
 - [ ] No secrets, certificates, Team IDs or personal data
-- [ ] File removals go through `FileRemover` (no direct `FileManager.removeItem`/`trashItem` calls)
-- [ ] New or changed cleanup rules come with evidence that they're safe, plus tests
-- [ ] UI text is casual Indonesian ("kamu"), with English in `Localizable.xcstrings` (see the glossary in CONTRIBUTING.md)
-- [ ] `CHANGELOG.md` explains what users will notice under "Unreleased" (see "Writing the changelog" in CONTRIBUTING.md)
+- [ ] No private source, symbols, or links to private repositories
+- [ ] `CHANGELOG.md` explains what users will notice under "Unreleased"

@@ -1,8 +1,11 @@
 # Changelog
 
-All notable changes to Havus are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Havus uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+This archive covers Havus through 0.8.0. See [the full changelog](https://havus.web.id/en/changelog/) for published releases. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Havus uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## Unreleased
+
+### Changed
+- After 0.8.0, new versions will be closed source. Havus is still free. You can still download updates and report problems here. The [0.8.0 source](https://github.com/Nyetokid/Havus/tree/v0.8.0) stays available under the GPL.
 
 ## [0.8.0] - 2026-12-14
 
@@ -148,7 +151,6 @@ The first release of Havus, a lightweight, open-source Mac cleaner that minds it
 - Large & Old Files: finds big files you rarely open, using the Spotlight index.
 - You review everything before it's removed, and everything goes to the Trash first, except when you empty the Trash on purpose.
 
-[Unreleased]: https://github.com/Nyetokid/Havus/compare/v0.8.0...HEAD
 [0.8.0]: https://github.com/Nyetokid/Havus/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Nyetokid/Havus/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Nyetokid/Havus/compare/v0.5.0...v0.6.0
