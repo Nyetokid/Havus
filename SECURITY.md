@@ -4,7 +4,7 @@ Havus deletes files, so a security bug here can mean **lost user data**. Your re
 
 ## Supported versions
 
-Until 1.0, only the [latest published release](https://github.com/Nyetokid/Havus/releases/latest) receives security fixes. `main` can contain changes that have not shipped. Version 0.7.0 is the last universal build, not a separate long-term support branch. Releases after it require macOS 26 or later on Apple silicon.
+Until 1.0, only the [latest published release](https://github.com/Nyetokid/Havus/releases/latest) receives security fixes. The app source here stops at 0.8.0. Please continue reporting problems with newer builds here privately. Version 0.7.0 is the last universal build, not a separate long-term support branch. Releases after it require macOS 26 or later on Apple silicon.
 
 ## Reporting a vulnerability
 

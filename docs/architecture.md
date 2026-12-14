@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the app source on `main`. For a user's installed version, consult the corresponding [release tag](https://github.com/Nyetokid/Havus/releases). See the [platform contract](stack-decision.md#platform-contract) for OS and CPU requirements.
+This describes the [0.8.0 source archive](https://github.com/Nyetokid/Havus/tree/v0.8.0). For newer versions, see the [release notes](https://github.com/Nyetokid/Havus/releases). See the [platform contract](stack-decision.md#platform-contract) for OS and CPU requirements.
 
 ## Overview
 
