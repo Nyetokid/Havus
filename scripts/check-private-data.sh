@@ -18,6 +18,8 @@
 #   on this Mac and is never committed, so it can list personal email addresses, private
 #   repository names and this Mac's names. They match as written regardless of case, and in text
 #   also with case, punctuation, spaces and line breaks ignored.
+# Before a push, gitleaks also scans the new commits for secrets, since rebase and cherry-pick skip
+# the pre-commit hook. Without private patterns, or before a push without gitleaks, nothing passes.
 #
 # Each changed file is read whole from git by its object ID. Findings give the place, never the
 # text, so the report can't leak it. Runs under the bash 3.2 that ships with macOS.
@@ -59,7 +61,7 @@ else
   : > "$patterns"
 fi
 if [[ ! -s $patterns ]]; then
-  echo "($list lists no private patterns, so personal strings aren't checked. See docs/maintainer.md.)" >&2
+  fail "$list lists no private patterns, so nothing personal can be matched (see docs/maintainer.md)"
 fi
 tr -cd '[:alnum:]\n' < "$patterns" | tr '[:upper:]' '[:lower:]' | awk 'length >= 4' > "$normalized"
 
@@ -227,6 +229,7 @@ case $mode in
     else
       fail "couldn't ask the remote which commits it already has"
     fi
+    tips=()
     while read -r local_ref local_sha remote_ref remote_sha; do
       # A ref being deleted carries nothing.
       [[ $local_sha == "$zero" ]] && continue
@@ -236,8 +239,19 @@ case $mode in
         fail "a pushed ref points at something other than a commit"
         continue
       fi
+      tips+=("$target")
       scan_range "$target" ${have[@]+"${have[@]}"}
     done < "$scratch/push"
+    # Secrets too: rebase and cherry-pick skip the pre-commit hook's scan.
+    if [[ ${#tips[@]} -gt 0 ]]; then
+      log_opts="${tips[*]}"
+      [[ ${#have[@]} -gt 0 ]] && log_opts="$log_opts ${have[*]}"
+      if ! command -v gitleaks > /dev/null; then
+        fail "gitleaks isn't installed (brew install gitleaks), so the new commits can't be scanned for secrets"
+      elif ! gitleaks git --log-opts="$log_opts" --redact --verbose --no-banner --log-level warn . >&2; then
+        fail "gitleaks found something that looks like a secret in the new commits, or couldn't scan them"
+      fi
+    fi
     ;;
   range)
     [[ $# -gt 0 ]] || { echo "Usage: scripts/check-private-data.sh range <rev>..." >&2; exit 2; }

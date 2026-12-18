@@ -25,13 +25,15 @@ if command -v gitleaks >/dev/null 2>&1; then
     status=1
   fi
 else
-  echo "pre-commit: gitleaks is not installed (brew install gitleaks). Secret scan skipped; CI still checks." >&2
+  echo "pre-commit: commit blocked, gitleaks is not installed, so nothing can be scanned for secrets." >&2
+  echo "Install it with: brew install gitleaks" >&2
+  status=1
 fi
 
 # 3) Personal data: who commits, home-folder paths, email addresses and this clone's private
 #    patterns. See scripts/check-private-data.sh.
 if ! "$(git rev-parse --show-toplevel)/scripts/check-private-data.sh" staged; then
-  echo "pre-commit: commit blocked, personal data found. See the output above." >&2
+  echo "pre-commit: commit blocked by scripts/check-private-data.sh. See the output above." >&2
   status=1
 fi
 
