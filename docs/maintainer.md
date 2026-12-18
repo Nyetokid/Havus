@@ -8,6 +8,8 @@ Keep `main` protected. Branch from an up-to-date `main`, make one focused commit
 
 App code after 0.8.0 stays private. `scripts/check-app-code.sh` refuses a commit after 0.8.0 that changes anything but the files it allows (documentation, policies, `.github` and `.githooks`), or that doesn't build on public `main`. Run `make setup` once in a new clone: the pre-push hook then runs the check before anything leaves the Mac, and refuses tags, which only GitHub Releases create here. GitHub can't refuse a push to a public repository, so `Check app code` also runs on every push and pull request and once a day. If it fails on GitHub, the code is public already: delete the branch or tag at once and treat what it held as published.
 
+Commit as `Debi Kurnia <debi@elysiumx.org>`, set in this clone with `git config user.name` and `git config user.email`. The pre-commit and pre-push hooks run `scripts/check-private-data.sh`, which refuses another identity, a home-folder path, an email address other than the project's, and the strings in `.git/info/private-patterns`. That file never leaves the Mac: list personal email addresses, the private repository's name and the Mac's names in it, one per line. On a new machine, copy it from the old clone.
+
 ## Releases
 
 The app is built and signed privately. Do not build new releases from the code here. For an approved version, review the public draft:
