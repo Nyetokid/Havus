@@ -17,8 +17,14 @@ The app is built and signed privately. Do not build new releases from the code h
 1. The target is this repository's `main`. GitHub’s automatic source archives contain the public snapshot, not the new app source.
 2. The only uploaded files are `Havus-X.Y.Z.zip` and `Havus-X.Y.Z.zip.sha256`. Verify the download with `shasum -a 256 -c Havus-X.Y.Z.zip.sha256` and check the [release signature](#release-signing-certificate). Keep debug symbols private.
 3. Check requirements, update steps and known limitations in both languages. Begin the Indonesian notes with `## Bahasa Indonesia`. No private links or source comparisons.
+4. The notes never pass through Git, so check them as they stand in the draft, both languages, and publish only once they pass:
 
-Publishing a `vX.Y.Z` release triggers **Notify website**. The website reads GitHub's latest public release, and Havus checks the website. Drafts and prereleases don't appear there. Only publish with approval.
+   ```sh
+   gh release view vX.Y.Z --json body --jq .body > /tmp/havus-notes.md
+   scripts/check-private-data.sh text /tmp/havus-notes.md
+   ```
+
+Publishing a `vX.Y.Z` release triggers **Notify website**. The website reads GitHub's latest public release, and Havus checks the website. Drafts and prereleases don't appear there. Only publish with approval. Once a `vX.Y.Z` tag exists, the ruleset "Release tags stay put" keeps anyone from moving or deleting it.
 
 ## Release signing certificate
 
