@@ -1,0 +1,33 @@
+name: App code
+
+# The app's source is private after 0.8.0, and GitHub can't refuse files pushed to a public
+# repository. This fails when a branch or tag holds a commit after 0.8.0 that changes the app or
+# doesn't build on public main (scripts/check-app-code.sh). It runs on every push to any branch or
+# tag, on pull requests, and once a day.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+
+# Least privilege: the check only reads the repo.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check app code
+    # A push that deletes a branch or tag leaves nothing to check out.
+    if: github.event_name != 'push' || !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout (every branch and tag)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check every commit after 0.8.0
+        run: ./scripts/check-app-code.sh
