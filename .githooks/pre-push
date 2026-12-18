@@ -1,0 +1,33 @@
+#!/bin/sh
+# Havus pre-push hook for the public repository. The app's source is private after 0.8.0, and
+# GitHub can't refuse files pushed to a public repository, so this hook refuses:
+# - tags, which only GitHub Releases create here (see docs/maintainer.md);
+# - a commit after 0.8.0 that changes the app or doesn't build on public main
+#   (scripts/check-app-code.sh).
+root=$(git rev-parse --show-toplevel) || exit 1
+if [ ! -x "$root/scripts/check-app-code.sh" ]; then
+  echo "pre-push: refused. This checkout has no scripts/check-app-code.sh, so nothing can be checked." >&2
+  echo "Switch to a branch that has it." >&2
+  exit 1
+fi
+zero=$(git hash-object --stdin < /dev/null | tr '0-9a-f' '0')
+push=$(mktemp) || exit 1
+trap 'rm -f "$push"' EXIT
+cat > "$push"
+
+tips=
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case $remote_ref in
+    refs/tags/*)
+      echo "pre-push: refused ${remote_ref#refs/tags/}. Tags here come only from GitHub Releases." >&2
+      exit 1
+      ;;
+  esac
+  [ "$local_sha" = "$zero" ] || tips="$tips $local_sha"
+done < "$push"
+
+if [ -n "$tips" ]; then
+  # One word per commit.
+  # shellcheck disable=SC2086
+  "$root/scripts/check-app-code.sh" $tips || exit 1
+fi
