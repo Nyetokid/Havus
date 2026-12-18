@@ -7,6 +7,12 @@
 #                                                 what git is about to push, given on stdin as git
 #                                                 gives it to a pre-push hook
 #   scripts/check-private-data.sh range <rev>...  commits, as git rev-list takes them (main..topic)
+#   scripts/check-private-data.sh text <file>     other text that ends up on GitHub, such as a pull
+#                                                 request's title and description or release notes
+#
+# CI runs it too, for commits that never went through the hooks, with the private patterns from
+# the HAVUS_PRIVATE_PATTERNS secret. HAVUS_OUTSIDE_CONTRIBUTION=true marks a pull request from a
+# fork or Dependabot: those get no secrets, so they're held to the other rules, by any author.
 #
 # It refuses:
 # - an author other than debi@elysiumx.org, the project identity, and a committer other than that
@@ -29,8 +35,10 @@ export LC_ALL=C
 # A replacement object would show this check one commit while git pushes another.
 export GIT_NO_REPLACE_OBJECTS=1
 
+START=$PWD
 ROOT=$(git rev-parse --show-toplevel) || exit 2
 cd "$ROOT" || exit 2
+OUTSIDE=${HAVUS_OUTSIDE_CONTRIBUTION:-false}
 
 PROJECT_EMAIL=debi@elysiumx.org
 # Home folders that examples and tests may name.
@@ -55,13 +63,16 @@ trap 'rm -rf "$scratch"' EXIT
 patterns=$scratch/patterns
 normalized=$scratch/normalized
 list=$(git rev-parse --git-path info/private-patterns)
-if [[ -f $list ]]; then
-  sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$list" | grep -v '^$' > "$patterns"
-else
-  : > "$patterns"
-fi
+{
+  [[ -n ${HAVUS_PRIVATE_PATTERNS:-} ]] && printf '%s\n' "$HAVUS_PRIVATE_PATTERNS"
+  [[ -f $list ]] && cat "$list"
+} | sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -v '^$' > "$patterns"
 if [[ ! -s $patterns ]]; then
-  fail "$list lists no private patterns, so nothing personal can be matched (see docs/maintainer.md)"
+  if [[ $OUTSIDE == true ]]; then
+    echo "(A contribution from outside gets no private patterns; the other rules still apply.)" >&2
+  else
+    fail "$list lists no private patterns, so nothing personal can be matched (see docs/maintainer.md)"
+  fi
 fi
 tr -cd '[:alnum:]\n' < "$patterns" | tr '[:upper:]' '[:lower:]' | awk 'length >= 4' > "$normalized"
 
@@ -126,6 +137,8 @@ check_identity() {
   has_private_file "$scratch/who" && fail "$what: a name or address holding a private pattern"
   author=$(printf '%s\n' "$2" | sed -n 's/.*<\(.*\)>.*/\1/p' | tr '[:upper:]' '[:lower:]')
   committer=$(printf '%s\n' "$3" | sed -n 's/.*<\(.*\)>.*/\1/p' | tr '[:upper:]' '[:lower:]')
+  # A fork's or Dependabot's commits carry their own author.
+  [[ $OUTSIDE == true ]] && return
   [[ $author == "$PROJECT_EMAIL" ]] || fail "$what: the author isn't $PROJECT_EMAIL"
   [[ $committer == "$PROJECT_EMAIL" || $committer == noreply@github.com ]] ||
     fail "$what: the committer isn't $PROJECT_EMAIL"
@@ -257,8 +270,15 @@ case $mode in
     [[ $# -gt 0 ]] || { echo "Usage: scripts/check-private-data.sh range <rev>..." >&2; exit 2; }
     scan_range "$@"
     ;;
+  text)
+    file=${1:-}
+    [[ -n $file && $file != /* ]] && file=$START/$file
+    [[ $# -eq 1 && -f $file ]] || { echo "Usage: scripts/check-private-data.sh text <file>" >&2; exit 2; }
+    check_content "the text" "$file" message
+    ;;
   *)
     echo "Usage: scripts/check-private-data.sh staged | pre-push <remote> <url> | range <rev>..." >&2
+    echo "       scripts/check-private-data.sh text <file>" >&2
     exit 2
     ;;
 esac
@@ -271,5 +291,5 @@ repository, see the top of scripts/check-private-data.sh.
 EOF
   exit 1
 fi
-[[ $mode == range ]] && echo "No personal data found." >&2
+[[ $mode == range || $mode == text ]] && echo "No personal data found." >&2
 exit 0

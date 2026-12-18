@@ -41,6 +41,28 @@ jobs:
         run: |
           "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .
 
+      # The hooks' checks, for commits that never went through them: edits on GitHub, or a clone
+      # without the hooks. The private patterns come from the maintainer's list.
+      - name: Check new commits for personal data
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          HAVUS_PRIVATE_PATTERNS: ${{ secrets.HAVUS_PRIVATE_PATTERNS }}
+          # Forks and Dependabot get no secrets: their commits are held to the other rules.
+          HAVUS_OUTSIDE_CONTRIBUTION: >-
+            ${{ github.actor == 'dependabot[bot]' || (github.event_name == 'pull_request'
+            && github.event.pull_request.head.repo.full_name != github.repository) }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            ./scripts/check-private-data.sh range "$BASE..$HEAD"
+          elif git cat-file -e "$BEFORE^{commit}" 2> /dev/null; then
+            ./scripts/check-private-data.sh range "$BEFORE..$GITHUB_SHA"
+          else
+            ./scripts/check-private-data.sh range "$GITHUB_SHA"
+          fi
+
   build-test:
     name: Build & test
     runs-on: macos-26
