@@ -20,10 +20,12 @@
 # - a path in someone's home folder, such as /Users/<name>/Desktop. Write ~/Desktop instead, or
 #   one of the placeholders in HOME_NAMES below;
 # - an email address that isn't in EMAIL_ALLOWED below;
-# - the strings in .git/info/private-patterns, one per line, # starting a comment. That file stays
-#   on this Mac and is never committed, so it can list personal email addresses, private
-#   repository names and this Mac's names. They match as written regardless of case, and in text
-#   also with case, punctuation, spaces and line breaks ignored.
+# - the strings in ~/.config/havus/private-patterns, one per line, # starting a comment. Every
+#   Havus clone on this Mac reads that one file, and it's never committed, so it can list personal
+#   email addresses, private repository names and this Mac's names. A repository may name itself.
+#   They match as written regardless of case, and in text also with case, punctuation, spaces and
+#   line breaks ignored. After the file changes, the next push updates the HAVUS_PRIVATE_PATTERNS
+#   secret of the repository it goes to, so CI checks with the same list.
 # Before a push, gitleaks also scans the new commits for secrets, since rebase and cherry-pick skip
 # the pre-commit hook. Without private patterns, or before a push without gitleaks, nothing passes.
 #
@@ -60,18 +62,32 @@ scratch=$(mktemp -d) || exit 2
 trap 'rm -rf "$scratch"' EXIT
 
 # The private patterns, as written and normalized: lowercase letters and digits only, at least four.
+# On a Mac they come from the one file every clone reads, in CI from the secret.
+LIST=${HAVUS_PRIVATE_PATTERNS_FILE:-$HOME/.config/havus/private-patterns}
 patterns=$scratch/patterns
 normalized=$scratch/normalized
-list=$(git rev-parse --git-path info/private-patterns)
+listed=$scratch/listed
+entries() {
+  sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -v '^$'
+}
+if [[ -f $LIST ]]; then entries < "$LIST" > "$listed"; else : > "$listed"; fi
 {
-  [[ -n ${HAVUS_PRIVATE_PATTERNS:-} ]] && printf '%s\n' "$HAVUS_PRIVATE_PATTERNS"
-  [[ -f $list ]] && cat "$list"
-} | sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -v '^$' > "$patterns"
+  [[ -n ${HAVUS_PRIVATE_PATTERNS:-} ]] && printf '%s\n' "$HAVUS_PRIVATE_PATTERNS" | entries
+  cat "$listed"
+} > "$scratch/all"
+# A repository may name itself: the private repository's name is a private pattern for the public one.
+own=${GITHUB_REPOSITORY:-$(git remote get-url origin 2> /dev/null |
+  sed -E -e 's#/$##' -e 's#\.git$##' -e 's#^.*github\.com[:/]##')}
+if [[ -n $own ]]; then
+  grep -v -i -x -F -- "$own" "$scratch/all" > "$patterns"
+else
+  cp "$scratch/all" "$patterns"
+fi
 if [[ ! -s $patterns ]]; then
   if [[ $OUTSIDE == true ]]; then
     echo "(A contribution from outside gets no private patterns; the other rules still apply.)" >&2
   else
-    fail "$list lists no private patterns, so nothing personal can be matched (see docs/maintainer.md)"
+    fail "$LIST lists no private patterns, so nothing personal can be matched (see docs/maintainer.md)"
   fi
 fi
 tr -cd '[:alnum:]\n' < "$patterns" | tr '[:upper:]' '[:lower:]' | awk 'length >= 4' > "$normalized"
@@ -263,6 +279,22 @@ case $mode in
         fail "gitleaks isn't installed (brew install gitleaks), so the new commits can't be scanned for secrets"
       elif ! gitleaks git --log-opts="$log_opts" --redact --verbose --no-banner --log-level warn . >&2; then
         fail "gitleaks found something that looks like a secret in the new commits, or couldn't scan them"
+      fi
+    fi
+    # Keep CI's copy of the list current: after the file changes, the next push to a repository on
+    # GitHub updates its HAVUS_PRIVATE_PATTERNS secret. A failure only waits for the next push.
+    repo=$(printf '%s\n' "$url" | sed -E -e 's#/$##' -e 's#\.git$##' |
+      sed -n -E 's#^(https://([^@/]+@)?github\.com/|git@github\.com:|ssh://git@github\.com/)([^/]+/[^/]+)$#\3#p')
+    if [[ $found -eq 0 && -n $repo && -s $listed ]]; then
+      stamp=$(git rev-parse --git-path info/private-patterns.synced)
+      synced="$repo $(shasum -a 256 < "$listed" | cut -d' ' -f1)"
+      if [[ ! -f $stamp || $(cat "$stamp") != "$synced" ]]; then
+        if gh secret set HAVUS_PRIVATE_PATTERNS --repo "$repo" < "$listed" > /dev/null 2>&1; then
+          printf '%s\n' "$synced" > "$stamp"
+          echo "(Updated the HAVUS_PRIVATE_PATTERNS secret of $repo from $LIST.)" >&2
+        else
+          echo "(Couldn't update the HAVUS_PRIVATE_PATTERNS secret of $repo; the next push tries again.)" >&2
+        fi
       fi
     fi
     ;;
