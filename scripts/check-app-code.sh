@@ -21,7 +21,7 @@ PUBLIC=d219d58a50885143b91e5643a0bf24a58f949853  # the first commit on public ma
 ALLOWED=(
   .github .githooks docs
   .gitignore APP-LICENSE.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md README.md SECURITY.md
-  TRADEMARKS.md scripts/check-app-code.sh
+  TRADEMARKS.md scripts/check-app-code.sh scripts/check-private-data.sh
 )
 
 if ! git cat-file -e "$PUBLIC^{commit}" 2> /dev/null; then

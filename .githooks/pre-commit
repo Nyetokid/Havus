@@ -1,5 +1,5 @@
 #!/bin/sh
-# Havus pre-commit hook: blocks sensitive files and scans staged changes for secrets.
+# Havus pre-commit hook: blocks sensitive files and scans staged changes for secrets and personal data.
 # Enabled by `make setup` (git config core.hooksPath .githooks).
 
 status=0
@@ -26,6 +26,13 @@ if command -v gitleaks >/dev/null 2>&1; then
   fi
 else
   echo "pre-commit: gitleaks is not installed (brew install gitleaks). Secret scan skipped; CI still checks." >&2
+fi
+
+# 3) Personal data: who commits, home-folder paths, email addresses and this clone's private
+#    patterns. See scripts/check-private-data.sh.
+if ! "$(git rev-parse --show-toplevel)/scripts/check-private-data.sh" staged; then
+  echo "pre-commit: commit blocked, personal data found. See the output above." >&2
+  status=1
 fi
 
 exit $status
