@@ -1,0 +1,34 @@
+name: Pull request text
+
+# No hook sees a pull request's title and description, and the title can become the squash commit's
+# subject. This holds them to the same rules as commits (scripts/check-private-data.sh).
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+# Least privilege: the check only reads the repo.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Title and description
+    # Dependabot writes its own descriptions, full of upstream release notes.
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the title and description for personal data
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          HAVUS_PRIVATE_PATTERNS: ${{ secrets.HAVUS_PRIVATE_PATTERNS }}
+          # A fork gets no secrets, so its text is held to the other rules.
+          HAVUS_OUTSIDE_CONTRIBUTION: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          printf '%s\n\n%s\n' "$TITLE" "$BODY" > "$RUNNER_TEMP/pull-request.txt"
+          ./scripts/check-private-data.sh text "$RUNNER_TEMP/pull-request.txt"
