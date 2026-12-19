@@ -9,9 +9,11 @@ on:
 permissions:
   contents: read
 
+# Each push to main gets a run of its own, so a later push can't cancel the checks of an earlier one.
+# A pull request's newer runs replace its older ones.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   secret-scan:
@@ -63,48 +65,6 @@ jobs:
             ./scripts/check-private-data.sh range "$GITHUB_SHA"
           fi
 
-  build-test:
-    name: Build & test
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
+      # The 0.8.0 archive never changes, so it isn't built here any more. Its source stays at the v0.8.0 tag.
       - name: Check the last open-source release notes
         run: ./scripts/release-notes.sh 0.8.0 > /dev/null
-
-      - name: Verify Apple silicon host and toolchain
-        run: |
-          ./scripts/check-platform.sh
-          xcodebuild -version
-          swift --version
-
-      - name: Test HavusCore
-        run: swift test --package-path Packages/HavusCore
-
-      - name: Test app state
-        run: make test-app
-
-      - name: Build app (unsigned)
-        run: |
-          xcodebuild build \
-            -project Havus.xcodeproj \
-            -scheme Havus \
-            -configuration Debug \
-            -destination 'platform=macOS,arch=arm64' \
-            -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
-            -quiet
-
-      - name: Verify arm64-only app and minimum macOS version
-        run: ./scripts/check-platform.sh build/DerivedData/Build/Products/Debug/Havus.app
-
-      # Uses the strings the compiler found during the build above.
-      - name: Check that every UI string has English
-        run: ./scripts/check-strings.sh
-
-      - name: Check formatting (informational)
-        continue-on-error: true
-        run: xcrun swift-format lint --recursive Havus HavusTests Packages/HavusCore/Sources Packages/HavusCore/Tests
