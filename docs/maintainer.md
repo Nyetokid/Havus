@@ -4,7 +4,7 @@ This repository hosts downloads, user reports, documentation and the last open-s
 
 ## Day-to-day workflow
 
-Keep `main` protected. Branch from an up-to-date `main`, make one focused commit and open a pull request. Run `make lint test` before pushing. GitHub squash-merges after `Scan secret`, `Build & test`, `Check app code` and `Title and description` pass. `Build & test` covers the public archive only. Keep private vulnerability reporting enabled for [security reports](../SECURITY.md).
+Commit documentation changes on an up-to-date `main` and push them there: the ruleset "Protect main" lets the organization's owners push without a pull request, and "main only moves forward" refuses a force push or deletion from anyone. A pull request from someone else is squash-merged once `Scan secret`, `Check app code` and `Title and description` pass. The 0.8.0 archive never changes, so CI no longer builds it. Keep private vulnerability reporting enabled for [security reports](../SECURITY.md).
 
 App code after 0.8.0 stays private. `scripts/check-app-code.sh` refuses a commit after 0.8.0 that changes anything but the files it allows (documentation, policies, `.github` and `.githooks`), or that doesn't build on public `main`. Run `make setup` once in a new clone: the pre-push hook then runs the check before anything leaves the Mac, and refuses tags, which only GitHub Releases create here. GitHub can't refuse a push to a public repository, so `Check app code` also runs on every push and pull request and once a day. If it fails on GitHub, the code is public already: delete the branch or tag at once and treat what it held as published.
 
